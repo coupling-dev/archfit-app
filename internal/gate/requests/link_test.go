@@ -79,11 +79,8 @@ func TestOpenedRequestIssueLinksToItsExactPage(t *testing.T) {
 	if err != nil || joined || id != 41 {
 		t.Fatalf("open = %d, %v, %v", id, joined, err)
 	}
-	if len(gh.edits) != 1 || !strings.HasPrefix(gh.edits[0], "**Owner:") || !strings.Contains(gh.edits[0], "("+linkApp+"/r/acme/shop/requests/41)") {
-		t.Fatalf("edits = %q", gh.edits)
-	}
-	if strings.Contains(gh.edits[0], "next:") {
-		t.Errorf("the owner's issue keeps the author's next step:\n%s", gh.edits[0])
+	if len(gh.edits) != 0 || len(gh.comments) != 1 || !strings.Contains(gh.comments[0], "("+linkApp+"/r/acme/shop/requests/41)") {
+		t.Fatalf("edits %v comments %v", gh.edits, gh.comments)
 	}
 	req := loadRequest(t, w, id)
 	if !hasOwnerLink(t, w, id) || !strings.Contains(req.Record, "next:") {
@@ -126,7 +123,7 @@ func TestAJoiningPullKeepsTheLink(t *testing.T) {
 		t.Fatal(err)
 	}
 	last := gh.edits[len(gh.edits)-1]
-	if len(gh.edits) != 2 || !strings.Contains(last, linkApp+"/r/acme/shop/requests/41") || !strings.Contains(last, "#9, #12") {
+	if len(gh.edits) != 1 || !strings.Contains(last, linkApp+"/r/acme/shop/requests/41") || !strings.Contains(last, "#9, #12") {
 		t.Errorf("edits = %q", gh.edits)
 	}
 }

@@ -363,7 +363,7 @@ func TestSetupRerunCanFinishWithoutBeingReady(t *testing.T) {
 	}
 }
 
-func TestCurrentUploadKeepsAnotherHeadsNotice(t *testing.T) {
+func TestCurrentUploadSupersedesAnotherHeadsNoticeWithoutClaimingItsResult(t *testing.T) {
 	h := newHarness(headB)
 	body := SetupNotice(headA) + "Rerun needed"
 	cm, err := h.comments.CreateComment(context.Background(), api.RepoRef{}, 7, body)
@@ -374,7 +374,7 @@ func TestCurrentUploadKeepsAnotherHeadsNotice(t *testing.T) {
 	p.SetupBranch = true
 	h.publish4(t, p)
 	for _, c := range h.comments.all() {
-		if c.ID == cm.ID && c.Body != body {
+		if c.ID == cm.ID && (!strings.Contains(c.Body, "Earlier setup notice") || strings.Contains(c.Body, "received an upload")) {
 			t.Fatalf("other head notice changed: %s", c.Body)
 		}
 	}

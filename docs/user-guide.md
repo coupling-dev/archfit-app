@@ -20,7 +20,7 @@ From nothing to a first answered request. Each step links to its section.
 - When the check asks for an owner, run `archfit request -m "<why you need it>"`, or comment
   `/archfit request <why you need it>` on the pull request. A comment posted before the check has a result is held
   and filed when the result arrives ([Pull request and comment](#pull-request-and-comment)).
-- The App opens a request issue and assigns the owners. Select **View request in Archfit** in the issue. On an author-filed issue, the App posts that link as a reply. The pull request comment names the request.
+- The App opens a request issue and assigns the owners. Select **View request in Archfit** in the issue. The App posts the link as a reply after it records the request. The pull request comment names the request.
 
 **3. Give the first answer (about 5 minutes, owner).**
 

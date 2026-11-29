@@ -178,6 +178,10 @@ func (s setupRecheck) check(ctx context.Context, repo api.Repo, pr int, head str
 }
 
 func (s setupRecheck) noticeState(ctx context.Context, repo api.Repo, pr int) (string, error) {
+	comments, err := s.gh.AppComments(ctx, repo.RepoRef, pr)
+	if err != nil {
+		return "failed", err
+	}
 	pl, err := s.gh.PullSummary(ctx, repo.RepoRef, pr)
 	if err != nil {
 		return "failed", err
@@ -186,10 +190,6 @@ func (s setupRecheck) noticeState(ctx context.Context, repo api.Repo, pr int) (s
 		return "done", nil
 	}
 	head := pl.HeadSHA
-	comments, err := s.gh.AppComments(ctx, repo.RepoRef, pr)
-	if err != nil {
-		return "failed", err
-	}
 	var hasResult, marked bool
 	for _, cm := range comments {
 		hasResult = hasResult || gate.HasGateComment(cm.Body, head)
@@ -197,8 +197,8 @@ func (s setupRecheck) noticeState(ctx context.Context, repo api.Repo, pr int) (s
 	}
 	if hasResult {
 		for _, cm := range comments {
-			if strings.HasPrefix(cm.Body, gate.SetupNotice(head)) && cm.Body != gate.SetupRecheckDone(head) {
-				if err := s.gh.UpdateComment(ctx, repo.RepoRef, cm.ID, gate.SetupRecheckDone(head)); err != nil {
+			if next := gate.ResolvedSetupNotice(cm.Body, head); next != "" {
+				if err := s.gh.UpdateComment(ctx, repo.RepoRef, cm.ID, next); err != nil {
 					return "failed", err
 				}
 			}
@@ -216,6 +216,6 @@ func (s setupRecheck) noticeState(ctx context.Context, repo api.Repo, pr int) (s
 func rerunBody(head, action string) string {
 	return gate.SetupNotice(head) + "## Rerun needed: the Archfit check has no result for this pull request yet\n\n" +
 		"The App is installed, but GitHub did not let it rerun the check. A green check from before the install does not count: the App needs a new result.\n\n" +
-		"**Next:** a person with write access on this repository. " + action + "\n\n" +
+		"**Next:** a person with write access on this repository. If `" + head + "` is still the current commit and has no result, follow this instruction. Otherwise read the check on the current commit. " + action + "\n\n" +
 		"After the run, read the Archfit comment for this commit."
 }

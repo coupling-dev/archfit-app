@@ -357,11 +357,6 @@ func (s *Service) open(ctx context.Context, r api.Repo, pol policy3.File, g grou
 		return 0, false, fmt.Errorf("requests: open the request issue: %w", err)
 	}
 	s.triage(ctx, r.RepoRef, created.Number, pol.Owners)
-	// Publish the initial issue body before another pull can discover this request in the index.
-	var linkErr error
-	if link := s.requestLink(r, created.Number); link != "" {
-		linkErr = s.gh.UpdateIssueBody(ctx, r.RepoRef, created.Number, issueOf(req, link).Body())
-	}
 	other, err := put(ctx, s.store, r, created.Number, req)
 	if errors.Is(err, records.ErrExists) && other > 0 {
 		return other, true, s.duplicate(ctx, r, created.Number, other, pull, g)
@@ -369,13 +364,7 @@ func (s *Service) open(ctx context.Context, r api.Repo, pol policy3.File, g grou
 	if err != nil {
 		return 0, false, fmt.Errorf("requests: store request %d: %w", created.Number, err)
 	}
-	if linkErr != nil {
-		return created.Number, false, fmt.Errorf("requests: link request %d: %w", created.Number, linkErr)
-	}
-	if s.requestLink(r, created.Number) != "" {
-		return created.Number, false, mark(ctx, s.store, r, created.Number, linkFlag)
-	}
-	return created.Number, false, nil
+	return created.Number, false, s.link(ctx, r, created.Number)
 }
 
 // requestLink is the App page where an owner answers request id; "" without an App URL.
@@ -402,11 +391,6 @@ func (s *Service) link(ctx context.Context, r api.Repo, id int) error {
 
 // duplicate closes issue, opened for a key another request holds, and lets pull join the other.
 func (s *Service) duplicate(ctx context.Context, r api.Repo, issue, other, pull int, g group) error {
-	if link := s.requestLink(r, other); link != "" {
-		if err := s.gh.UpdateIssueBody(ctx, r.RepoRef, issue, "This request already exists: [View the request in Archfit]("+link+")."); err != nil {
-			return err
-		}
-	}
 	if err := s.post(ctx, r.RepoRef, issue, duplicateReply(other)); err != nil {
 		return fmt.Errorf("requests: note a duplicate request: %w", err)
 	}

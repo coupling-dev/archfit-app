@@ -30,16 +30,37 @@ func HasGateComment(body, head string) bool {
 	return ok && h == head && len(lines) >= 3 && lines[2] == uploadMarker
 }
 
-// retireSetupRecheck replaces the rerun instruction with a done note, once. It is idempotent and touches only the
-// App's own rerun comments.
+// ResolvedSetupNotice returns the replacement for an outstanding notice in a snapshot
+// taken before the caller confirmed that head is still current. Never claim an upload for another head.
+func ResolvedSetupNotice(body, head string) string {
+	if !strings.HasPrefix(body, SetupRecheckMarker) {
+		return ""
+	}
+	next := SetupRecheckMarker + "\n## Earlier setup notice\n\nRead the Archfit check on the current pull request commit."
+	if strings.HasPrefix(body, SetupNotice(head)) {
+		next = SetupRecheckDone(head)
+	}
+	if next == body {
+		return ""
+	}
+	return next
+}
+
 func (s *publisher) retireSetupRecheck(ctx context.Context, t inputs.Target) error {
 	all, err := s.comments.AppComments(ctx, t.Repo.RepoRef, t.PullRequest)
 	if err != nil {
 		return err
 	}
+	pull, err := s.pulls.Pull(ctx, t.Repo.RepoRef, t.PullRequest)
+	if err != nil {
+		return err
+	}
+	if pull.HeadSHA != t.HeadSHA {
+		return nil
+	}
 	for _, c := range all {
-		if strings.HasPrefix(c.Body, SetupNotice(t.HeadSHA)) && c.Body != SetupRecheckDone(t.HeadSHA) {
-			if err := s.comments.UpdateComment(ctx, t.Repo.RepoRef, c.ID, SetupRecheckDone(t.HeadSHA)); err != nil {
+		if next := ResolvedSetupNotice(c.Body, t.HeadSHA); next != "" {
+			if err := s.comments.UpdateComment(ctx, t.Repo.RepoRef, c.ID, next); err != nil {
 				return err
 			}
 		}
