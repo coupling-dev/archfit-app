@@ -1,30 +1,71 @@
 # Operator guide
 
-This guide is for Archfit operators: the people whose GitHub user IDs are in `ARCHFIT_OPERATORS`. Operators admit
-installations to the beta and confirm an owner before the owner's first passkey. Owners and developers read the
-[user guide](user-guide.md). Deployment and routine work are in [cloud operations](design/cloud/operations.md).
+This procedure applies to beta revisions with first-passkey confirmation. The App tag `v0.9.0` predates those controls.
+A GitHub user ID in `ARCHFIT_OPERATORS` can admit accounts and confirm identities for the first passkey.
+Policy owners [review code and answer requests](user-guide.md#answer-a-request).
 
 ## Installation administration
 
-Operators use `/admin` (**Installations**) to admit or revoke installations, separately from policy approval. **Managed by configuration** marks an account whose admission is set in the App settings by pull request; the page says so once and cannot change it. Revocation help appears only when at least one row can be revoked. Revocation still asks for confirmation and stops checks from the account's next event; existing GitHub checks remain.
+Open **Installations** at `/admin`. Match the account and installation ID before you admit the account.
+Admission starts processing for that installation. GitHub controls access to each repository.
+If a row says **Managed by configuration**, change the account configuration through a pull request.
 
-Repository names become App links only when the signed-in user's repository list grants access. Installation visibility alone does not grant repository access. An empty or unreadable access list leaves names as text.
+To stop processing, revoke admission and confirm the account. Revocation takes effect on the next event.
+Existing GitHub checks remain visible. Admission and revocation do not change the repository policy or its rulesets.
 
 ## First-passkey confirmation
 
-A GitHub sign-in alone does not authorize the registration of a first passkey. The owner requests confirmation in the
-App: from Home's owner-approval step or the owner page (**Request the token**), or from **Passkeys** (**Request
-confirmation**). A request from the same session returns the same attempt. The owner sends you the installation and
-attempt IDs through the trusted private channel used for beta admission.
+1. Ask the owner to select **Request confirmation** on **Passkeys**.
+2. Obtain the installation ID and attempt ID through the private channel used for beta admission.
+3. Open **First-passkey confirmations** in **Installations**. Enter both IDs and select **Find confirmation**.
+4. Verify the numeric GitHub user and repository IDs with the known owner through that channel.
+   If the identity or channel is uncertain, stop. An address supplied with the request does not establish identity.
+5. Select the verification checkbox. Select **Issue token**. Send the token to the owner through the same private channel.
+6. Select **Hide token**. The owner enters the token in the App and registers their own passkey.
 
-The token is single-use and valid for 10 minutes. A pending request can be issued for 30 minutes. Five wrong tokens lock the attempt for 15 minutes. If registration is canceled or fails after confirmation, the owner requests confirmation again and you issue a token for that new attempt; the earlier token may already be consumed and cannot be reissued. If an unused token is lost or exposed, revoke and reissue it. Never put tokens in a URL, GitHub issue, pull request, ticket, shared document or screenshot.
+The App displays the token once. Never include it in a URL, issue, pull request, ticket, shared document, or screenshot.
+The App stores its SHA-256 digest. Audit records identify confirmation and registration events without the token.
 
-### Runbook
+| Condition | Operator action |
+| --- | --- |
+| Pending attempt older than 30 minutes | Ask the owner to request confirmation again. Use the new attempt ID. |
+| Unused token lost, exposed, or expired | Revoke the token. Verify the attempt before issuing another. A token lasts 10 minutes and works once. |
+| Five wrong tokens | Wait for the 15-minute lock to expire. If the attempt expired, obtain the new attempt ID. |
+| Registration failed after token confirmation | Ask the owner to request confirmation again. Issue a token for the new attempt. |
 
-Only configured immutable GitHub operator IDs can use the existing **Admin** page and its confirmation controls. Find the attempt by its installation and attempt IDs. Verify the numeric GitHub user and repository shown against the owner you know through the established private admission channel; do not trust a contact address supplied in the request. If identity or channel is unclear, do not issue.
+## GitHub permissions
 
-After verification select **Issue token** and send the one-time value only through that private channel. It appears once; **Hide token** clears it. Lookup never returns it again. If lost or exposed, select **Revoke token** and issue another after any lock expires. Issuing another invalidates the previous token. Operators never register a credential on the owner's behalf. Audit records contain issue, validation, revocation, lockout and registration events without tokens.
+Use **Permissions & events** in the GitHub App settings. Each installation owner must accept new permissions.
+The workflow token has separate [Action permissions](https://github.com/coupling-dev/archfit-action/blob/main/README.md).
 
-### Token algorithm
+| Repository permission | Access | App operation |
+| --- | --- | --- |
+| Metadata | Read | Identify the installation's repositories. |
+| Actions | Read and write | Read workflow runs and artifacts. Re-run an eligible workflow after a policy merge. |
+| Checks | Read and write | Read check suites and request a setup suite re-run. Publish the gate on the checked commit. |
+| Contents | Read and write | Read protected files and write approved proposals to the policy branch. |
+| Pull requests | Read and write | Inspect changes, open policy proposals, and request their merge. |
+| Issues | Read and write | Open or update request issues and post comments. |
+| Merge queues | Read | Bind a group upload to the current default-branch queue. |
 
-The public algorithm is standard: exactly 16 random bytes from Go crypto/rand.Read, encoded as 22 unpadded base64url characters; only SHA-256(token) is stored. TLS, authenticated scope binding, constant-time hash comparison and atomic single use provide security, not secrecy of this algorithm.
+The registration also specifies organization **Members** read. Leave **Workflows** and **Administration** without access.
+Setup recovery uses the existing Checks permission. If GitHub refuses the suite re-run, use the run link or push a new commit.
+Repository administrators install the workflow and configure rulesets. See the [registration procedure](../infra/README.md#5-register-the-github-app).
+
+If request comments produce no reply, inspect the **Issue comment** subscription and the workflow endpoint on the default branch.
+For author-filed request issues, inspect the **Issues** subscription. Also check account admission and the author's repository access.
+For a merge queue, check the installation grant and the workflow trigger. **Check suite** lets the App retry a policy merge when checks finish.
+See the [webhook event mapping](../internal/github/webhook/module.md#mapping) and [routine changes](../infra/README.md#routine-changes).
+
+## Roll back a release
+
+1. Identify the serving revision in **About**. Use the Deploy release record for the image digest and previous traffic revisions.
+2. Disable releases on push. If the worker causes damage, pause the webhook queue.
+3. Use the [rollback procedure](design/cloud/operations.md#roll-back) from `main`.
+   Choose traffic rollback when the previous revisions can still read their pinned secrets.
+   If an old secret was destroyed, choose image rollback with the last good digest and current secrets.
+4. Confirm the rollback run started. Check its post-release results for both services. Keep releases on push off until the cause is fixed.
+
+Rollback changes the running service. Stored records and merged GitHub policy changes survive.
+For a policy changed outside Archfit, send the owner to [Confirm or revert](user-guide.md#owner-actions).
+For infrastructure or database recovery, use the [infrastructure runbook](../infra/README.md#roll-back).
