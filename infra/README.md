@@ -266,25 +266,13 @@ Register the App with these settings. Keep the webhook inactive, and install it 
 - Homepage URL: `https://app.coupling.dev`
 - Callback URL: `https://app.coupling.dev/auth/callback`
 - Webhook URL: `https://app.coupling.dev/webhooks/github`, inactive
-- Repository permissions: Actions, Checks, Contents and Pull requests read and write; Metadata read. Workflows: no
-  access. The App never writes `.github/workflows/`; the owner adds the workflow during onboarding.
-- Issues read and write: needed from the release that adds the repair issue on the default branch. Grant it on that
-  release day under **Permissions & events**; each installation then accepts the new permission. Until then the App
-  logs every refused issue call and publishes checks and comments as before.
-- Merge queues read: needed from the release that adds merge queue support. Grant it and subscribe the **Merge group**
-  event as [Routine changes](#routine-changes) says; each installation then accepts the new permission.
-  Until then a merge-group upload answers `503` and the group fails by GitHub's timeout, never passes; pull requests
-  work as before.
-- Organization permissions: Members read
-- Events: Pull request, Pull request review, Push, and Merge group with the Merge queues permission
-- Issue comment event: the release that brings [requests](../docs/user-guide.md#answer-a-request)
-  subscribes the App to it under **Permissions & events**. The code ignores the event until then; the subscription is
-  part of that release's checklist and is not done yet.
-- Installable on any account (public). GitHub has no install approval, so the App approves accounts itself: it does
-  nothing for an account that is neither in `ARCHFIT_APPROVED_ACCOUNTS` nor approved by an operator on `/admin`. See
-  [Install and set up](../docs/user-guide.md#install-and-set-up).
-
-Why each permission is needed: [Install and set up](../docs/user-guide.md#install-and-set-up).
+- Use the [App permission table](../docs/operator-guide.md#github-permissions) for repository and organization grants.
+- Subscribe to **Pull request**, **Push**, **Issues**, and **Issue comment** for pull requests, policy merges, and requests.
+  A GitHub pull request review does not approve Archfit policy.
+- For repositories with merge queues, enable **Merge group** and grant **Merge queues** read.
+  **Check suite** is optional. See [Routine changes](#routine-changes) for both settings.
+- An account needs configuration approval or operator admission before the App processes repository events.
+  See [Who the App serves](../docs/user-guide.md#who-the-app-serves).
 
 The App was registered as installable only on `coupling-dev`. To make it public, release a version with install
 approval first, then open the App's settings on GitHub, **Advanced**, **Make public**. A public App cannot be made

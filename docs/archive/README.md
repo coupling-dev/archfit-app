@@ -1,15 +1,5 @@
 # Archived documentation
 
-These records describe completed implementation work, dated reviews, or past research.
-They preserve decisions and evidence. They do not describe current status or operating steps.
-
-## Records
-
-| Directory             | Contents                                     |
-| --------------------- | -------------------------------------------- |
-| [Design](design/)     | First-version design records and prototypes  |
-| [Plans](plans/)       | Implemented and historical execution plans   |
-| [Research](research/) | Dated hosting research and cost assumptions  |
-| [Reviews](reviews/)   | Dated design-to-code reviews and resolutions |
-
-Read the [current documentation index](../README.md) for product, architecture, user, and technology guides.
+The [first-version design records](design/README.md) explain earlier decisions.
+The retained beta plan and hosting estimates describe that earlier system.
+Use the [App documentation](../README.md) for current contracts, operator procedures, and release checks.

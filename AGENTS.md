@@ -1,9 +1,9 @@
 # archfit-app
 
-Private Go service for tenancy, approved policy, baselines, and PR feedback.
-
-Start here: new work follows the [Archfit 4 design](https://github.com/coupling-dev/archfit/blob/main/docs/plans/20261110-archfit-4-architecture-change-control.md), the current design for the engine, the Action, and this App.
-The code today implements the first version; the requirements of that shipped behavior are in [`docs/archive/design/`](docs/archive/design/README.md).
+The App controls policy changes and publishes pull-request checks.
+Use the [module contracts](internal/module.md), implementation, and tests for current behavior.
+Use the [Archfit 4 design](https://github.com/coupling-dev/archfit/blob/main/docs/plans/20261110-archfit-4-architecture-change-control.md) for design intent.
+Archived plans and prototypes are historical. Verify deployment claims against the release record for the serving revision.
 
 - Never trust head-tree config, labels, or baselines. Resolve gate inputs from a protected ref and verify the policy digest.
 - Fail closed. Unverifiable reports must not become `neutral` or `skipped`. There are two bounded exceptions, and only these:
