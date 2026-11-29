@@ -55,7 +55,7 @@ func (s *serialized) finishPublication(ctx context.Context, p Publication4, supe
 		if err != nil {
 			return err
 		}
-		rec := records.Publication{HeadSHA: p.Target.HeadSHA, RunID: p.RunID, RunAttempt: p.RunAttempt, Result: body, Setup: p.Setup,
+		rec := records.Publication{HeadSHA: p.Target.HeadSHA, RunID: p.RunID, RunAttempt: p.RunAttempt, Result: body,
 			Digest: envelope.PayloadDigest(body), PublishedAt: s.now(), Source: p.Source}
 		raw, err = records.Encode(&rec)
 		if errors.Is(err, records.ErrTooLarge) {

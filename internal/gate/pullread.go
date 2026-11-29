@@ -162,7 +162,7 @@ func (v *pullViews) stored(ctx context.Context, r api.Repo, number int, pl api.P
 				return nil
 			}
 			view := BuildPullView(res)
-			if pub.Setup && view.Status == result.StatusUnknown {
+			if pub.Source == "upload" && rec.Reason == reasonFirstPolicy && rec.HeadSHA == pub.HeadSHA && rec.RunID == pub.RunID && rec.RunAttempt == pub.RunAttempt && view.Status == result.StatusUnknown {
 				view.StatusLine, view.Note = feedback.SetupHeading, ""
 			}
 			out.View = &view

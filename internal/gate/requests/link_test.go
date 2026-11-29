@@ -61,6 +61,15 @@ func loadRequest(t *testing.T, w *previewWorld, id int) records.Request {
 	return req
 }
 
+func hasOwnerLink(t *testing.T, w *previewWorld, id int) bool {
+	t.Helper()
+	done, err := marked(context.Background(), w.mem, previewRepo, id, linkFlag)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return done
+}
+
 func TestOpenedRequestIssueLinksToItsExactPage(t *testing.T) {
 	w := newPreviewWorld(t)
 	gh := &linkGitHub{filedGitHub: &filedGitHub{previewGH: w.gh}}
@@ -77,8 +86,8 @@ func TestOpenedRequestIssueLinksToItsExactPage(t *testing.T) {
 		t.Errorf("the owner's issue keeps the author's next step:\n%s", gh.edits[0])
 	}
 	req := loadRequest(t, w, id)
-	if !req.Linked || !strings.Contains(req.Record, "next:") {
-		t.Errorf("stored request linked %v, record %q; want linked and the record kept whole", req.Linked, req.Record)
+	if !hasOwnerLink(t, w, id) || !strings.Contains(req.Record, "next:") {
+		t.Errorf("stored request linked %v, record %q; want linked and the record kept whole", hasOwnerLink(t, w, id), req.Record)
 	}
 }
 
@@ -90,14 +99,14 @@ func TestAFailedLinkIsRepairedByTheNextJoinWithoutASecondIssue(t *testing.T) {
 	if _, _, err := svc.open(context.Background(), previewRepo, policy3.File{}, g, request.Line{Reason: "r"}, 9, asker{"writer", testToday}); err == nil {
 		t.Fatal("open succeeded though the link edit failed")
 	}
-	if req := loadRequest(t, w, 41); req.Linked {
+	if hasOwnerLink(t, w, 41) {
 		t.Fatal("request marked linked after a failed edit")
 	}
 	gh.failEdits = false
 	if err := svc.joinPull(context.Background(), previewRepo, 41, 9, g); err != nil {
 		t.Fatal(err)
 	}
-	if gh.created != 1 || len(gh.edits) != 0 || len(gh.comments) != 1 || !strings.Contains(gh.comments[0], linkApp+"/r/acme/shop/requests/41") || !loadRequest(t, w, 41).Linked {
+	if gh.created != 1 || len(gh.edits) != 0 || len(gh.comments) != 1 || !strings.Contains(gh.comments[0], linkApp+"/r/acme/shop/requests/41") || !hasOwnerLink(t, w, 41) {
 		t.Fatalf("creates %d, edits %v, comments %v", gh.created, gh.edits, gh.comments)
 	}
 	if err := svc.joinPull(context.Background(), previewRepo, 41, 9, g); err != nil || len(gh.comments) != 1 {
@@ -144,7 +153,7 @@ func TestFiledIssueBecomesTheOwnersPageAndRetriesAreIdempotent(t *testing.T) {
 	if err := svc.joinPull(context.Background(), previewRepo, 77, 12, group{key: graphKey, errs: []result.Error{ask("pkg_tc", "pkg_util")}}); err != nil || len(gh.edits) != 0 {
 		t.Fatalf("joined filed issue must keep author body: %v %v", err, gh.edits)
 	}
-	if req := loadRequest(t, w, 77); !req.Linked || !strings.Contains(req.Record, "next: archfit request") {
+	if req := loadRequest(t, w, 77); !hasOwnerLink(t, w, 77) || !strings.Contains(req.Record, "next: archfit request") {
 		t.Errorf("stored request = %+v", req)
 	}
 }
@@ -166,5 +175,15 @@ func TestFiledIgnoresAnotherInstalledApp(t *testing.T) {
 	reaction, err := svc.Filed(context.Background(), Issue{Repo: previewRepo, Number: 77, Author: "writer", Today: testToday, Body: "/archfit request why"})
 	if err != nil || reaction != ReactionOtherEndpoint || len(gh.edits)+len(gh.comments) != 0 {
 		t.Fatalf("reaction %q err %v edits %v replies %v", reaction, err, gh.edits, gh.comments)
+	}
+}
+
+func TestFiledIgnoresCheckOnlyWorkflow(t *testing.T) {
+	w := newPreviewWorld(t)
+	gh := &linkGitHub{filedGitHub: &filedGitHub{previewGH: w.gh}, workflow: []byte("jobs:\n  check:\n    steps:\n      - uses: coupling-dev/archfit-action@abc\n")}
+	svc := New(gh, w.mem, nil, linkApp)
+	got, err := svc.Filed(t.Context(), Issue{Repo: previewRepo, Number: 77, Author: "writer", Body: "/archfit request why"})
+	if err != nil || got != ReactionOtherEndpoint || len(gh.comments)+len(gh.edits) != 0 {
+		t.Fatalf("handled check-only workflow: %q %v", got, err)
 	}
 }

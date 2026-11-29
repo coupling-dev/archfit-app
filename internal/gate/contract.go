@@ -27,7 +27,9 @@ import (
 const SetupRecheckMarker = feedback.SetupRecheckMarker
 
 // SetupRecheckDone replaces a rerun notice when a result for the head is visible.
-const SetupRecheckDone = feedback.SetupRecheckDone
+func SetupRecheckDone(head string) string { return feedback.SetupRecheckDone(head) }
+
+func SetupNotice(head string) string { return feedback.SetupNotice(head) }
 
 // HasGateComment reports whether this App comment contains a result for head.
 func HasGateComment(body, head string) bool { return feedback.HasGateComment(body, head) }

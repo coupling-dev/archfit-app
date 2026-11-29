@@ -272,7 +272,7 @@ func (s *Service) reportsHere(ctx context.Context, r api.Repo, pull int) (bool, 
 		return false, fmt.Errorf("requests: read the workflow: %w", err)
 	}
 	endpoint, ok := workflow.ActionEndpoint(raw, manifest.ActionRepository)
-	if pull == 0 && (!ok || endpoint == "") {
+	if pull == 0 && errors.Is(err, api.ErrNotFound) {
 		return true, nil
 	} // A CLI-filed issue may precede the workflow.
 	log := func(msg string) {
@@ -361,7 +361,6 @@ func (s *Service) open(ctx context.Context, r api.Repo, pol policy3.File, g grou
 	var linkErr error
 	if link := s.requestLink(r, created.Number); link != "" {
 		linkErr = s.gh.UpdateIssueBody(ctx, r.RepoRef, created.Number, issueOf(req, link).Body())
-		req.Linked = linkErr == nil
 	}
 	other, err := put(ctx, s.store, r, created.Number, req)
 	if errors.Is(err, records.ErrExists) && other > 0 {
@@ -373,6 +372,9 @@ func (s *Service) open(ctx context.Context, r api.Repo, pol policy3.File, g grou
 	if linkErr != nil {
 		return created.Number, false, fmt.Errorf("requests: link request %d: %w", created.Number, linkErr)
 	}
+	if s.requestLink(r, created.Number) != "" {
+		return created.Number, false, mark(ctx, s.store, r, created.Number, linkFlag)
+	}
 	return created.Number, false, nil
 }
 
@@ -383,19 +385,28 @@ func (s *Service) requestLink(r api.Repo, id int) string {
 
 // link renders the issue body of request id with the link to its App page and records that it did. It is a no-op
 // without an App URL, and for a request whose body already has the link.
-func (s *Service) link(ctx context.Context, r api.Repo, id int, req records.Request) error {
+func (s *Service) link(ctx context.Context, r api.Repo, id int) error {
 	link := s.requestLink(r, id)
-	if link == "" || req.Linked {
+	if link == "" {
 		return nil
 	}
-	if err := s.post(ctx, r.RepoRef, id, "**Owner:** [Review and answer in Archfit]("+link+")"); err != nil {
+	done, err := marked(ctx, s.store, r, id, linkFlag)
+	if err != nil || done {
+		return err
+	}
+	if err := s.post(ctx, r.RepoRef, id, "**Owner:** [View request in Archfit]("+link+")"); err != nil {
 		return fmt.Errorf("requests: link request %d: %w", id, err)
 	}
-	return linked(ctx, s.store, r, id)
+	return mark(ctx, s.store, r, id, linkFlag)
 }
 
 // duplicate closes issue, opened for a key another request holds, and lets pull join the other.
 func (s *Service) duplicate(ctx context.Context, r api.Repo, issue, other, pull int, g group) error {
+	if link := s.requestLink(r, other); link != "" {
+		if err := s.gh.UpdateIssueBody(ctx, r.RepoRef, issue, "This request already exists: [View the request in Archfit]("+link+")."); err != nil {
+			return err
+		}
+	}
 	if err := s.post(ctx, r.RepoRef, issue, duplicateReply(other)); err != nil {
 		return fmt.Errorf("requests: note a duplicate request: %w", err)
 	}
@@ -419,26 +430,34 @@ func (s *Service) joinPull(ctx context.Context, r api.Repo, id, pull int, g grou
 		return err
 	}
 	if slices.Contains(req.Listed, pull) {
-		return s.link(ctx, r, id, req)
+		return s.link(ctx, r, id)
 	}
 	issue := issueOf(req, s.requestLink(r, id))
-	if !req.AuthorFiled {
+	author, err := marked(ctx, s.store, r, id, authorFlag)
+	if err != nil {
+		return err
+	}
+	listedPulls := issue.Pulls
+	if !author {
 		if err := s.gh.UpdateIssueBody(ctx, r.RepoRef, id, issue.Body()); err != nil {
 			return fmt.Errorf("requests: edit request %d: %w", id, err)
 		}
-	} else if err := s.link(ctx, r, id, req); err != nil {
-		return err
+	} else {
+		if err := s.link(ctx, r, id); err != nil {
+			return err
+		}
+		listedPulls = []int{pull}
 	}
 	if err := s.post(ctx, r.RepoRef, id, joinedNote(pull)); err != nil {
 		return fmt.Errorf("requests: note on request %d: %w", id, err)
 	}
-	if err := listed(ctx, s.store, r, id, issue.Pulls); err != nil {
+	if err := listed(ctx, s.store, r, id, listedPulls); err != nil {
 		return err
 	}
 	if issue.Link == "" {
 		return nil
 	}
-	return linked(ctx, s.store, r, id)
+	return mark(ctx, s.store, r, id, linkFlag)
 }
 
 // triage assigns the policy's owners to an issue and labels it. It is a notification, never authority: a failure is

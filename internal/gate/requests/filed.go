@@ -70,7 +70,7 @@ func (s *Service) Filed(ctx context.Context, i Issue) (string, error) {
 		return ReactionAnswered, s.closeWith(ctx, ref, i.Number, answeredReply(a))
 	}
 
-	req := records.Request{AuthorFiled: true, Key: key, Reason: form.Reason, Expires: form.Expires, Rule: form.Answer.Rule,
+	req := records.Request{Key: key, Reason: form.Reason, Expires: form.Expires, Rule: form.Answer.Rule,
 		From: form.Answer.From, To: form.Answer.To, Record: capRecord(form.Record), Numbers: records.Numbers{},
 		AskedBy: i.Author, AskedAt: asker{i.Author, i.CreatedAt}.at()}
 	if b := form.Answer.Balance; b != nil {
@@ -78,6 +78,9 @@ func (s *Service) Filed(ctx context.Context, i Issue) (string, error) {
 	}
 	if surface := form.Answer.Surface; surface != nil && form.Answer.Rule == ruleCoupling {
 		req.Surface = boundedSurface(surface.Public, surface.Model, form.Answer.Package)
+	}
+	if err := mark(ctx, s.store, i.Repo, i.Number, authorFlag); err != nil {
+		return ReactionNone, err
 	}
 	other, err := put(ctx, s.store, i.Repo, i.Number, req)
 	switch {
@@ -92,7 +95,7 @@ func (s *Service) Filed(ctx context.Context, i Issue) (string, error) {
 		return ReactionNone, err
 	}
 	if req.State == records.StateOpen {
-		if err := s.link(ctx, i.Repo, i.Number, req); err != nil {
+		if err := s.link(ctx, i.Repo, i.Number); err != nil {
 			return ReactionNone, err
 		}
 	}

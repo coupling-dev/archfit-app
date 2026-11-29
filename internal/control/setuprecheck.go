@@ -160,11 +160,11 @@ func (s setupRecheck) check(ctx context.Context, repo api.Repo, pr int, head str
 			return "failed", err
 		}
 		if found {
-			body = rerunBody("Open the latest Archfit run on the current commit and choose \"Re-run all jobs\". Use this run only if its commit is still current: " + url)
+			body = rerunBody(live.HeadSHA, "Open the latest Archfit run on the current commit and choose \"Re-run all jobs\". Use this run only if its commit is still current: "+url)
 		}
 	}
 	if !found {
-		body = rerunBody("Push a new commit to this setup branch to start the workflow: https://github.com/" + repo.FullName + "/actions/workflows/archfit.yaml")
+		body = rerunBody(live.HeadSHA, "Push a new commit to this setup branch to start the workflow: https://github.com/"+repo.FullName+"/actions/workflows/archfit.yaml")
 	}
 	if err := s.gh.Comment(ctx, repo, pr, body); err != nil {
 		return "failed", err
@@ -193,12 +193,12 @@ func (s setupRecheck) noticeState(ctx context.Context, repo api.Repo, pr int) (s
 	var hasResult, marked bool
 	for _, cm := range comments {
 		hasResult = hasResult || gate.HasGateComment(cm.Body, head)
-		marked = marked || strings.HasPrefix(cm.Body, setupMarker)
+		marked = marked || (strings.HasPrefix(cm.Body, gate.SetupNotice(head)) && cm.Body != gate.SetupRecheckDone(head))
 	}
 	if hasResult {
 		for _, cm := range comments {
-			if strings.HasPrefix(cm.Body, setupMarker) && cm.Body != gate.SetupRecheckDone {
-				if err := s.gh.UpdateComment(ctx, repo.RepoRef, cm.ID, gate.SetupRecheckDone); err != nil {
+			if strings.HasPrefix(cm.Body, gate.SetupNotice(head)) && cm.Body != gate.SetupRecheckDone(head) {
+				if err := s.gh.UpdateComment(ctx, repo.RepoRef, cm.ID, gate.SetupRecheckDone(head)); err != nil {
 					return "failed", err
 				}
 			}
@@ -213,8 +213,8 @@ func (s setupRecheck) noticeState(ctx context.Context, repo api.Repo, pr int) (s
 
 // rerunBody is the one comment of a refused automatic rerun: the state, who acts, the one action, and what the new
 // result looks like. A green check from before the install is not that result.
-func rerunBody(action string) string {
-	return setupMarker + "\n## Rerun needed: the Archfit check has no result for this pull request yet\n\n" +
+func rerunBody(head, action string) string {
+	return gate.SetupNotice(head) + "## Rerun needed: the Archfit check has no result for this pull request yet\n\n" +
 		"The App is installed, but GitHub did not let it rerun the check. A green check from before the install does not count: the App needs a new result.\n\n" +
 		"**Next:** a person with write access on this repository. " + action + "\n\n" +
 		"After the run, read the Archfit comment for this commit."

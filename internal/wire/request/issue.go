@@ -51,8 +51,8 @@ func (i Issue) Title() string {
 func (i Issue) Body() string {
 	var b strings.Builder
 	if i.Link != "" {
-		b.WriteString("**Owner: review this request and answer it in Archfit.**\n\n[Review and answer in Archfit](" +
-			i.Link + ")\n\nNothing changes until an owner answers there.\n\n")
+		b.WriteString("**Owner:** [View request in Archfit](" +
+			i.Link + ")\n\nIf the request is open, review the code and choose an answer.\n\n")
 	}
 	b.WriteString("**Reason**\n\n" + textBlock(i.Reason) + "\n**Record**")
 	if i.AsReported {

@@ -333,3 +333,21 @@ func TestSetupWithUnlistedEngineRequiresAction(t *testing.T) {
 		t.Fatalf("%s: %s", c.Title, w.feedbackText(p))
 	}
 }
+
+func TestUnreadableSetupResultNeedsAction(t *testing.T) {
+	w := newWorld4(t)
+	w.unrecorded()
+	w.removeFile(w.shop, testBranch, policyPath)
+	p := w.openPull(w.shop, 7)
+	k := pullKey(w.shop.FullName, 7)
+	pl := w.gh.pulls[k]
+	pl.HeadRef = "archfit/setup"
+	w.gh.pulls[k] = pl
+	s := w.onboardingHead(p)
+	s.result["status"] = "not-a-verdict"
+	w.wantStatus(w.send4(s), "unknown", reasonResultInvalid)
+	w.wantGate(p, "completed", "action_required")
+	if !strings.Contains(w.feedbackText(p), "the result cannot be read") {
+		t.Fatal(w.feedbackText(p))
+	}
+}

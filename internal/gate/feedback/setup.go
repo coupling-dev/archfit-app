@@ -12,7 +12,13 @@ const SetupRecheckMarker = "<!-- archfit:setup-recheck -->"
 
 const uploadMarker = "<!-- archfit:upload-received -->"
 
-const SetupRecheckDone = SetupRecheckMarker + "\n## Rerun done\n\nThe check ran again and the App has its result for this pull request. Nothing more to rerun; see the Archfit comment on this pull request."
+// SetupNotice identifies only the notice for this pull request head.
+func SetupNotice(head string) string {
+	return SetupRecheckMarker + "\n<!-- archfit:setup-head " + head + " -->\n"
+}
+func SetupRecheckDone(head string) string {
+	return SetupNotice(head) + "## Rerun done\n\nThe App received an upload for commit `" + head + "`. Read the check on the current commit for the next step."
+}
 
 // HasGateComment reports whether body is the App's result comment for head.
 func HasGateComment(body, head string) bool {
@@ -32,8 +38,8 @@ func (s *publisher) retireSetupRecheck(ctx context.Context, t inputs.Target) err
 		return err
 	}
 	for _, c := range all {
-		if strings.HasPrefix(c.Body, SetupRecheckMarker) && c.Body != SetupRecheckDone {
-			if err := s.comments.UpdateComment(ctx, t.Repo.RepoRef, c.ID, SetupRecheckDone); err != nil {
+		if strings.HasPrefix(c.Body, SetupNotice(t.HeadSHA)) && c.Body != SetupRecheckDone(t.HeadSHA) {
+			if err := s.comments.UpdateComment(ctx, t.Repo.RepoRef, c.ID, SetupRecheckDone(t.HeadSHA)); err != nil {
 				return err
 			}
 		}

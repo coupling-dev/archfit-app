@@ -284,7 +284,7 @@ func (s *publisher) writeComment4(ctx context.Context, p Publication4, v view) (
 	}
 	receipt := Receipt{RunID: p.RunID, RunAttempt: p.RunAttempt}
 	markers := commentMarker + "\n" + headMarker(t.HeadSHA, receipt) + "\n"
-	if p.Source == "upload" {
+	if p.Source == "upload" || (p.Source == "request" && found && strings.HasPrefix(existing.Body, markers+uploadMarker+"\n")) {
 		markers += uploadMarker + "\n"
 	}
 	body := markers + v.comment(maxBody-len(markers))

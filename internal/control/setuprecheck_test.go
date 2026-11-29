@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/coupling-dev/archfit-app/internal/gate"
 	"github.com/coupling-dev/archfit-app/internal/github/api"
 	"github.com/coupling-dev/archfit-app/internal/github/webhook"
 	"github.com/coupling-dev/archfit-app/internal/store"
@@ -65,7 +66,7 @@ func (f *fakeSetupGitHub) RunURL(context.Context, api.Repo, int64) (string, erro
 }
 func (f *fakeSetupGitHub) AppComments(context.Context, api.RepoRef, int) ([]api.Comment, error) {
 	if f.marker {
-		return append([]api.Comment{{ID: 11, Body: setupMarker}}, f.appComments...), nil
+		return append([]api.Comment{{ID: 11, Body: rerunBody("head", "test")}}, f.appComments...), nil
 	}
 	return f.appComments, nil
 }
@@ -398,7 +399,8 @@ func TestSetupRecheckSkipsCommentWhenResultLanded(t *testing.T) {
 	}{
 		{"same head", "<!-- archfit:comment -->\n<!-- archfit:head head run 5.1 -->\n<!-- archfit:upload-received -->\nbody", 0},
 		{"missing upload", "<!-- archfit:comment -->\n<!-- archfit:head head run 5.1 -->\nbody", 1},
-		{"other head", "<!-- archfit:comment -->\n<!-- archfit:head old run 5.1 -->\nbody", 1},
+		{"other head", "<!-- archfit:comment -->\n<!-- archfit:head old run 5.1 -->\n<!-- archfit:upload-received -->\nbody", 1},
+		{"old done notice", gate.SetupRecheckDone("old"), 1},
 		{"unrelated", "hello", 1},
 	} {
 		t.Run(tt.name, func(t *testing.T) {

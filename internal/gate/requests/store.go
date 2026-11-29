@@ -132,28 +132,22 @@ func listed(ctx context.Context, s store.Store, r api.Repo, id int, pulls []int)
 	return nil
 }
 
-// linked records that the issue body of request id carries the link to its App page.
-func linked(ctx context.Context, s store.Store, r api.Repo, id int) error {
-	key := records.RequestKey(r.FullName, id)
-	err := store.Update(ctx, s, tenant(r), []string{key}, func(cur [][]byte) ([][]byte, error) {
-		var req records.Request
-		if cur[0] == nil {
-			return cur, nil
-		}
-		if err := records.Decode(cur[0], &req); err != nil {
-			return nil, err
-		}
-		if req.Linked {
-			return cur, nil
-		}
-		req.Linked = true
-		raw, err := records.Encode(&req)
-		return [][]byte{raw}, err
-	})
-	if err != nil {
-		return fmt.Errorf("requests: record that request %d is linked: %w", id, err)
+// Keep UI metadata outside v1 request documents. Older revisions strictly decode those documents.
+const (
+	linkFlag   = "/owner-link"
+	authorFlag = "/author-filed"
+)
+
+func mark(ctx context.Context, s store.Store, r api.Repo, id int, flag string) error {
+	_, err := s.CompareAndSwap(ctx, tenant(r), records.RequestKey(r.FullName, id)+flag, nil, []byte("1"))
+	return err
+}
+func marked(ctx context.Context, s store.Store, r api.Repo, id int, flag string) (bool, error) {
+	_, err := s.Get(ctx, tenant(r), records.RequestKey(r.FullName, id)+flag)
+	if errors.Is(err, store.ErrNotFound) {
+		return false, nil
 	}
-	return nil
+	return err == nil, err
 }
 
 // put keeps a new open request at the issue's number with its index entry, in one swap. The key held by another

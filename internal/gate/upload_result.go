@@ -294,14 +294,8 @@ func (v *upload4) decide(ctx context.Context, u ingest.Upload4) (decision4, erro
 		}
 	}
 
-	// The setup pull request shows its one record: the App adjudicates nothing from head files.
-	// Only the two reasons that stop the App from judging the run for the default branch at all stay.
+	// The App does not adjudicate head files. Keep all upload problems: only the first-policy wait by itself is neutral.
 	setupResult := setup && b.PullHeadRef == "archfit/setup" && !b.Fork && len(u.Problems) == 0 && u.Result != nil && len(reasons) == 1 && reasons[0].Code == reasonFirstPolicy
-	if setup {
-		reasons = slices.DeleteFunc(reasons, func(r reason4) bool {
-			return r.Code != reasonFirstPolicy && r.Code != reasonUnsupportedEvent && r.Code != reasonEnvelopeMismatch && r.Code != reasonUnknownEngine
-		})
-	}
 	neutral := (setup || validTip && advisory) && waitsOnly(reasons)
 	if len(reasons) > 0 || u.Result == nil {
 		return decision4{Status: result.StatusUnknown, Reasons: reasons, Advisory: advisory, NeutralUnknown: neutral, Tip: tip, NoPolicy: !validTip,
@@ -376,7 +370,7 @@ func firstPolicyRecord(branch string, pull int) result.Unknown {
 	if pull != 0 {
 		return result.Unknown{Path: policyPath, Cause: "policy",
 			What: "No verdict yet: the default branch has no valid policy.",
-			Next: result.Next{Kind: "wait", Text: "review the proposed policy and workflow on the repository setup page"}}
+			Next: result.Next{Kind: "wait", Text: "review Files changed on this pull request"}}
 	}
 	return result.Unknown{Path: policyPath, Cause: "policy",
 		What: branch + " has no valid policy yet",
@@ -602,6 +596,8 @@ func (v *upload4) storePull(ctx context.Context, u ingest.Upload4, d decision4, 
 		Advisory: d.Coverable && d.Advisory}
 	if len(d.Reasons) == 1 && d.Reasons[0].Code == reasonPolicyChanged {
 		rec.Reason = reasonPolicyChanged
+	} else if d.Setup {
+		rec.Reason = reasonFirstPolicy
 	}
 	if len(d.Reasons) == 0 && u.Result != nil {
 		rec.PolicyDigest = u.Envelope.PolicyDigest

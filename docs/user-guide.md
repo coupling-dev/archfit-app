@@ -20,7 +20,7 @@ From nothing to a first answered request. Each step links to its section.
 - When the check asks for an owner, run `archfit request -m "<why you need it>"`, or comment
   `/archfit request <why you need it>` on the pull request. A comment posted before the check has a result is held
   and filed when the result arrives ([Pull request and comment](#pull-request-and-comment)).
-- The App opens a request issue and assigns the owners. Select **Review and answer in Archfit** in the issue. On an author-filed issue, the App posts that link as a reply. The pull request comment names the request.
+- The App opens a request issue and assigns the owners. Select **View request in Archfit** in the issue. On an author-filed issue, the App posts that link as a reply. The pull request comment names the request.
 
 **3. Give the first answer (about 5 minutes, owner).**
 
@@ -419,7 +419,7 @@ The Owner and Policy editor links preserve their return path. After successful r
 
 A worker can comment `/archfit request <reason>` on a pull request, or file a request through the CLI. The App creates or joins request issues. CLI-filed measurements are marked **as reported**, not verified.
 
-1. From the request issue, follow **Review and answer in Archfit** to `/r/<owner>/<repo>/requests/<number>`. Use **Review pull request #N on GitHub** to inspect each linked code change before choosing an answer. The title is the question, for example **May pkg_tc depend on pkg_util?** Under it: the request number and its status, the author's reason, and the story of the change (change, check, ask, answer, policy, re-check) with the current step marked. **Evidence** shows where the code is, the rule, the balance and the request issue. Numbers without a confirming pull request remain **as reported**. A balance from engine 0.9.0 names its inputs, for example `9/10 (min 7): contract, pkg_util is low`.
+1. From the request issue, follow **View request in Archfit** to `/r/<owner>/<repo>/requests/<number>`. Use **Review pull request #N on GitHub** to inspect each linked code change before choosing an answer. The title is the question, for example **May pkg_tc depend on pkg_util?** Under it: the request number and its status, the author's reason, and the story of the change (change, check, ask, answer, policy, re-check) with the current step marked. **Evidence** shows where the code is, the rule, the balance and the request issue. Numbers without a confirming pull request remain **as reported**. A balance from engine 0.9.0 names its inputs, for example `9/10 (min 7): contract, pkg_util is low`.
 2. Read the answers. Each one says what it does before you choose it: how many lines it adds to the policy, which open pull requests then pass, and which still have errors. The page reads these effects when it opens; nothing is answered by reading them. A request about a dependency offers **Allow**, **Allow until a date** (the date starts 90 days from today; it must be in the future and at most 365 days away) and **Reject, and say what to do instead**.
 
    A request for a use past the declared public and model parts of a module (engine 0.9.0) is never approved as such. It offers **Make it public**, **Allow until a date** and **Reject, and say what to do instead**, and a smaller **Declare it as shared model**. The declarations appear only when the request names the package.
