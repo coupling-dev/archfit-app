@@ -57,7 +57,9 @@ type view struct {
 	covered        string        // candidate next kind; says checks whether the author line covers each individual step
 	next           *nextLink     // the App page of a pending owner step; nil when none is known
 	head           string        // the commit the check is for, shown with next
-	advisory       string        // the line that says the check does not block the merge; "" in required mode (task 8.7)
+	setupURL       string
+	setup          bool   // the expected first-policy wait: link to the exact files, not a merge recommendation
+	advisory       string // the line that says the check does not block the merge; "" in required mode (task 8.7)
 }
 
 // newView builds the view of r, whose Status is the status the App gave it.
@@ -196,6 +198,9 @@ func (v view) title() string {
 	if v.next != nil {
 		return v.mark() + " Waiting for an " + v.next.role + ": " + v.next.label
 	}
+	if v.setup && v.result.Status == result.StatusUnknown {
+		return SetupHeading
+	}
 	title := v.mark() + " " + strings.TrimPrefix(v.result.Summary, statusPrefix)
 	if v.advisory != "" && (v.result.Status == result.StatusPass || v.result.Status == result.StatusFail) {
 		title += ", advisory"
@@ -204,6 +209,13 @@ func (v view) title() string {
 }
 
 const statusPrefix = "archfit: "
+
+// The setup pull request has no verdict by design; its comment names the state, the actor and the one next step.
+// The status line, the records and the check conclusion stay the structured result.
+const (
+	SetupHeading = "Setup check finished: review the proposed files"
+	setupNote    = "The App received this result. It is not a passing check or approval to merge."
+)
 
 // summary is the check summary: the text record (design 8.2) in a fence no record can close. Records that do not
 // fit in a check summary are left out after a line that counts them; the status line always stays.
@@ -268,8 +280,15 @@ func (v view) comment(budget int) string {
 		head = "## " + v.title() + "\n\n" + v.nextLine() + "\n" + v.facts() + "\n<details><summary>Details</summary>\n\n**" + status + "**\n"
 		closing = "\n</details>\n"
 	}
-	if p.Note != "" {
-		head += "\n" + renderProse(p.Note) + "\n"
+	note := p.Note
+	if v.setup && v.next == nil && v.result.Status == result.StatusUnknown {
+		head, note = "## "+SetupHeading+"\n", setupNote
+		if v.setupURL != "" {
+			head += "\n[Review the proposed files on GitHub](" + v.setupURL + ")\n"
+		}
+	}
+	if note != "" {
+		head += "\n" + renderProse(note) + "\n"
 	}
 	var tail strings.Builder
 	if p.Author != "" {

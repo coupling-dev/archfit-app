@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"sync"
 
+	"github.com/coupling-dev/archfit-app/internal/gate/feedback"
+
 	"github.com/coupling-dev/archfit-app/internal/gate/records"
 	asks "github.com/coupling-dev/archfit-app/internal/gate/requests"
 	"github.com/coupling-dev/archfit-app/internal/github/api"
@@ -160,6 +162,9 @@ func (v *pullViews) stored(ctx context.Context, r api.Repo, number int, pl api.P
 				return nil
 			}
 			view := BuildPullView(res)
+			if pub.Source == "upload" && rec.Reason == reasonFirstPolicy && rec.HeadSHA == pub.HeadSHA && rec.RunID == pub.RunID && rec.RunAttempt == pub.RunAttempt && view.Status == result.StatusUnknown {
+				view.StatusLine, view.Note = feedback.SetupHeading, ""
+			}
 			out.View = &view
 		}
 		return nil

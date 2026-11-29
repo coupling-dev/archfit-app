@@ -81,7 +81,7 @@ func (c *Client) RunURL(ctx context.Context, repo Repo, id int64) (string, error
 	}
 	for _, r := range runs {
 		if r.Name == "archfit" && r.App.ID == 15368 && r.URL != "" {
-			return r.URL, nil
+			return workflowRunURL(r.URL), nil
 		}
 	}
 	return "", ErrNotFound
@@ -146,4 +146,17 @@ func (c *Client) SearchSetupPulls(ctx context.Context, installationID int64, acc
 		out = append(out, SetupCandidate{Repo: name, Number: v.Number})
 	}
 	return out, nil
+}
+
+// workflowRunURL removes only GitHub's final /job/<id>, not a repository named job.
+func workflowRunURL(raw string) string {
+	i := strings.LastIndex(raw, "/job/")
+	if i < 0 {
+		return raw
+	}
+	id := raw[i+len("/job/"):]
+	if id == "" || strings.Trim(id, "0123456789") != "" {
+		return raw
+	}
+	return raw[:i]
 }

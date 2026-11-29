@@ -309,3 +309,23 @@ test('owner: the first-policy page links back to the request that sent the owner
     await expect(page.getByRole('link', { name: 'Back to the request', exact: true })).toHaveCount(0);
   }
 });
+
+
+test('owner: first approval returns to the exact waiting request, without answering it', async ({ page }) => {
+  const { id } = await authenticator(page, true);
+  const target = '/r/acme/app/requests/431';
+  const writes = await open(page, root + 'first?return=' + encodeURIComponent(target), {
+    [`GET ${api}requests/431`]: () => [200, JSON.parse(readFileSync(new URL('../request/open.json', fixtures), 'utf8'))],
+    [`GET ${api}owner/first/view`]: () => [200, fixture('first')],
+    [`POST ${api}passkeys/step-up`]: () => [200, { options: assertion([id]) }],
+    [`POST ${api}passkeys/step-up/finish`]: () => [200, { token: 'view-bound-token' }],
+    [`POST ${api}owner/first`]: () => [200, { approval: 'a1', check: 'pending' }],
+  });
+  await page.getByRole('button', { name: 'Approve with passkey' }).click();
+  await expect(page).toHaveURL(new RegExp(target + '$'));
+  await expect(page.getByRole('heading', { name: 'May app depend on util?' })).toBeVisible();
+  await expect(page.getByRole('radio').first()).toBeVisible();
+  expect(writes.map((w) => new URL(w.url()).pathname)).toEqual([
+    api + 'passkeys/step-up', api + 'passkeys/step-up/finish', api + 'owner/first',
+  ]);
+});

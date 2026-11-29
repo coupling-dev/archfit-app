@@ -79,8 +79,7 @@ decision's `NeutralUnknown` makes an `unknown` neutral only when the report is v
 engine's own unknown, `first_policy` or `policy_changed` (`waitingReasons`), under an advisory policy on the tip. Every
 other reason, and every `unknown` of a required policy or of a default branch with no valid policy, stays
 `action_required`. A pull request into a default branch with no valid policy, no approval and no protected state is the
-unguarded setup pull request: its one record says "No verdict yet: merge this setup pull request to start advisory
-checks.", its check is neutral and nothing is read from its head files (`AGENTS.md`, "Fail closed").
+unguarded setup pull request: its one record says "No verdict yet: the default branch has no valid policy.", its check is neutral and nothing is read from its head files (`AGENTS.md`, "Fail closed").
 
 The sweep keeps the advisory verdict of a policy no owner approved: it compares a stored result with the digest of the
 policy on the tip, and a neutral unknown it finds under a required policy is replaced and run again.

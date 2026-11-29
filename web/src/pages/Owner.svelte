@@ -71,6 +71,7 @@
       outcome = await postJSON<OwnerOutcome>(api(`owner/${route.action}`), session.csrf, {
         pull_request: seen.pull_request, digest: seen.action_digest, view_digest: seen.digest, token,
       });
+      if (route.action === 'first' && back && !seen.pull_request && !outcome.pull_request) location.assign(back);
     } catch (e) {
       moved = e instanceof ApiError && e.status === 409;
       actionError = passkeyFailure(e) ?? explain(e as ApiError, here);

@@ -2,6 +2,8 @@ May app depend on util?
 
 closed Request #431. Asked by @dev just now: “Need the helper.”
 
+Review pull request #12 on GitHub
+
 Request #431 is closed.
 
 ✓

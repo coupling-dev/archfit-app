@@ -71,7 +71,7 @@ func TestTheIssueBodyStaysUnderGitHubsLimit(t *testing.T) {
 	}
 	req := records.Request{Rule: "graph", From: "a", To: "b", Reason: strings.Repeat("é", request.MaxReason), Record: rec,
 		Numbers: records.Numbers{Verified: true}, Waiting: []int{1, 2, 3}, Expires: "2027-01-01"}
-	if n := len([]rune(issueOf(req).Body())); n >= githubBodyLimit {
+	if n := len([]rune(issueOf(req, "").Body())); n >= githubBodyLimit {
 		t.Errorf("body of %d characters", n)
 	}
 	if raw, err := records.Encode(&req); err != nil {

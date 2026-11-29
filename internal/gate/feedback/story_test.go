@@ -321,7 +321,7 @@ func TestARequestBeforeTheFirstApprovalSaysTheAdministratorApprovesFirst(t *test
 	if err := h.pub.Publish4(context.Background(), pub4(prTarget(headB), 7, 1, waiting)); err != nil {
 		t.Fatal(err)
 	}
-	first := appURL + "/r/" + prTarget(headB).Repo.FullName + "/owner/first"
+	first := appURL + "/r/" + prTarget(headB).Repo.FullName + "/owner/first?return=%2Fr%2Facme%2Fshop%2Frequests%2F40"
 	body := h.comments.all()[0].Body
 	want := "**Next: an administrator approves the first policy** (passkey): " + first +
 		"\nThen @alexei-led answers request #40, and this check runs again. Nothing for the author to do."

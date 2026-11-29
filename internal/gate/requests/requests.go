@@ -272,6 +272,9 @@ func (s *Service) reportsHere(ctx context.Context, r api.Repo, pull int) (bool, 
 		return false, fmt.Errorf("requests: read the workflow: %w", err)
 	}
 	endpoint, ok := workflow.ActionEndpoint(raw, manifest.ActionRepository)
+	if pull == 0 && errors.Is(err, api.ErrNotFound) {
+		return true, nil
+	} // A CLI-filed issue may precede the workflow.
 	log := func(msg string) {
 		slog.Default().InfoContext(ctx, msg, "installation_id", r.InstallationID, "repository", r.FullName,
 			"pull", pull, "workflow_endpoint", endpoint, "app_url", s.appURL)
@@ -348,7 +351,7 @@ func (s *Service) open(ctx context.Context, r api.Repo, pol policy3.File, g grou
 		From: e.From, To: e.To, Record: recordsOf(g.errs), Waiting: []int{pull}, Listed: []int{pull},
 		Numbers: records.Numbers{Verified: true, Balance: balance(e.Balance)}, Surface: groupSurface(g.errs),
 		AskedBy: by.login, AskedAt: by.at()}
-	issue := issueOf(req)
+	issue := issueOf(req, "")
 	created, err := s.gh.CreateIssue(ctx, r.RepoRef, api.NewIssue{Title: issue.Title(), Body: issue.Body()})
 	if err != nil {
 		return 0, false, fmt.Errorf("requests: open the request issue: %w", err)
@@ -361,7 +364,29 @@ func (s *Service) open(ctx context.Context, r api.Repo, pol policy3.File, g grou
 	if err != nil {
 		return 0, false, fmt.Errorf("requests: store request %d: %w", created.Number, err)
 	}
-	return created.Number, false, nil
+	return created.Number, false, s.link(ctx, r, created.Number)
+}
+
+// requestLink is the App page where an owner answers request id; "" without an App URL.
+func (s *Service) requestLink(r api.Repo, id int) string {
+	return feedback.OwnerLink(s.appURL, r.FullName, "/requests/"+strconv.Itoa(id))
+}
+
+// link renders the issue body of request id with the link to its App page and records that it did. It is a no-op
+// without an App URL, and for a request whose body already has the link.
+func (s *Service) link(ctx context.Context, r api.Repo, id int) error {
+	link := s.requestLink(r, id)
+	if link == "" {
+		return nil
+	}
+	done, err := marked(ctx, s.store, r, id, linkFlag)
+	if err != nil || done {
+		return err
+	}
+	if err := s.post(ctx, r.RepoRef, id, "**Owner:** [View request in Archfit]("+link+")"); err != nil {
+		return fmt.Errorf("requests: link request %d: %w", id, err)
+	}
+	return mark(ctx, s.store, r, id, linkFlag)
 }
 
 // duplicate closes issue, opened for a key another request holds, and lets pull join the other.
@@ -385,17 +410,38 @@ func (s *Service) joinPull(ctx context.Context, r api.Repo, id, pull int, g grou
 	if errors.Is(err, errNotOpen) {
 		return nil
 	}
-	if err != nil || slices.Contains(req.Listed, pull) {
+	if err != nil {
 		return err
 	}
-	issue := issueOf(req)
-	if err := s.gh.UpdateIssueBody(ctx, r.RepoRef, id, issue.Body()); err != nil {
-		return fmt.Errorf("requests: edit request %d: %w", id, err)
+	if slices.Contains(req.Listed, pull) {
+		return s.link(ctx, r, id)
+	}
+	issue := issueOf(req, s.requestLink(r, id))
+	author, err := marked(ctx, s.store, r, id, authorFlag)
+	if err != nil {
+		return err
+	}
+	listedPulls := issue.Pulls
+	if !author {
+		if err := s.gh.UpdateIssueBody(ctx, r.RepoRef, id, issue.Body()); err != nil {
+			return fmt.Errorf("requests: edit request %d: %w", id, err)
+		}
+	} else {
+		if err := s.link(ctx, r, id); err != nil {
+			return err
+		}
+		listedPulls = []int{pull}
 	}
 	if err := s.post(ctx, r.RepoRef, id, joinedNote(pull)); err != nil {
 		return fmt.Errorf("requests: note on request %d: %w", id, err)
 	}
-	return listed(ctx, s.store, r, id, issue.Pulls)
+	if err := listed(ctx, s.store, r, id, listedPulls); err != nil {
+		return err
+	}
+	if issue.Link == "" {
+		return nil
+	}
+	return mark(ctx, s.store, r, id, linkFlag)
 }
 
 // triage assigns the policy's owners to an issue and labels it. It is a notification, never authority: a failure is

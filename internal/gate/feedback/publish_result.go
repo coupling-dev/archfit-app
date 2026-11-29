@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/url"
 	"strconv"
 	"strings"
 
@@ -186,6 +187,10 @@ func (s *publisher) publish4(ctx context.Context, p Publication4) (written, supe
 
 	v := newView(p.Result)
 	v.advisory = p.advisoryLine(s.appURL)
+	v.setup = p.Setup
+	if v.setup {
+		v.setupURL = fmt.Sprintf("https://github.com/%s/pull/%d/files", p.Target.Repo.FullName, p.Target.PullRequest)
+	}
 	if p.ownerCheck == nil { // an approved head waits for nobody
 		v = v.withNext(p.OwnerPage, s.appURL, p.Target.Repo.FullName, p.Target.HeadSHA)
 	}
@@ -206,7 +211,7 @@ func (s *publisher) publish4(ctx context.Context, p Publication4) (written, supe
 			v.requestURL = OwnerLink(s.appURL, p.Target.Repo.FullName, "/requests/"+strconv.Itoa(st.Request))
 		}
 		if v.firstApproval {
-			v.firstPolicyURL = OwnerLink(s.appURL, p.Target.Repo.FullName, "/owner/first")
+			v.firstPolicyURL = OwnerLink(s.appURL, p.Target.Repo.FullName, "/owner/first?return="+url.QueryEscape(strings.TrimPrefix(v.requestURL, s.appURL)))
 		}
 	}
 	run := api.CheckRun{
@@ -232,6 +237,12 @@ func (s *publisher) publish4(ctx context.Context, p Publication4) (written, supe
 		return false, false, err
 	}
 	comment, err = s.writeComment4(ctx, p, v)
+	if err == nil && gate != actionSkippedNewer && p.SetupBranch && (comment == actionCreated || comment == actionUpdated || comment == actionUnchanged) {
+		// Only after this head's current result is written: a stale or skipped publication never retires the rerun comment.
+		if rerr := s.retireSetupRecheck(ctx, p.Target); rerr != nil {
+			return false, false, fmt.Errorf("feedback: retire setup rerun notice: %w", rerr)
+		}
+	}
 	superseded = gate == actionSkippedNewer || comment == actionSkippedNewer || comment == actionSkippedOldHead
 	return err == nil && !superseded, err == nil && superseded, err
 }
@@ -273,6 +284,9 @@ func (s *publisher) writeComment4(ctx context.Context, p Publication4, v view) (
 	}
 	receipt := Receipt{RunID: p.RunID, RunAttempt: p.RunAttempt}
 	markers := commentMarker + "\n" + headMarker(t.HeadSHA, receipt) + "\n"
+	if p.Source == "upload" || (p.Source == "request" && found && strings.HasPrefix(existing.Body, markers+uploadMarker+"\n")) {
+		markers += uploadMarker + "\n"
+	}
 	body := markers + v.comment(maxBody-len(markers))
 	if !found {
 		_, err = s.comments.CreateComment(ctx, t.Repo.RepoRef, t.PullRequest, body)

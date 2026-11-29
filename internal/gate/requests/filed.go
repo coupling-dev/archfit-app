@@ -31,6 +31,13 @@ func (s *Service) Filed(ctx context.Context, i Issue) (string, error) {
 	if !ok {
 		return ReactionNone, nil
 	}
+	here, err := s.reportsHere(ctx, i.Repo, 0)
+	if err != nil {
+		return ReactionNone, err
+	}
+	if !here {
+		return ReactionOtherEndpoint, nil
+	}
 	ref := i.Repo.RepoRef
 	allowed, err := s.writer(ctx, ref, i.Author)
 	if err != nil {
@@ -72,6 +79,9 @@ func (s *Service) Filed(ctx context.Context, i Issue) (string, error) {
 	if surface := form.Answer.Surface; surface != nil && form.Answer.Rule == ruleCoupling {
 		req.Surface = boundedSurface(surface.Public, surface.Model, form.Answer.Package)
 	}
+	if err := mark(ctx, s.store, i.Repo, i.Number, authorFlag); err != nil {
+		return ReactionNone, err
+	}
 	other, err := put(ctx, s.store, i.Repo, i.Number, req)
 	switch {
 	case errors.Is(err, records.ErrExists) && other > 0 && other != i.Number:
@@ -80,6 +90,15 @@ func (s *Service) Filed(ctx context.Context, i Issue) (string, error) {
 		return ReactionNone, fmt.Errorf("requests: store request %d: %w", i.Number, err)
 	}
 	s.triage(ctx, ref, i.Number, pol.Owners)
+	// Leave the author's original issue intact. The App posts the owner link as a reply.
+	if err := records.Load(ctx, s.store, tenant(i.Repo), records.RequestKey(i.Repo.FullName, i.Number), &req); err != nil {
+		return ReactionNone, err
+	}
+	if req.State == records.StateOpen {
+		if err := s.link(ctx, i.Repo, i.Number); err != nil {
+			return ReactionNone, err
+		}
+	}
 	return ReactionFiled, nil
 }
 

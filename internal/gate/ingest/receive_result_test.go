@@ -157,7 +157,7 @@ func TestReceiveV2AcceptsEachEvent(t *testing.T) {
 		calls []string
 	}{
 		{"pull request", prScenarioV2, func(s *v2Scenario) Binding4 {
-			return Binding4{Repo: s.repo, Event: eventPullRequest, PullRequest: prNumber, HeadSHA: headSHA,
+			return Binding4{Repo: s.repo, Event: eventPullRequest, PullHeadRef: "feature/x", PullRequest: prNumber, HeadSHA: headSHA,
 				RunSHA: s.claims.SHA, RunID: runID, RunAttempt: 1}
 		}, []string{"verify", "resolve", "run", "pull", "runs"}},
 		{"push", pushScenarioV2, func(s *v2Scenario) Binding4 {

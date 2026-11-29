@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/coupling-dev/archfit-app/internal/gate"
 	"github.com/coupling-dev/archfit-app/internal/github/api"
 	"github.com/coupling-dev/archfit-app/internal/github/webhook"
 	"github.com/coupling-dev/archfit-app/internal/store"
@@ -28,12 +29,16 @@ type fakeSetupGitHub struct {
 	onRequest                    func()
 	pullErrors                   map[int]error
 	pullCalls                    int
+	appComments                  []api.Comment
 }
 
 func (f *fakeSetupGitHub) PullSummary(_ context.Context, r api.RepoRef, pr int) (api.Pull, error) {
 	f.pullCalls++
 	if err := f.pullErrors[pr]; err != nil {
 		return api.Pull{}, err
+	}
+	if f.pulls == nil {
+		return api.Pull{State: "open", HeadRef: "archfit/setup", HeadRepoID: 1, HeadSHA: "head"}, nil
 	}
 	for _, p := range f.pulls[r.FullName] {
 		if p.Number == pr {
@@ -57,7 +62,17 @@ func (f *fakeSetupGitHub) RerequestSuite(context.Context, api.Repo, int64) (int,
 func (f *fakeSetupGitHub) RunURL(context.Context, api.Repo, int64) (string, error) {
 	f.calls++
 	f.runCalls++
-	return "https://github.com/o/r/actions/runs/1/job/2", f.runErr
+	return "https://github.com/o/r/actions/runs/1", f.runErr
+}
+func (f *fakeSetupGitHub) AppComments(context.Context, api.RepoRef, int) ([]api.Comment, error) {
+	if f.marker {
+		return append([]api.Comment{{ID: 11, Body: rerunBody("head", "test")}}, f.appComments...), nil
+	}
+	return f.appComments, nil
+}
+func (f *fakeSetupGitHub) UpdateComment(_ context.Context, _ api.RepoRef, _ int64, body string) error {
+	f.body = body
+	return nil
 }
 func (f *fakeSetupGitHub) HasMarkerComment(context.Context, api.Repo, int, string) (bool, error) {
 	f.calls++
@@ -91,7 +106,7 @@ func TestSetupRecheck(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			ctx := context.Background()
 			st := store.NewMemory()
-			gh := &fakeSetupGitHub{suite: tt.suite, marker: tt.marker, status: tt.status}
+			gh := &fakeSetupGitHub{suite: tt.suite, marker: tt.marker, status: tt.status, pulls: fakeSetupPulls{"o/r": {{Number: 7, HeadRef: "archfit/setup", HeadRepoID: repo.ID, HeadSHA: "head"}}}}
 			s := setupRecheck{store: st, gh: gh, now: func() time.Time { return now }}
 			if !tt.lease.IsZero() {
 				raw, _ := json.Marshal(setupLease{Token: "old", Expires: tt.lease})
@@ -349,6 +364,53 @@ func TestWelcomePullOpened(t *testing.T) {
 				if gh.comments != 1 {
 					t.Fatalf("redelivery comments = %d", gh.comments)
 				}
+			}
+		})
+	}
+}
+
+func TestSetupRecheckFallbackText(t *testing.T) {
+	repo := api.Repo{RepoRef: api.RepoRef{InstallationID: 1, FullName: "o/r"}, ID: 1}
+	gh := &fakeSetupGitHub{suite: true, status: 403, requestErr: errors.New("forbidden")}
+	s := setupRecheck{store: store.NewMemory(), gh: gh, now: time.Now}
+	if _, err := s.Run(context.Background(), repo, 1, "head"); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{setupMarker, "Rerun needed", "did not let it rerun", "green check from before the install does not count",
+		"**Next:** a person with write access", "https://github.com/o/r/actions/runs/1", "read the Archfit comment"} {
+		if !strings.Contains(gh.body, want) {
+			t.Errorf("body lacks %q:\n%s", want, gh.body)
+		}
+	}
+	if strings.Contains(gh.body, "has not started") {
+		t.Error("body keeps the old wording")
+	}
+	if words := wording.StoryNotUsedIn(gh.body); len(words) > 0 {
+		t.Errorf("story vocabulary: %v", words)
+	}
+}
+
+func TestSetupRecheckSkipsCommentWhenResultLanded(t *testing.T) {
+	repo := api.Repo{RepoRef: api.RepoRef{InstallationID: 1, FullName: "o/r"}, ID: 1}
+	for _, tt := range []struct {
+		name     string
+		body     string
+		comments int
+	}{
+		{"same head", "<!-- archfit:comment -->\n<!-- archfit:head head run 5.1 -->\n<!-- archfit:upload-received -->\nbody", 0},
+		{"missing upload", "<!-- archfit:comment -->\n<!-- archfit:head head run 5.1 -->\nbody", 1},
+		{"other head", "<!-- archfit:comment -->\n<!-- archfit:head old run 5.1 -->\n<!-- archfit:upload-received -->\nbody", 1},
+		{"old done notice", gate.SetupRecheckDone("old"), 1},
+		{"unrelated", "hello", 1},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			gh := &fakeSetupGitHub{suite: true, status: 403, requestErr: errors.New("forbidden"), appComments: []api.Comment{{ID: 9, Body: tt.body}}}
+			s := setupRecheck{store: store.NewMemory(), gh: gh, now: time.Now}
+			if _, err := s.Run(context.Background(), repo, 1, "head"); err != nil {
+				t.Fatal(err)
+			}
+			if gh.comments != tt.comments {
+				t.Fatalf("comments = %d, want %d", gh.comments, tt.comments)
 			}
 		})
 	}

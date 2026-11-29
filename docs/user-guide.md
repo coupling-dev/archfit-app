@@ -10,31 +10,27 @@ From nothing to a first answered request. Each step links to its section.
 
 **1. Set up advisory checks (about 5 minutes).**
 
-- On the default branch, run `archfit setup` and follow each `next:` line, running it again when asked. It writes
-  `.archfit.yaml` and the workflow and opens the setup pull request.
-- Install the App from the link setup prints ([Install and set up](#install-and-set-up)). The setup pull request shows
-  a neutral **No verdict yet** check.
+- On the default branch, run `archfit setup`; no separate `init` is needed. If there is no policy, the first run prepares files locally. Review the policy and hook files; nothing has been pushed. Run setup again to publish the setup branch and open a pull request, or follow the compare link to open it yourself.
+- Install the App from the link setup prints ([Install and set up](#install-and-set-up)). When the App has the expected setup result, the check is neutral and says **Setup check finished: review the proposed files**. If it asks for a rerun instead, follow that instruction first.
 - Merge the setup pull request. Checks are now advisory: they report on each pull request and never block a merge.
 
 **2. Ask for the first request (about 2 minutes).**
 
-- On a branch, `archfit check` names each error and its `next:` step. An error that needs an owner says
-  `archfit request`.
-- Open the pull request, then run `archfit request -m "<why you need it>"`, or comment
+- Commit and push the feature change and open its pull request. Run `archfit check` on that checkout. It names each error and its `next:` step. The CLI needs a current local result, not the result on GitHub.
+- When the check asks for an owner, run `archfit request -m "<why you need it>"`, or comment
   `/archfit request <why you need it>` on the pull request. A comment posted before the check has a result is held
   and filed when the result arrives ([Pull request and comment](#pull-request-and-comment)).
-- The App opens a request issue, assigns the owners, and the pull request comment names the request.
+- The App opens a request issue and assigns the owners. Select **View request in Archfit** in the issue. The App posts the link as a reply after it records the request. The pull request comment names the request.
 
 **3. Give the first answer (about 5 minutes, owner).**
 
-- Once per repository, a repository administrator approves the first policy with a passkey. Until then the request
+- Once per repository, a repository administrator listed in `owners` approves the first policy with a passkey. Until then the request
   page shows **Approve the first policy** instead of the answers.
 - The first passkey needs a one-time token from an Archfit operator ([Register a passkey](#register-a-passkey)).
-- On the request page, choose an answer and confirm it with the passkey ([Answer a request](#answer-a-request)). The
+- First-policy approval does not grant the requested dependency. Return to the request and review the affected pull request on GitHub. Choose an answer and confirm it with the passkey ([Answer a request](#answer-a-request)). The
   App opens and merges the policy pull request.
 
-**4. Re-check (about 1 minute).** The App runs the pull request's check again with the new policy. Nothing for the
-author to do: the comment and the request page show the new result.
+**4. Re-check (about 1 minute).** The App runs the pull request's check again with the new policy. Usually the author need not push. If the request page asks for a new push, update the feature branch and push it. Check the original pull request for the new verdict; once it passes, continue normal review and merge.
 
 To make the check block merges later, see [Configure the ruleset](#configure-the-ruleset).
 
@@ -50,7 +46,7 @@ Advisory checks can start without owner approval or a passkey. Answers to reques
 
 After installation on an admitted account, the App looks for an open same-repository pull request from `archfit/setup`.
 It asks GitHub to re-run the check suite. If GitHub refuses or no suite is available, the App comments
-with a link to the job or workflow so you can re-run it yourself.
+with the next step. If a run exists, open the workflow run and choose **Re-run all jobs**. An earlier green job did not publish a result to this App. Without a run, push a new commit on the setup branch. Read the App comment for the current commit before merging.
 
 When the App first sees an open `archfit/setup` pull request in the same repository, it posts one welcome comment.
 Merge it to start advisory checks; an owner can make the check required later. The repository Home shows the
@@ -423,14 +419,14 @@ The Owner and Policy editor links preserve their return path. After successful r
 
 A worker can comment `/archfit request <reason>` on a pull request, or file a request through the CLI. The App creates or joins request issues. CLI-filed measurements are marked **as reported**, not verified.
 
-1. Open `/r/<owner>/<repo>/requests/<number>`. The title is the question, for example **May pkg_tc depend on pkg_util?** Under it: the request number and its status, the author's reason, and the story of the change (change, check, ask, answer, policy, re-check) with the current step marked. **Evidence** shows where the code is, the rule, the balance and the request issue. Numbers without a confirming pull request remain **as reported**. A balance from engine 0.9.0 names its inputs, for example `9/10 (min 7): contract, pkg_util is low`.
+1. From the request issue, follow **View request in Archfit** to `/r/<owner>/<repo>/requests/<number>`. Use **Review pull request #N on GitHub** to inspect each linked code change before choosing an answer. The title is the question, for example **May pkg_tc depend on pkg_util?** Under it: the request number and its status, the author's reason, and the story of the change (change, check, ask, answer, policy, re-check) with the current step marked. **Evidence** shows where the code is, the rule, the balance and the request issue. Numbers without a confirming pull request remain **as reported**. A balance from engine 0.9.0 names its inputs, for example `9/10 (min 7): contract, pkg_util is low`.
 2. Read the answers. Each one says what it does before you choose it: how many lines it adds to the policy, which open pull requests then pass, and which still have errors. The page reads these effects when it opens; nothing is answered by reading them. A request about a dependency offers **Allow**, **Allow until a date** (the date starts 90 days from today; it must be in the future and at most 365 days away) and **Reject, and say what to do instead**.
 
    A request for a use past the declared public and model parts of a module (engine 0.9.0) is never approved as such. It offers **Make it public**, **Allow until a date** and **Reject, and say what to do instead**, and a smaller **Declare it as shared model**. The declarations appear only when the request names the package.
 3. Choose an answer. **Show the change to the policy and the pull requests** opens its diff and the affected pull requests, each with links to Archfit and GitHub. Editing the date or the text reads the effect again.
 4. Confirm. **Answer with passkey** confirms an answer that loosens the policy; a reject needs no passkey. An answer that changes the policy opens a policy pull request, and the App merges it when its checks pass: there is nothing else to do. The page says so, or that the policy is already updated.
 
-The order is: first policy approval, then answers. Before a repository administrator approves the first policy, no answer can be written: the page shows **Approve the first policy** instead of the answers. That page links back to the request, and the answers appear by themselves once the first policy is approved.
+The order is: first policy approval, then answers. Before a repository administrator approves the first policy, no answer can be written: the page shows **Approve the first policy** instead of the answers. When you start from the request, approving the first policy on the default branch returns you to the same request. Read the proposed change before answering; approving the first policy did not answer it.
 
 The page reads the request again every 20 seconds while it is open. If someone answers it, or the policy on the default branch changes, while you look, a note says what changed and the effects shown are the new ones. You never need to reload. The policy editor stays available as **Advanced: edit the policy file**, for changes that are not a request.
 
@@ -461,7 +457,7 @@ Unknown is not a pass. A request number links to the request page. An unknown re
 **Advisory and required.** With `gate: advisory`, or no `gate`, `archfit/gate` never blocks a merge and no owner approval is
 needed to start: checks begin when the setup pull request merges. A pass is success, titled `pass, advisory`. A fail is
 neutral, titled `fail, <n> errors, advisory`, and the summary says how to make the check required. Before that merge, the
-setup pull request shows neutral **No verdict yet: merge this setup pull request to start advisory checks.** and the App
+expected setup result shows **Setup check finished: review the proposed files** with a neutral conclusion and the App
 reads nothing from its files, even when they say `gate: required`. An `unknown` is neutral when the report is verified and
 there is no verdict yet (the engine has none, the policy changed since the run, or the first policy has not merged); the
 check says why and the one next step. An `unknown` the App cannot verify (a wrong binding, digest or target, a changed

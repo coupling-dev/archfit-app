@@ -2,6 +2,7 @@ Should pkg/util/retry be public in pkg_util?
 
 Request #431. Asked by @dev 12 minutes ago: “netem needs the retry helper of pkg_util to apply a rule again after a container restart.” Pull request #12 waits for your answer.
 
+Review pull request #12 on GitHub
 ✓
 change
 : done

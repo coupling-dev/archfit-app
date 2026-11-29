@@ -568,10 +568,10 @@ func TestACLIIssueIsARequestAsReported(t *testing.T) {
 	w.ask(p, workerLogin, "/archfit request tc needs the retry helper")
 	r = w.storedRequest(number)
 	body := w.issue(number).Body
-	if !r.Numbers.Verified || r.Numbers.Balance.Score != 9 || !strings.Contains(body, "- Pull requests: #7") || strings.Contains(body, "as reported") {
+	if !r.Numbers.Verified || r.Numbers.Balance.Score != 9 || body != cli || !strings.Contains(w.lastReply(number), "#7 waits on this request") {
 		t.Errorf("request %+v, body:\n%s", r, body)
 	}
-	clean(t, body)
+	clean(t, w.lastReply(number))
 }
 
 func TestACLIIssueIsClosedOrRefused(t *testing.T) {

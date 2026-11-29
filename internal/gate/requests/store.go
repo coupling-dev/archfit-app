@@ -132,6 +132,24 @@ func listed(ctx context.Context, s store.Store, r api.Repo, id int, pulls []int)
 	return nil
 }
 
+// Keep UI metadata outside v1 request documents. Older revisions strictly decode those documents.
+const (
+	linkFlag   = "/owner-link"
+	authorFlag = "/author-filed"
+)
+
+func mark(ctx context.Context, s store.Store, r api.Repo, id int, flag string) error {
+	_, err := s.CompareAndSwap(ctx, tenant(r), records.RequestKey(r.FullName, id)+flag, nil, []byte("1"))
+	return err
+}
+func marked(ctx context.Context, s store.Store, r api.Repo, id int, flag string) (bool, error) {
+	_, err := s.Get(ctx, tenant(r), records.RequestKey(r.FullName, id)+flag)
+	if errors.Is(err, store.ErrNotFound) {
+		return false, nil
+	}
+	return err == nil, err
+}
+
 // put keeps a new open request at the issue's number with its index entry, in one swap. The key held by another
 // request is records.ErrExists, and the other's number is returned; the same request again is no change.
 func put(ctx context.Context, s store.Store, r api.Repo, issue int, req records.Request) (other int, err error) {
