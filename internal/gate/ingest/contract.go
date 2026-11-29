@@ -48,6 +48,7 @@ const WorkflowPath = ".github/workflows/archfit.yaml"
 // Binding4 is the authoritative identity of an envelope 2 upload, resolved from the OIDC claims and the GitHub API.
 type Binding4 struct {
 	Repo        api.Repo // resolved by the App, never from the envelope
+	PullHeadRef string   // head branch of the pull request resolved from GitHub, not the envelope
 	Event       string   // the run's event as GitHub states it
 	PullRequest int      // 0 unless a pull request GitHub associates with the run's head
 	HeadSHA     string   // the run's head: the pull request head, the pushed commit or the merge group commit

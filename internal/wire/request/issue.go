@@ -28,6 +28,9 @@ type Issue struct {
 	AsReported bool `json:"as_reported,omitempty"`
 	// Pulls are the linked pull requests, in the order they joined.
 	Pulls []int `json:"pulls,omitempty"`
+	// Link is the App page where an owner answers this request; empty when the App has no base URL. It is shown
+	// above the reason, so an owner who starts from the issue knows where to act.
+	Link string `json:"link,omitempty"`
 }
 
 // Title returns the issue title: "Request: rule from -> to", "Request: duplication a <-> b" with the two modules
@@ -43,9 +46,14 @@ func (i Issue) Title() string {
 	return "Request: " + i.Rule + " " + i.From + " -> " + i.To
 }
 
-// Body returns the issue body in Markdown: the reason, the record, then the linked pull requests and the date asked.
+// Body returns the issue body in Markdown: the owner's link when there is one, the reason, the record, then the
+// linked pull requests and the date asked.
 func (i Issue) Body() string {
 	var b strings.Builder
+	if i.Link != "" {
+		b.WriteString("**Owner: review this request and answer it in Archfit.**\n\n[Review and answer in Archfit](" +
+			i.Link + ")\n\nNothing changes until an owner answers there.\n\n")
+	}
 	b.WriteString("**Reason**\n\n" + textBlock(i.Reason) + "\n**Record**")
 	if i.AsReported {
 		b.WriteString(" (as reported: no pull request confirms these numbers yet)")

@@ -51,10 +51,24 @@ func capRecord(s string) string {
 	return s[:cut+1] + "(more not shown)\n"
 }
 
-// issueOf is the request issue of a stored request.
-func issueOf(req records.Request) request.Issue {
+// issueOf is the request issue of a stored request. link is the App page of the request, or "". The issue is for the
+// owner, so the record leaves out the author's `next:` line; the stored record keeps it.
+func issueOf(req records.Request, link string) request.Issue {
 	return request.Issue{Rule: req.Rule, Path: req.Path, From: req.From, To: req.To, Reason: req.Reason,
-		Expires: req.Expires, Record: req.Record, AsReported: !req.Numbers.Verified, Pulls: req.Waiting}
+		Expires: req.Expires, Record: withoutNext(req.Record), AsReported: !req.Numbers.Verified, Pulls: req.Waiting,
+		Link: link}
+}
+
+// withoutNext drops the `  next: ` lines of a record: they tell the author what to do, which the request already did.
+func withoutNext(record string) string {
+	lines := strings.SplitAfter(record, "\n")
+	kept := lines[:0]
+	for _, l := range lines {
+		if !strings.HasPrefix(l, "  next: ") {
+			kept = append(kept, l)
+		}
+	}
+	return strings.Join(kept, "")
 }
 
 // outcome is what one request line did to the requests of a pull request, for the reply.

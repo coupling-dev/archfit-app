@@ -32,14 +32,17 @@ type Publication4 struct {
 	// NeutralUnknown shows an unknown as neutral, with the same records: an advisory policy on the tip, or the
 	// unguarded setup pull request. Otherwise an unknown asks for action, which blocks.
 	NeutralUnknown bool
-	Fresh          bool      // create a fresh check instead of updating a reusable one
-	StagedToken    string    // upload's pending marker, bound before publication
-	Generated      bool      // result is made by the App, not the uploaded engine
-	Source         string    // upload, request, sweep, missing_upload or owner
-	OwnerPage      OwnerPage // the page where a person resolves the step this check waits for; zero when none
-	token          string
-	ownerCheck     *api.CheckRun // independently authorized owner verdict; Result remains the run diagnostics
-	Result         result.Result // Status is the status the App gave; the status line and the records are shown as given
+	// Setup selects the review heading, not a merge recommendation. SetupBranch also covers a run that needs a fix.
+	SetupBranch bool // current upload belongs to the repository’s setup branch, even when the result needs a fix
+	Setup       bool
+	Fresh       bool      // create a fresh check instead of updating a reusable one
+	StagedToken string    // upload's pending marker, bound before publication
+	Generated   bool      // result is made by the App, not the uploaded engine
+	Source      string    // upload, request, sweep, missing_upload or owner
+	OwnerPage   OwnerPage // the page where a person resolves the step this check waits for; zero when none
+	token       string
+	ownerCheck  *api.CheckRun // independently authorized owner verdict; Result remains the run diagnostics
+	Result      result.Result // Status is the status the App gave; the status line and the records are shown as given
 	// Current, when set, is called inside the head's publication lease before anything is written. false means the
 	// status was decided from inputs that are no longer current: Publish4 writes nothing and returns ErrStaleInputs, so
 	// an upload decided earlier never replaces one of the same run and attempt decided later.

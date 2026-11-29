@@ -23,6 +23,15 @@ import (
 	"github.com/coupling-dev/archfit-app/internal/store"
 )
 
+// SetupRecheckMarker identifies the installation rerun notice owned by this App.
+const SetupRecheckMarker = feedback.SetupRecheckMarker
+
+// SetupRecheckDone replaces a rerun notice when a result for the head is visible.
+const SetupRecheckDone = feedback.SetupRecheckDone
+
+// HasGateComment reports whether this App comment contains a result for head.
+func HasGateComment(body, head string) bool { return feedback.HasGateComment(body, head) }
+
 // Deps are the only things the gate path may touch: GitHub, OIDC, the Store and a clock. The Store holds entitlements,
 // admissions, the Archfit 4 records (requests, proposals, approvals), and gate/feedback publication leases.
 type Deps struct {

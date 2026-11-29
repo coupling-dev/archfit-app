@@ -106,6 +106,9 @@ type decision4 struct {
 	NeutralUnknown bool
 	Tip            string // the default branch's head every rule read; the decision holds while it is the head
 	NoPolicy       bool   // the default branch has no valid policy: it cannot be confirmed, only reverted
+	// Setup is the setup pull request whose only reason is the expected first-policy wait. Any other reason (an unsupported
+	// event, a mismatched envelope) keeps it false, so a result the App could not use never reads as ready to merge.
+	Setup bool
 	// Coverable is a fail of a pull request that the App accepted as it is: open requests decide whether it is
 	// waiting (required mode) or names them (advisory mode, where it stays a fail). Covered are those requests;
 	// Waiting is the result shown then.
@@ -293,14 +296,16 @@ func (v *upload4) decide(ctx context.Context, u ingest.Upload4) (decision4, erro
 
 	// The setup pull request shows its one record: the App adjudicates nothing from head files.
 	// Only the two reasons that stop the App from judging the run for the default branch at all stay.
+	setupResult := setup && b.PullHeadRef == "archfit/setup" && !b.Fork && len(u.Problems) == 0 && u.Result != nil && len(reasons) == 1 && reasons[0].Code == reasonFirstPolicy
 	if setup {
 		reasons = slices.DeleteFunc(reasons, func(r reason4) bool {
-			return r.Code != reasonFirstPolicy && r.Code != reasonUnsupportedEvent && r.Code != reasonEnvelopeMismatch
+			return r.Code != reasonFirstPolicy && r.Code != reasonUnsupportedEvent && r.Code != reasonEnvelopeMismatch && r.Code != reasonUnknownEngine
 		})
 	}
-	neutral := setup || validTip && advisory && waitsOnly(reasons)
+	neutral := (setup || validTip && advisory) && waitsOnly(reasons)
 	if len(reasons) > 0 || u.Result == nil {
-		return decision4{Status: result.StatusUnknown, Reasons: reasons, Advisory: advisory, NeutralUnknown: neutral, Tip: tip, NoPolicy: !validTip}, nil
+		return decision4{Status: result.StatusUnknown, Reasons: reasons, Advisory: advisory, NeutralUnknown: neutral, Tip: tip, NoPolicy: !validTip,
+			Setup: setupResult}, nil
 	}
 	return decision4{Status: u.Result.Status, Advisory: advisory, NeutralUnknown: neutral, Tip: tip}, nil
 }
@@ -370,8 +375,8 @@ func waitsOnly(reasons []reason4) bool {
 func firstPolicyRecord(branch string, pull int) result.Unknown {
 	if pull != 0 {
 		return result.Unknown{Path: policyPath, Cause: "policy",
-			What: "No verdict yet: merge this setup pull request to start advisory checks.",
-			Next: result.Next{Kind: "wait", Text: "merge this setup pull request"}}
+			What: "No verdict yet: the default branch has no valid policy.",
+			Next: result.Next{Kind: "wait", Text: "review the proposed policy and workflow on the repository setup page"}}
 	}
 	return result.Unknown{Path: policyPath, Cause: "policy",
 		What: branch + " has no valid policy yet",
@@ -735,7 +740,7 @@ func (v *upload4) publish(ctx context.Context, u ingest.Upload4, d decision4) er
 		RunID:      b.RunID,
 		RunAttempt: b.RunAttempt,
 		Digest:     u.Envelope.PayloadDigest,
-		Advisory:   d.Advisory, NeutralUnknown: d.NeutralUnknown,
+		Advisory:   d.Advisory, NeutralUnknown: d.NeutralUnknown, Setup: d.Setup, SetupBranch: b.PullHeadRef == "archfit/setup" && !b.Fork,
 		Result:    d.shown(u.Result),
 		OwnerPage: d.ownerPage(b),
 		Current: func(ctx context.Context) (bool, error) {

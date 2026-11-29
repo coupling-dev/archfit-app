@@ -7,8 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 
+	"github.com/coupling-dev/archfit-app/internal/gate"
 	"github.com/coupling-dev/archfit-app/internal/github/api"
 	"github.com/coupling-dev/archfit-app/internal/store"
 )
@@ -18,6 +20,8 @@ type setupGitHub interface {
 	ActionsSuite(context.Context, api.Repo, string) (int64, bool, error)
 	RerequestSuite(context.Context, api.Repo, int64) (int, error)
 	RunURL(context.Context, api.Repo, int64) (string, error)
+	AppComments(context.Context, api.RepoRef, int) ([]api.Comment, error)
+	UpdateComment(context.Context, api.RepoRef, int64, string) error
 	HasMarkerComment(context.Context, api.Repo, int, string) (bool, error)
 	Comment(context.Context, api.Repo, int, string) error
 }
@@ -33,7 +37,7 @@ type setupLease struct {
 	Outcome string    `json:"outcome,omitempty"`
 }
 
-const setupMarker = "<!-- archfit:setup-recheck -->"
+const setupMarker = gate.SetupRecheckMarker
 const setupLeaseTTL = 10 * time.Minute
 
 func (s setupRecheck) Run(ctx context.Context, repo api.Repo, pr int, head string) (string, error) {
@@ -130,14 +134,24 @@ func (s setupRecheck) check(ctx context.Context, repo api.Repo, pr int, head str
 			return "failed", fmt.Errorf("setup recheck: rerequest status %d: %w", status, callErr)
 		}
 	}
-	marked, err := s.gh.HasMarkerComment(ctx, repo, pr, setupMarker)
+	state, err := s.noticeState(ctx, repo, pr)
+	if err != nil || state != "" {
+		return state, err
+	}
+	var body string
+	live, err := s.gh.PullSummary(ctx, repo.RepoRef, pr)
 	if err != nil {
 		return "failed", err
 	}
-	if marked {
-		return "commented", nil
+	if live.State != "open" || live.HeadRef != "archfit/setup" || live.HeadRepoID != repo.ID {
+		return "done", nil
 	}
-	var body string
+	if live.HeadSHA != head {
+		id, found, err = s.gh.ActionsSuite(ctx, repo, live.HeadSHA)
+		if err != nil {
+			return "failed", err
+		}
+	}
 	if found {
 		url, err := s.gh.RunURL(ctx, repo, id)
 		if errors.Is(err, api.ErrNotFound) {
@@ -146,14 +160,62 @@ func (s setupRecheck) check(ctx context.Context, repo api.Repo, pr int, head str
 			return "failed", err
 		}
 		if found {
-			body = setupMarker + "\n## Archfit is installed. The check has not started.\n\nGitHub did not let the App start the check on this pull request. Re-run it: " + url + "\nAfter it runs, the check shows \"merge to start\"."
+			body = rerunBody("Open the latest Archfit run on the current commit and choose \"Re-run all jobs\". Use this run only if its commit is still current: " + url)
 		}
 	}
 	if !found {
-		body = setupMarker + "\n## Archfit is installed. The check has not started.\n\nRe-run the archfit workflow, or push a new commit: https://github.com/" + repo.FullName + "/actions/workflows/archfit.yaml"
+		body = rerunBody("Push a new commit to this setup branch to start the workflow: https://github.com/" + repo.FullName + "/actions/workflows/archfit.yaml")
 	}
 	if err := s.gh.Comment(ctx, repo, pr, body); err != nil {
 		return "failed", err
 	}
+	// Publication can finish between our first read and posting the notice. Reconcile in both orders.
+	state, err = s.noticeState(ctx, repo, pr)
+	if err != nil || state != "" {
+		return state, err
+	}
 	return "commented", nil
+}
+
+func (s setupRecheck) noticeState(ctx context.Context, repo api.Repo, pr int) (string, error) {
+	pl, err := s.gh.PullSummary(ctx, repo.RepoRef, pr)
+	if err != nil {
+		return "failed", err
+	}
+	if pl.State != "open" || pl.HeadRef != "archfit/setup" || pl.HeadRepoID != repo.ID {
+		return "done", nil
+	}
+	head := pl.HeadSHA
+	comments, err := s.gh.AppComments(ctx, repo.RepoRef, pr)
+	if err != nil {
+		return "failed", err
+	}
+	var hasResult, marked bool
+	for _, cm := range comments {
+		hasResult = hasResult || gate.HasGateComment(cm.Body, head)
+		marked = marked || strings.HasPrefix(cm.Body, setupMarker)
+	}
+	if hasResult {
+		for _, cm := range comments {
+			if strings.HasPrefix(cm.Body, setupMarker) && cm.Body != gate.SetupRecheckDone {
+				if err := s.gh.UpdateComment(ctx, repo.RepoRef, cm.ID, gate.SetupRecheckDone); err != nil {
+					return "failed", err
+				}
+			}
+		}
+		return "resolved", nil
+	}
+	if marked {
+		return "commented", nil
+	}
+	return "", nil
+}
+
+// rerunBody is the one comment of a refused automatic rerun: the state, who acts, the one action, and what the new
+// result looks like. A green check from before the install is not that result.
+func rerunBody(action string) string {
+	return setupMarker + "\n## Rerun needed: the Archfit check has no result for this pull request yet\n\n" +
+		"The App is installed, but GitHub did not let it rerun the check. A green check from before the install does not count: the App needs a new result.\n\n" +
+		"**Next:** a person with write access on this repository. " + action + "\n\n" +
+		"After the run, read the Archfit comment for this commit."
 }

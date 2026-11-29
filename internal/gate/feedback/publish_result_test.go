@@ -274,3 +274,91 @@ func TestPublish4WritesNothingFromInputsThatMoved(t *testing.T) {
 		}
 	})
 }
+
+func setupResult() result.Result {
+	return result.Result{Status: result.StatusUnknown, Summary: "archfit: unknown, no verdict", Unknown: []result.Unknown{{
+		Path: "archfit.yaml", Cause: "policy", What: "No verdict yet: the default branch has no valid policy.",
+		Next: result.Next{Kind: "wait", Text: "review the proposed policy and workflow on the repository setup page"}}}}
+}
+
+func TestPublish4SetupSaysReadyToMergeAndRetiresTheRerunComment(t *testing.T) {
+	h := newHarness(headB)
+	rerun, err := h.comments.CreateComment(context.Background(), api.RepoRef{}, 7, SetupRecheckMarker+"\n## Rerun needed")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := pub4(prTarget(headB), 7, 1, setupResult())
+	p.SetupBranch, p.Setup, p.NeutralUnknown = true, true, true
+	h.publish4(t, p)
+	h.publish4(t, p) // idempotent
+
+	run := h.checks.latest(t, headB, gateCheck)
+	if run.Title != SetupHeading || run.Conclusion != conclusionNeutral || !strings.Contains(run.Summary, "archfit: unknown, no verdict") {
+		t.Errorf("structured check changed: %s %q", run.Conclusion, run.Summary)
+	}
+	var gate, retired string
+	for _, c := range h.comments.all() {
+		if c.ID == rerun.ID {
+			retired = c.Body
+		} else {
+			gate = c.Body
+		}
+	}
+	for _, want := range []string{"## Setup check finished: review the proposed files", "It is not a passing check or approval to merge", "review the proposed policy and workflow on the repository setup page"} {
+		if !strings.Contains(gate, want) {
+			t.Errorf("comment lacks %q:\n%s", want, gate)
+		}
+	}
+	if !strings.HasPrefix(retired, SetupRecheckMarker) || !strings.Contains(retired, "Rerun done") || strings.Contains(retired, "Rerun needed") {
+		t.Errorf("rerun comment = %q", retired)
+	}
+	if n := h.comments.count("UpdateComment"); n < 1 {
+		t.Error("rerun comment not updated")
+	}
+}
+
+func TestPublish4OrdinaryUnknownIsNotReadyAndRetiresNothing(t *testing.T) {
+	h := newHarness(headB)
+	rerun, _ := h.comments.CreateComment(context.Background(), api.RepoRef{}, 7, SetupRecheckMarker+"\n## Rerun needed")
+	p := pub4(prTarget(headB), 7, 1, setupResult())
+	p.NeutralUnknown = true // an ordinary unknown: Setup is false
+	h.publish4(t, p)
+	for _, c := range h.comments.all() {
+		if strings.Contains(c.Body, SetupHeading) || strings.Contains(c.Body, "Review the proposed files on GitHub") {
+			t.Errorf("ordinary unknown reads ready: %s", c.Body)
+		}
+		if c.ID == rerun.ID && !strings.Contains(c.Body, "Rerun needed") {
+			t.Error("rerun comment retired without a setup result")
+		}
+	}
+}
+
+func TestPublish4SetupOnAnOldHeadRetiresNothing(t *testing.T) {
+	h := newHarness(headA) // the pull request moved on: the comment write is skipped
+	rerun, _ := h.comments.CreateComment(context.Background(), api.RepoRef{}, 7, SetupRecheckMarker+"\n## Rerun needed")
+	p := pub4(prTarget(headB), 7, 1, setupResult())
+	p.SetupBranch, p.Setup, p.NeutralUnknown = true, true, true
+	h.publish4(t, p)
+	if c := h.comments.all(); len(c) != 1 || c[0].ID != rerun.ID || !strings.Contains(c[0].Body, "Rerun needed") {
+		t.Errorf("comments = %+v", c)
+	}
+}
+
+func TestSetupRerunCanFinishWithoutBeingReady(t *testing.T) {
+	h := newHarness(headB)
+	_, err := h.comments.CreateComment(context.Background(), api.RepoRef{}, 7, SetupRecheckMarker+"\nRerun needed")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := pub4(prTarget(headB), 7, 1, setupResult())
+	p.SetupBranch = true
+	h.publish4(t, p)
+	if h.checks.latest(t, headB, gateCheck).Conclusion != conclusionActionRequired {
+		t.Fatal("expected action required")
+	}
+	for _, c := range h.comments.all() {
+		if strings.HasPrefix(c.Body, SetupRecheckMarker) && c.Body != SetupRecheckDone {
+			t.Fatal(c.Body)
+		}
+	}
+}

@@ -16,7 +16,7 @@ import (
 
 const (
 	policy4Advisory = "version: 1\ngate: advisory\nowners: [olivia]\nmodules:\n  app:\n    paths: [cmd/**, pkg/**]\n"
-	setupNoVerdict  = "No verdict yet: merge this setup pull request to start advisory checks."
+	setupNoVerdict  = "No verdict yet: the default branch has no valid policy."
 	advisoryLine    = "Advisory: this check does not block the merge."
 )
 
@@ -125,6 +125,27 @@ func TestUnguardedSetupPullRequestGetsNoVerdictYet(t *testing.T) {
 			}
 			if strings.Contains(w.feedbackText(p), "no-chaos-to-runtime") {
 				t.Errorf("the App adjudicated the head's result:\n%s", w.feedbackText(p))
+			}
+		})
+	}
+}
+
+func TestReadyTitleOnlyForTheSetupBranch(t *testing.T) {
+	for _, branch := range []string{"archfit/setup", "feature"} {
+		t.Run(branch, func(t *testing.T) {
+			w := newWorld4(t)
+			w.unrecorded()
+			w.removeFile(w.shop, testBranch, policyPath)
+			p := w.openPull(w.shop, 7)
+			key := pullKey(w.shop.FullName, 7)
+			pl := w.gh.pulls[key]
+			pl.HeadRef = branch
+			w.gh.pulls[key] = pl
+			s := w.onboardingHead(p)
+			w.wantStatus(w.send4(s), "unknown", reasonFirstPolicy)
+			c := w.wantGate(p, "completed", "neutral")
+			if strings.Contains(c.Title, "Setup check finished") != (branch == "archfit/setup") {
+				t.Fatalf("branch %s: unexpected title %q", branch, c.Title)
 			}
 		})
 	}
@@ -292,5 +313,23 @@ func TestSweepKeepsAnAdvisoryUnknownNeutralWhileTheCheckRunsAgain(t *testing.T) 
 	w.sweep4()
 	if c, _ := w.latestGate(p.head); c.Conclusion != "neutral" || !strings.Contains(c.Title, "unknown, no verdict") {
 		t.Errorf("check %+v, want the neutral unknown of a policy that changed since the run", c)
+	}
+}
+
+func TestSetupWithUnlistedEngineRequiresAction(t *testing.T) {
+	w := newWorld4(t)
+	w.unrecorded()
+	w.removeFile(w.shop, testBranch, policyPath)
+	p := w.openPull(w.shop, 7)
+	key := pullKey(w.shop.FullName, 7)
+	pl := w.gh.pulls[key]
+	pl.HeadRef = "archfit/setup"
+	w.gh.pulls[key] = pl
+	s := w.onboardingHead(p)
+	w.gate.v4.engineApproved = func(manifest.Identity) bool { return false }
+	w.wantStatus(w.send4(s), "unknown", reasonUnknownEngine)
+	c := w.wantGate(p, "completed", "action_required")
+	if c.Title == "Setup check finished: review the proposed files" || !strings.Contains(w.feedbackText(p), "the engine image is not one the App lists") {
+		t.Fatalf("%s: %s", c.Title, w.feedbackText(p))
 	}
 }

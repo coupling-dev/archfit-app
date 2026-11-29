@@ -198,6 +198,13 @@
         {#if body.state !== 'open'}<span class="status {status.tone}">{status.word}</span>{/if}
         {ledeLine(body, new Date())}
       </p>
+      {#if body.waiting?.length}
+        <nav aria-label="Code under review" class="pull-links">
+          {#each body.waiting as number (number)}
+            <a class="inline" href={`${github}/pull/${number}`}>Review pull request #{number} on GitHub</a>
+          {/each}
+        </nav>
+      {/if}
       {#if body.state !== 'open' || status.line !== 'Waiting for an owner to answer.'}<p class="small">{status.line}</p>{/if}
     </div>
   </div>
@@ -363,6 +370,7 @@
 {/if}
 
 <style>
+  .pull-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
   .evidence { display: grid; grid-template-columns: 140px minmax(0, 1fr); margin: 0; }
   .evidence dt, .evidence dd { margin: 0; padding: 8px 16px; border-top: 1px solid var(--border-muted); }
   .evidence dt:first-of-type, .evidence dt:first-of-type + dd { border-top: 0; }

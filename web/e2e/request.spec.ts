@@ -175,6 +175,9 @@ test('request: the question, the evidence and the answers, with each effect read
     `Request #431. Asked by @dev 12 minutes ago: “${request.reason}” Pull request #12 waits for your answer.`,
   );
   await expect(page.locator('.page-head .small')).toHaveCount(0);
+  const codeLink = page.getByRole('navigation', { name: 'Code under review' }).getByRole('link', { name: 'Review pull request #12 on GitHub' });
+  await expect(codeLink).toBeVisible();
+  await expect(codeLink).toHaveAttribute('href', 'https://github.com/acme/app/pull/12');
   const evidence = page.locator('dl.evidence');
   await expect(evidence.locator('dt')).toHaveText(['Where', 'The rule', 'Balance', 'Asked until', 'On GitHub']);
   await expect(evidence.locator('dd')).toHaveText([

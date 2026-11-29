@@ -28,6 +28,7 @@ type Publication struct {
 	Token       string    `json:"token,omitempty"`
 	Superseded  bool      `json:"superseded,omitempty"`
 	Unpublished bool      `json:"unpublished,omitempty"`
+	Setup       bool      `json:"setup,omitempty"` // App classified this result as the initial setup wait.
 	Omitted     bool      `json:"omitted,omitempty"`
 }
 

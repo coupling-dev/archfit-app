@@ -184,7 +184,7 @@ for (const width of [390, 1280]) {
     await expectClean(p);
   });
 
-  for (const destination of ['/r/acme/app/requests/415', '/r/acme/app/owner/first?pull=8', '/r/acme/app/policy?edit=1']) {
+  for (const destination of ['/r/acme/app/requests/415', '/r/acme/app/owner/first?pull=8', '/r/acme/app/owner/first?return=%2Fr%2Facme%2Fapp%2Frequests%2F415', '/r/acme/app/policy?edit=1']) {
     test(`passkeys: registration returns to ${destination} at ${width}px`, async ({ page: p }) => {
       await p.setViewportSize({ width, height: 900 });
       await authenticator(p);

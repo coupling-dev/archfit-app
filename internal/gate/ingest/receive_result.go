@@ -117,6 +117,7 @@ func (r *receiver) bindV2(ctx context.Context, claims oidc.Claims, repo api.Repo
 			break
 		}
 		b.PullRequest = pull.Number
+		b.PullHeadRef = pull.HeadRef
 		b.Fork = b.Fork || pull.HeadRepo != repo.FullName
 		if pull.State != pullStateOpen {
 			problems.add(ProblemEnvelopeMismatch)

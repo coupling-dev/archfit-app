@@ -55,7 +55,7 @@ func TestSetupRecheckAdapter(t *testing.T) {
 					t.Fatalf("status %d", status)
 				}
 				link, err := env.c.RunURL(ctx, repo, id)
-				if err != nil || !strings.HasSuffix(link, "/job/2") {
+				if err != nil || link != "https://github.com/o/r/actions/runs/1" {
 					t.Fatalf("link %q: %v", link, err)
 				}
 			} else if found {
@@ -81,5 +81,14 @@ func TestSearchSetupPulls(t *testing.T) {
 	got, err := env.c.SearchSetupPulls(context.Background(), 1, "acme")
 	if err != nil || len(got) != 2 || got[0].Repo != "acme/a" || got[0].Number != 2 {
 		t.Fatalf("got %+v err %v", got, err)
+	}
+}
+
+func TestWorkflowRunURL(t *testing.T) {
+	const run = "https://github.com/acme/job/actions/runs/123"
+	for _, s := range []string{run, run + "/job/456"} {
+		if got := workflowRunURL(s); got != run {
+			t.Errorf("%s: got %s, want %s", s, got, run)
+		}
 	}
 }
