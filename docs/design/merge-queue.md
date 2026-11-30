@@ -1,7 +1,7 @@
 # Default-branch merge queue
 
 GitHub tests the combined changes on a group commit. A passing check on a feature branch cannot satisfy the check on that commit.
-Configure the [workflow trigger](https://github.com/coupling-dev/archfit-action/blob/main/README.md) and the [branch ruleset](../user-guide.md#configure-the-ruleset).
+Configure the [workflow trigger](https://github.com/coupling-dev/archfit-action#workflow) and the [branch ruleset](../user-guide.md#configure-the-ruleset).
 
 For a merge-group upload, the App checks the workflow run, attempt, repository, and head against GitHub.
 It reads the default branch's queue and looks for the group commit. The queue branch name does not establish membership.

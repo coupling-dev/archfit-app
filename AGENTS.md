@@ -1,6 +1,7 @@
 # archfit-app
 
 The App controls policy changes and publishes pull-request checks.
+Use the [documentation index](docs/README.md) for user and operator tasks.
 Use the [module contracts](internal/module.md), implementation, and tests for current behavior.
 Use the [Archfit 4 design](https://github.com/coupling-dev/archfit/blob/main/docs/plans/20261110-archfit-4-architecture-change-control.md) for design intent.
 Archived plans and prototypes are historical. Verify deployment claims against the release record for the serving revision.

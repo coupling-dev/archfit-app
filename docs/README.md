@@ -1,17 +1,32 @@
-# App documentation
+# Archfit App documentation
 
-| Task | Read |
-| --- | --- |
-| Install the CLI and try a feature pull request | [Try it on your pull request](https://github.com/coupling-dev/archfit/blob/main/docs/try-it-on-your-pull-request.md) |
-| Configure the GitHub Actions workflow | [Archfit Action README](https://github.com/coupling-dev/archfit-action/blob/main/README.md) |
-| Review code, answer a request, or recover a policy | [Policy owner guide](user-guide.md) |
-| Admit an installation, confirm a first passkey, or check permissions | [Operator guide](operator-guide.md) |
-| Release or roll back the App | [Cloud operations](design/cloud/operations.md), [infrastructure runbook](../infra/README.md) |
-| Inspect system boundaries or handle a security incident | [Architecture](architecture.md), [cloud security](design/cloud/security.md), [cloud diagram](cloud-architecture.html) |
-| Change the App | [Contributor instructions](../AGENTS.md), [module contracts](../internal/module.md), [tech stack](tech-stack.md) |
+## Start
 
-The [release manifest](../internal/wire/manifest/manifest4.json) lists producer identities accepted by this source revision.
-These guides describe the App in this repository. Check **About** in the App for the deployed revision.
-The policy owner guide marks the candidate issue links and setup messages.
-Use the Deploy release record and serving revision to establish what runs in production.
-Historical plans, prototype screens, and review captures describe earlier work.
+- [Try Archfit on a first GitHub pull request](https://github.com/coupling-dev/archfit/blob/main/docs/try-it-on-your-pull-request.md).
+- [Install the App and request admission](user-guide.md#install-and-set-up).
+- [Register a passkey](user-guide.md#register-a-passkey).
+
+## Use the App
+
+- [Answer a request](user-guide.md#answer-a-request) and [read the current check](user-guide.md#pull-request-and-comment).
+- [Edit policy YAML](user-guide.md#edit-the-policy-yaml) or [review an owner action](user-guide.md#owner-actions).
+- [Require the App check](user-guide.md#configure-the-ruleset) or [remove the App](user-guide.md#remove-the-app-from-a-repository).
+- [Use the merge queue](design/merge-queue.md).
+
+## Reference and recovery
+
+- [Troubleshoot the App](troubleshooting.md). Find a missing result, recover an owner action, or find out why a merge cannot proceed.
+- [Configure the GitHub Actions workflow](https://github.com/coupling-dev/archfit-action#workflow).
+- [Read the release manifest](../internal/wire/manifest/manifest4.json). This source file lists the producers that this revision accepts. Open **About** in the App for the serving revision.
+
+## Operate the App
+
+- [Admit an installation, confirm a first passkey, and manage permissions](operator-guide.md).
+- [Release, observe, and roll back the App](design/cloud/operations.md).
+- [Manage production infrastructure](../infra/README.md) or [respond to a security incident](design/cloud/security.md#incident-response).
+
+## Contribute
+
+- [App architecture](architecture.md), [module contracts](../internal/module.md), and [cloud architecture](design/cloud/architecture.md).
+- [Run the App locally](tech-stack.md#run-the-app-locally) and [inspect UI test states](ui-state-fixtures.md).
+- [Contributor instructions](../AGENTS.md) and [historical material](archive/README.md).

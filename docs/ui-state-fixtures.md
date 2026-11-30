@@ -66,3 +66,16 @@ Each link below has a corresponding `-1280.png` desktop capture.
 - [Unknown ruleset](images/states/unknown-ruleset-390.png)
 - [Stale owner action](images/states/stale-owner-action-390.png)
 - [Long names](images/states/long-names-390.png)
+
+## README image
+
+The [README image](images/readme-policy-decision.png) shows the policy diff from the mobile approval fixture.
+Run the following commands to capture the full fixture:
+
+```sh
+npm --prefix web run build
+npm --prefix web run docs:shots -- e2e/request.spec.ts -g 'request: decision approve at 390'
+```
+
+Crop `docs/images/request-approve-390.png` to the policy diff, the predicted results, and the passkey button.
+Inspect the crop before you replace the README image. Its position can change when the page layout changes.

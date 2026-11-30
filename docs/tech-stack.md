@@ -98,3 +98,32 @@ Store and Queue isolate platform-dependent persistence and delivery.
 - Keep generated and vendored files in `testdata/`; the web app's build goes to `internal/control/ui/spa/`, not committed.
 
 Run `sh scripts/check-names.sh` to check for old project homes; historical documents and pinned vendored contracts are excluded.
+
+## Run the App locally
+
+Enable the Git hooks once in each clone:
+
+```sh
+git config core.hooksPath scripts/git-hooks
+```
+
+Run the full local check before you push:
+
+```sh
+make all           # format, lint, test, build
+make test          # race tests
+make lint          # golangci-lint
+make build         # .bin/reporter
+make run           # start the service on the configured address
+make deploy-check  # shellcheck, actionlint, and the release script tests (scripts/deploy)
+```
+
+Export the variables in [`.env.example`](../.env.example) before `make run`. The App reads environment variables, not a
+`.env` file. Each secret variable names a file with a `*_FILE` suffix. See the
+[configuration table](architecture.md#configuration).
+
+Check a running local service:
+
+```sh
+curl -s localhost:8080/health
+```

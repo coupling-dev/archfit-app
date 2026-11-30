@@ -36,7 +36,7 @@ The App stores its SHA-256 digest. Audit records identify confirmation and regis
 ## GitHub permissions
 
 Use **Permissions & events** in the GitHub App settings. Each installation owner must accept new permissions.
-The workflow token has separate [Action permissions](https://github.com/coupling-dev/archfit-action/blob/main/README.md).
+The workflow token has separate [Action permissions](https://github.com/coupling-dev/archfit-action#workflow).
 
 | Repository permission | Access | App operation |
 | --- | --- | --- |

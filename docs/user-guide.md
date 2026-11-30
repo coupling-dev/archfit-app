@@ -1,7 +1,9 @@
 # Policy owner guide
 
-Start with the GitHub issue for the request you need to answer. The issue number identifies the request in Archfit.
-The feature pull request contains the code. A separate policy pull request carries your answer to the default branch.
+The feature pull request contains the code. A separate policy pull request carries an approved policy change to the default branch.
+The GitHub issue number identifies the request in Archfit.
+
+[Answer a request](#answer-a-request) · [Read a check](#pull-request-and-comment) · [Configure enforcement](#configure-the-ruleset) · [Troubleshoot](troubleshooting.md)
 
 ## Answer a request
 
@@ -34,14 +36,12 @@ The feature pull request contains the code. A separate policy pull request carri
 
 For CLI installation, setup files, and your first feature pull request, use [Try it on your pull request](https://github.com/coupling-dev/archfit/blob/main/docs/try-it-on-your-pull-request.md).
 Archfit CLI v0.10.1 adds `archfit setup --publish`. Run bare setup to prepare local files or read progress.
-For workflow inputs, token permissions, and upload configuration, use the [Archfit Action README](https://github.com/coupling-dev/archfit-action/blob/main/README.md).
+For workflow inputs, token permissions, and upload configuration, use the [Action workflow reference](https://github.com/coupling-dev/archfit-action#workflow).
 
 Install [Archfit Review](https://github.com/apps/archfit-review/installations/new) on the selected repository.
 If GitHub needs organization approval, send the installation request to an organization administrator.
 Review the policy and workflow in the setup pull request. Read the App comment for its current commit.
-If installation occurred after the workflow ran, an earlier green job can lack an App result.
-With write access, open the Archfit run for the current head and choose **Re-run all jobs**.
-If there is no run, push a new commit to the setup branch. Wait for the App comment.
+If the App has no result, use [setup recovery](troubleshooting.md#recover-a-setup-result).
 
 Before a policy is in force, the unguarded setup pull request can receive a neutral check.
 The App calls the expected result **Setup check finished: review the proposed files**.
