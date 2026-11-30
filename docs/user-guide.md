@@ -33,7 +33,7 @@ The feature pull request contains the code. A separate policy pull request carri
 ## Install and set up
 
 For CLI installation, setup files, and your first feature pull request, use [Try it on your pull request](https://github.com/coupling-dev/archfit/blob/main/docs/try-it-on-your-pull-request.md).
-Use the v0.10.0 CLI for guided `archfit setup`.
+Archfit CLI v0.10.1 adds `archfit setup --publish`. Run bare setup to prepare local files or read progress.
 For workflow inputs, token permissions, and upload configuration, use the [Archfit Action README](https://github.com/coupling-dev/archfit-action/blob/main/README.md).
 
 Install [Archfit Review](https://github.com/apps/archfit-review/installations/new) on the selected repository.
@@ -47,7 +47,7 @@ Before a policy is in force, the unguarded setup pull request can receive a neut
 The App calls the expected result **Setup check finished: review the proposed files**.
 Merge the reviewed setup pull request to start advisory checks. First approval is necessary for owner answers and required mode.
 
-The checked-in [release manifest](../internal/wire/manifest/manifest4.json) accepts v0.10.0 by exact engine and Action identity. It also retains v0.9.0 for existing workflow pins.
+The checked-in [release manifest](../internal/wire/manifest/manifest4.json) lists the exact engine and Action identities this source accepts. Existing workflows can keep their pins while the deployed App accepts those identities.
 A different Action commit or image digest needs a matching manifest release. For the serving App revision, open **About**.
 
 ### Who the App serves
@@ -67,7 +67,7 @@ Never share the token in an issue, URL, ticket, shared document, or screenshot.
 If the token is lost or exposed, ask the operator to revoke it.
 If registration fails after confirmation, request a new attempt. See the [operator guide](operator-guide.md#first-passkey-confirmation).
 
-The first-passkey token procedure applies to App v0.10.0.
+The first-passkey token procedure applies to App v0.10.0 and later.
 Before a valid policy exists, a repository administrator can register a passkey. Otherwise, the policy must name you as an owner.
 A passkey confirms a specific action. The policy determines who can act.
 Use an existing passkey to add a second one or remove a credential. Removing the last one opens a notice for owners.

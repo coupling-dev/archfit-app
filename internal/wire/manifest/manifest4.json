@@ -20,6 +20,16 @@
       "action_commits": [
         "69fda69b0484b284cc75917026a0ef13f3ae27d8"
       ]
+    },
+    {
+      "engine_version": "v0.10.1",
+      "images": {
+        "linux/amd64": "sha256:f447a5214b2dd2ebcff141e77f6cf2f78349c876251c7355a78fc9fd1aaa4106",
+        "linux/arm64": "sha256:45f679b22514dd4c39fe24df5b8cfbf12d9a37e79d336c32aeb5335976e1de9e"
+      },
+      "action_commits": [
+        "6269d23e84f66aab36681b5dd8a5ec2ca793e623"
+      ]
     }
   ]
 }

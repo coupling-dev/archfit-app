@@ -20,7 +20,7 @@ For owner procedures, see the [user guide](user-guide.md). For deployment, see [
 
 The envelope fields and result are self-reported. The App compares them with GitHub authority, the locked manifest and protected inputs; it does not prove that the engine's analysis is correct. Invalid payloads, mismatches, unsupported events and forks become unknown, not a neutral or skipped verdict. Stale attempts and moved heads are rejected. The App reads `.archfit.yaml` version 1 from the target/default-branch authority and checks its exact-byte digest, the approved policy state and workflow identity. It does not trust policy supplied by the pull-request head. A balance names its inputs, and a coupling error past the target's surface names that surface; a result of engine v4.0.0, whose balance has no inputs, is refused (`internal/wire/result/module.md`).
 
-The checked-in [manifest](../internal/wire/manifest/manifest4.json) approves the v0.10.0 and v0.9.0 releases by their exact engine and Action identities. An HTTP 200 upload response means accepted, not passed.
+The checked-in [manifest](../internal/wire/manifest/manifest4.json) lists the approved releases by their exact engine and Action identities. An HTTP 200 upload response means accepted, not passed.
 
 ## Feedback
 
