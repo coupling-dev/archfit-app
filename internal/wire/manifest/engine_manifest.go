@@ -13,7 +13,7 @@ import (
 )
 
 // ActionRepository is the repository of the Action that runs an approved engine in a workflow:
-// `uses: coupling-dev/archfit-action@<commit> # v0.9.0`.
+// `uses: coupling-dev/archfit-action@<commit> # v0.10.0`.
 const ActionRepository = "coupling-dev/archfit-action"
 
 // manifest4.json lists the engines the App approves: per release, the image digest of each platform and

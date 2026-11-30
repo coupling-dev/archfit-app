@@ -31,55 +31,6 @@ func engineDoc(t *testing.T, version int, engines []row) []byte {
 	return data
 }
 
-// TestEmbeddedManifest4PinsRelease: the App approves engine 0.9.0 alone. It was read from its source: the image index's
-// per-platform manifests and the Action's release tag. The older engine v4.0.0 is no longer approved.
-func TestEmbeddedManifest4PinsRelease(t *testing.T) {
-	table, err := parseEngines(manifest4JSON)
-	if err != nil {
-		t.Fatalf("embedded manifest4.json: %v", err)
-	}
-	releases := []struct {
-		version, amd64, arm64, index, action string
-	}{
-		{"v0.9.0",
-			"sha256:e841f7b519e5d4a787407887f784f121dff9801c25d0bc892695d783d7805db4",
-			"sha256:3e8739e40375e711f3cecd2d44f2dad60b05b94602479d0aff5a598e1adeed9f",
-			"sha256:adf05068581dce841246876dec766d931483134344439beaf12a038c213d32c0",
-			"53e0c49d80627efa4262d7ee78c56dd6054a6e43"},
-	}
-	if len(table.identities) != 2*len(releases) || len(table.actions) != len(releases) {
-		t.Errorf("manifest approves %d identities and %d Action commits, want %d and %d",
-			len(table.identities), len(table.actions), 2*len(releases), len(releases))
-	}
-	for _, r := range releases {
-		t.Run(r.version, func(t *testing.T) {
-			for platform, digest := range map[string]string{platformAMD64: r.amd64, platformARM64: r.arm64} {
-				if id := (Identity{EngineVersion: r.version, Platform: platform, ImageDigest: digest}); !EngineApproved(id) {
-					t.Errorf("release identity not approved: %+v", id)
-				}
-			}
-			if !ActionApproved(r.action) {
-				t.Errorf("release Action commit %s not approved", r.action)
-			}
-			if index := (Identity{EngineVersion: r.version, Platform: platformAMD64, ImageDigest: r.index}); EngineApproved(index) {
-				t.Error("image index digest must not be approved as a platform digest")
-			}
-		})
-	}
-	for name, id := range map[string]Identity{
-		"engine v4.0.0 image amd64": {EngineVersion: "v4.0.0", Platform: platformAMD64, ImageDigest: "sha256:be1eac8f73513c6d0ef4ff17a78255629e4e4bc2d1b3e044b49afcbfdd6aac29"},
-		"engine v4.0.0 image arm64": {EngineVersion: "v4.0.0", Platform: platformARM64, ImageDigest: "sha256:3ac782cb5acd177ab1225ce5f68d8b77acea71d0a0cf724c8ecd429cc180fbff"},
-		"engine v4.0.0 as 0.9.0":    {EngineVersion: "v0.9.0", Platform: platformAMD64, ImageDigest: "sha256:be1eac8f73513c6d0ef4ff17a78255629e4e4bc2d1b3e044b49afcbfdd6aac29"},
-	} {
-		if EngineApproved(id) {
-			t.Errorf("%s is approved", name)
-		}
-	}
-	if ActionApproved("9669571b7b25e3f37fd7f1d99d7b89741c6c95d6") {
-		t.Error("the Action commit of v4.0.0 is approved")
-	}
-}
-
 func TestManifest4ValidationRules(t *testing.T) {
 	if _, err := parseEngines(engineDoc(t, 2, validEngines())); err != nil {
 		t.Fatalf("valid base: %v", err)

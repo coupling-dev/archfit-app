@@ -1,6 +1,6 @@
 # Operator guide
 
-This procedure applies to beta revisions with first-passkey confirmation. The App tag `v0.9.0` predates those controls.
+This procedure applies to App v0.10.0 with first-passkey confirmation.
 A GitHub user ID in `ARCHFIT_OPERATORS` can admit accounts and confirm identities for the first passkey.
 Policy owners [review code and answer requests](user-guide.md#answer-a-request).
 
