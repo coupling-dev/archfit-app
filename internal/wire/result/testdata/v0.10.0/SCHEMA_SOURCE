@@ -1,0 +1,4 @@
+repository: github.com/coupling-dev/archfit-action
+commit: 69fda69b0484b284cc75917026a0ef13f3ae27d8
+from: tests/fixtures/result/pass.json (captured from the released linux/arm64 engine)
+841ad94258a1ccba7b1957dfef005f98b0e91f5550a5e92a621d6ab9c51f3adb  pass.json

@@ -7,16 +7,16 @@ The feature pull request contains the code. A separate policy pull request carri
 
 1. **Open the exact request.** Note the repository and issue number. Sign in to the App.
    In the [Archfit App](https://app.coupling.dev), open `/r/<owner>/<repo>/requests/<issue-number>` or use the request link in the feature pull request comment.
-   The candidate App adds **View request in Archfit** in an App reply on the issue.
+   The App posts **View request in Archfit** in an App reply on the issue.
 2. **Review the code on GitHub.** Open each feature pull request named in the request.
-   The candidate page links directly to each one with **Review pull request #N on GitHub**.
+   The page links directly to each one with **Review pull request #N on GitHub**.
    Read the changed lines, the rule, the author's reason, and the effect on other modules.
    Treat measurements marked **as reported** as the author's evidence.
 3. **Approve the first policy if prompted.** Only a repository administrator listed in the proposed policy's `owners` can do this.
    Read the policy and workflow. Confirm the versions shown with your [passkey](#register-a-passkey).
    For approval on a setup pull request, merge the approved head and wait for activation.
    Return to the original request by its issue number. It still needs an answer.
-   In the candidate App, first approval on the default branch returns you to that request.
+   In the App, first approval on the default branch returns you to that request.
 4. **Choose an answer as a policy owner.** Read the policy diff and the predicted effect on each pull request.
    Use **Allow** for a permanent dependency or **Allow until** for an exception with a future expiry date.
    A surface request can offer **Make it public** or **Declare it as shared model** for the named package.
@@ -33,7 +33,7 @@ The feature pull request contains the code. A separate policy pull request carri
 ## Install and set up
 
 For CLI installation, setup files, and your first feature pull request, use [Try it on your pull request](https://github.com/coupling-dev/archfit/blob/main/docs/try-it-on-your-pull-request.md).
-The released v0.9.0 CLI uses `archfit init` for a missing policy. The guided `archfit setup` command is a candidate change.
+Use the v0.10.0 CLI for guided `archfit setup`.
 For workflow inputs, token permissions, and upload configuration, use the [Archfit Action README](https://github.com/coupling-dev/archfit-action/blob/main/README.md).
 
 Install [Archfit Review](https://github.com/apps/archfit-review/installations/new) on the selected repository.
@@ -44,10 +44,10 @@ With write access, open the Archfit run for the current head and choose **Re-run
 If there is no run, push a new commit to the setup branch. Wait for the App comment.
 
 Before a policy is in force, the unguarded setup pull request can receive a neutral check.
-The candidate App calls the expected result **Setup check finished: review the proposed files**.
+The App calls the expected result **Setup check finished: review the proposed files**.
 Merge the reviewed setup pull request to start advisory checks. First approval is necessary for owner answers and required mode.
 
-The checked-in [release manifest](../internal/wire/manifest/manifest4.json) accepts engine v0.9.0 and Action v0.9.0 by exact identity.
+The checked-in [release manifest](../internal/wire/manifest/manifest4.json) accepts v0.10.0 by exact engine and Action identity. It also retains v0.9.0 for existing workflow pins.
 A different Action commit or image digest needs a matching manifest release. For the serving App revision, open **About**.
 
 ### Who the App serves
@@ -67,7 +67,7 @@ Never share the token in an issue, URL, ticket, shared document, or screenshot.
 If the token is lost or exposed, ask the operator to revoke it.
 If registration fails after confirmation, request a new attempt. See the [operator guide](operator-guide.md#first-passkey-confirmation).
 
-The first-passkey token procedure applies to beta builds after the App tag `v0.9.0`.
+The first-passkey token procedure applies to App v0.10.0.
 Before a valid policy exists, a repository administrator can register a passkey. Otherwise, the policy must name you as an owner.
 A passkey confirms a specific action. The policy determines who can act.
 Use an existing passkey to add a second one or remove a credential. Removing the last one opens a notice for owners.

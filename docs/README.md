@@ -11,7 +11,7 @@
 | Change the App | [Contributor instructions](../AGENTS.md), [module contracts](../internal/module.md), [tech stack](tech-stack.md) |
 
 The [release manifest](../internal/wire/manifest/manifest4.json) lists producer identities accepted by this source revision.
-The App tag `v0.9.0` predates operator tokens for first passkeys. This guide set describes the beta source in this tree.
+These guides describe the v0.10.0 App. Check **About** in the App for the deployed revision.
 The policy owner guide marks the candidate issue links and setup messages.
 Use the Deploy release record and serving revision to establish what runs in production.
 Historical plans, prototype screens, and review captures describe earlier work.

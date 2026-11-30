@@ -18,7 +18,7 @@ const (
 )
 
 // TestUpload4ApprovesTheShippedRelease runs uploads against the embedded manifest, not the test approvals of world4:
-// engine 0.9.0 by its Action is accepted; engine v4.0.0, its Action commit and the image index are not.
+// both engine releases by their Actions are accepted; engine v4.0.0, its Action commit and the image index are not.
 func TestUpload4ApprovesTheShippedRelease(t *testing.T) {
 	for _, tc := range []struct {
 		name          string
@@ -27,6 +27,7 @@ func TestUpload4ApprovesTheShippedRelease(t *testing.T) {
 		status        string
 		reason        string
 	}{
+		{name: "engine 0.10.0 by its Action", engine: "v0.10.0", image: "sha256:77bb7ce757bacfdf1f1ce1e8ebc08e4d19717f444c8ff0ab8d682bed782152fb", action: "69fda69b0484b284cc75917026a0ef13f3ae27d8", status: "pass"},
 		{name: "engine 0.9.0 by its Action", engine: "v0.9.0", image: release09Image, action: release09Action, status: "pass"},
 		{name: "engine v4.0.0 by its old Action", engine: "v4.0.0", image: release4Image, action: release4Action,
 			status: "unknown", reason: reasonUnknownEngine},

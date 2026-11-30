@@ -31,7 +31,7 @@ func engineDoc(t *testing.T, version int, engines []row) []byte {
 	return data
 }
 
-// TestEmbeddedManifest4PinsRelease: the App approves engine 0.9.0 alone. It was read from its source: the image index's
+// TestEmbeddedManifest4PinsRelease: the App approves engines 0.9.0 and 0.10.0. It was read from its source: the image index's
 // per-platform manifests and the Action's release tag. The older engine v4.0.0 is no longer approved.
 func TestEmbeddedManifest4PinsRelease(t *testing.T) {
 	table, err := parseEngines(manifest4JSON)
@@ -46,6 +46,11 @@ func TestEmbeddedManifest4PinsRelease(t *testing.T) {
 			"sha256:3e8739e40375e711f3cecd2d44f2dad60b05b94602479d0aff5a598e1adeed9f",
 			"sha256:adf05068581dce841246876dec766d931483134344439beaf12a038c213d32c0",
 			"53e0c49d80627efa4262d7ee78c56dd6054a6e43"},
+		{"v0.10.0",
+			"sha256:77bb7ce757bacfdf1f1ce1e8ebc08e4d19717f444c8ff0ab8d682bed782152fb",
+			"sha256:1cad0340b85d52a5b7e6d28df1731905e753f79e16f59e4206dff5060efd82a1",
+			"sha256:02ec00f9530d7d09f6384b09c2ec4c5138216ad0662538184bc2de38ecce96cb",
+			"69fda69b0484b284cc75917026a0ef13f3ae27d8"},
 	}
 	if len(table.identities) != 2*len(releases) || len(table.actions) != len(releases) {
 		t.Errorf("manifest approves %d identities and %d Action commits, want %d and %d",
