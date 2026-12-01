@@ -64,12 +64,12 @@ If the store fails after the App opens a request issue, the App reads the reques
 - The store has no request. The App closes the issue with a note. If the close fails, the issue stays open and the log has `a request issue has no stored request and stays open`.
 - The store cannot answer. The App keeps the issue open. The log has `a request issue stays open because its stored request could not be read`.
 
-Each log entry names the `repository` and the `issue`.
-
-1. Find the issue from the log entry.
-2. Open the request page for this issue number in the App. If the page does not exist, the App stored no request.
-3. If the App stored no request, add a note that no request was stored. Close the issue. Ask the author to write the request line again. The App opens a new issue.
-4. If the request page exists, keep the issue open. An owner can answer it.
+1. Find the issue from the log entry. The entry names the `repository` and the `issue`.
+2. If the App closed the issue, do nothing.
+3. Sign in to the App as a user with read access. Open `<App URL>/r/<owner>/<repo>/requests/<issue>`.
+4. If the page says `Request #<issue> was not found in <owner>/<repo>.`, the App stored no request. Add a note that no request was stored. Close the issue. Ask the author to write the request line again. The App opens a new issue.
+5. If the page shows an error, the store is still down. Wait and open the page again.
+6. If the page shows the request, keep the issue open. An owner can answer it.
 
 ## Roll back a release
 
