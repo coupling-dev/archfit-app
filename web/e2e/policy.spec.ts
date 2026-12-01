@@ -366,3 +366,21 @@ test('policy: an approved pull request the App merges by itself offers no button
   await expect(box.getByRole('button')).toHaveCount(0);
   await expectClean(page);
 });
+
+// The request page sends an owner here for a pull request that waits for one.
+test('policy: a pull request that waits for an owner is approved and merged from the read page', async ({ page }) => {
+  const device = await authenticator(page, true);
+  const handlers = voided(device.id);
+  handlers[api] = () => [200, { ...typical, edit: { available: true, reason: '', file: proposalYAML, digest: baseDigest,
+    pull_request: 44, target, diff: proposalDiff } }];
+  const writes = await open(page, path, handlers);
+  const box = page.getByRole('region', { name: 'Policy pull request #44' });
+  await expect(box).toContainText('Next: merge it now, or answer another request first.');
+  await box.getByRole('button', { name: 'Approve and merge #44 (2 lines) with passkey' }).click();
+  await expect(box.getByRole('status')).toHaveText('Answered. The policy change merged in #44.');
+  expect(writes.map((r) => new URL(r.url()).pathname)).toEqual([
+    root + '/passkeys/step-up',
+    root + '/passkeys/step-up/finish',
+    root + '/policy/edit',
+  ]);
+});

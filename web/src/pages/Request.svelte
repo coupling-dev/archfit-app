@@ -334,7 +334,7 @@
           </Banner>
         {:else}
           <Banner role="status" title="Answered. The policy pull request waits for an owner.">
-            <p>The policy change is in <a class="inline" href={`${github}/pull/${pr}`}>policy pull request #{pr}</a>; it takes effect when #{pr} merges. The App does not merge it by itself.</p>
+            <p>The policy change is in <a class="inline" href={`${github}/pull/${pr}`}>policy pull request #{pr}</a>; it takes effect when #{pr} merges. The App does not merge it by itself. Next: <a class="inline" href={repoPage(route.fullName, '/policy')}>open Policy</a> to approve and merge #{pr}.</p>
           </Banner>
         {/if}
       {/if}
