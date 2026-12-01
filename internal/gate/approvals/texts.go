@@ -141,7 +141,7 @@ func approvedPullNote(c Change, login, passkey string) string {
 	return "✅ " + heading + what + " was approved" + byOwner(login, passkey) + ".\n\n" +
 		"| | |\n| --- | --- |\n| Head | `" + c.HeadSHA + "` |\n\n" +
 		// The App re-runs the head's run only when it can (gate.recheckPull), so no re-run is promised.
-		"If this check does not run again, open the pull request checks to see what to do. " + ends + "\n\n" +
+		"If this check does not run again, read the App comments and the checks on this pull request. " + ends + "\n\n" +
 		"<details><summary>Fingerprints</summary>\n\nPolicy: `" + c.Policy + "`\n\nWorkflow: `" + c.Workflow + "`\n\n</details>\n"
 }
 

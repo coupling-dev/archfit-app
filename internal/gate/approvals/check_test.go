@@ -157,7 +157,7 @@ func TestACombinedApprovalSaysAConfirmFollows(t *testing.T) {
 	const confirm = "When the merge changes the policy on the default branch, a second passkey confirmation follows: " +
 		"checks are unknown until an owner confirms or reverts the policy there."
 	// The App re-runs the head's check only when it can (gate.recheckPull), so the comment promises no re-run.
-	const rerun = "If this check does not run again, open the pull request checks to see what to do. "
+	const rerun = "If this check does not run again, read the App comments and the checks on this pull request. "
 	for _, tc := range []struct {
 		name, kind string
 		base       string // the policy at the pull request's base
