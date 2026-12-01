@@ -59,12 +59,17 @@ See the [webhook event mapping](../internal/github/webhook/module.md#mapping) an
 
 ## Request issue without a stored request
 
-If the store fails after the App opens a request issue, the App closes the issue with a note. If that close also fails, the issue stays open.
+If the store fails after the App opens a request issue, the App reads the request back. The result is one of these:
 
-1. Search the logs for `a request issue has no stored request and stays open`. The entry names the `repository` and the `issue`.
-2. Open the issue. It has the `archfit-request` label and no App comment with an owner link.
-3. Add a note that no request was stored. Close the issue.
-4. Ask the author to write the request line again. The App opens a new issue.
+- The store has no request. The App closes the issue with a note. If the close fails, the issue stays open and the log has `a request issue has no stored request and stays open`.
+- The store cannot answer. The App keeps the issue open. The log has `a request issue stays open because its stored request could not be read`.
+
+Each log entry names the `repository` and the `issue`.
+
+1. Find the issue from the log entry.
+2. Open the request page for this issue number in the App. If the page does not exist, the App stored no request.
+3. If the App stored no request, add a note that no request was stored. Close the issue. Ask the author to write the request line again. The App opens a new issue.
+4. If the request page exists, keep the issue open. An owner can answer it.
 
 ## Roll back a release
 
