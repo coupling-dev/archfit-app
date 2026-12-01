@@ -36,6 +36,25 @@ func (s *flakyStore) CompareAndSwapAll(ctx context.Context, t store.Tenant, swap
 	return s.Store.CompareAndSwapAll(ctx, t, swaps)
 }
 
+// unreadableStore fails every read after its swap failed, like a store that is down when the App checks whether a
+// request was stored.
+type unreadableStore struct {
+	*flakyStore
+	swapped bool
+}
+
+func (s *unreadableStore) CompareAndSwapAll(ctx context.Context, t store.Tenant, swaps []store.Swap) (bool, error) {
+	s.swapped = true
+	return s.flakyStore.CompareAndSwapAll(ctx, t, swaps)
+}
+
+func (s *unreadableStore) Get(ctx context.Context, t store.Tenant, key string) ([]byte, error) {
+	if s.swapped {
+		return nil, errors.New("store unreadable")
+	}
+	return s.flakyStore.Get(ctx, t, key)
+}
+
 // issueBoard is a GitHub that tracks which issues stay open and what the App says on them.
 type issueBoard struct {
 	*linkGitHub
@@ -118,6 +137,29 @@ func TestAStoreFailureAfterTheIssueClosesTheIssueWithAnExplanation(t *testing.T)
 	}
 	if stored(t, w.mem, 41) {
 		t.Error("request 41 stored")
+	}
+}
+
+func TestAnUnreadableStoreKeepsTheIssueOpenAndIsLoggedWithTheRepositoryAndTheIssue(t *testing.T) {
+	w := newPreviewWorld(t)
+	gh := newIssueBoard(w)
+	svc := New(gh, &unreadableStore{flakyStore: &flakyStore{Store: w.mem, fail: true, committed: true}}, nil, linkApp)
+	logs := captureLog(t)
+	_, _, err := openOnce(svc)
+	if err == nil || !strings.Contains(err.Error(), "store request 41") || !strings.Contains(err.Error(), "store unavailable") || strings.Contains(err.Error(), "unreadable") {
+		t.Fatalf("open error = %v, want the original store failure of issue 41", err)
+	}
+	if got := gh.openIssues(); len(got) != 1 || got[0] != 41 || gh.closeCalls != 0 || len(gh.notes[41]) != 0 {
+		t.Errorf("open issues %v, closes %d, notes %q; want issue 41 open and untouched", got, gh.closeCalls, gh.notes[41])
+	}
+	line := logs.String()
+	for _, want := range []string{"level=ERROR", "repository=acme/shop", "issue=41", "store unreadable"} {
+		if !strings.Contains(line, want) {
+			t.Errorf("log %q lacks %q", line, want)
+		}
+	}
+	if !stored(t, w.mem, 41) {
+		t.Error("request 41 not stored, the test must model a store that committed")
 	}
 }
 

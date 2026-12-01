@@ -374,16 +374,23 @@ const recoveryTimeout = 15 * time.Second
 // abandon closes issue, which the App created but could not store a request for, with a note that says so: an owner
 // cannot answer an issue without a request, and a retry opens a new one. It runs after the request's own context
 // ends, because a cancelled context is a likely cause of the failure. A request that is stored after all (the store
-// failed after it committed) keeps its issue. A failed recovery is logged at error level with the repository and the
-// issue, because the issue stays open and an operator must close it (docs/operator-guide.md). The caller returns the
-// store's error, not this one.
+// failed after it committed) keeps its issue. The issue is closed only when the store answers that it has no such
+// request: if the store cannot answer, the request may exist, so the issue stays open untouched. A failed close, and a
+// failed read, are logged at error level with the repository and the issue, because an operator must decide what to do
+// with the open issue (docs/operator-guide.md). The caller returns the store's error, not this one.
 // Stated limit: a CreateIssue call that GitHub completed but answered with an error leaves an issue with no known
 // number, which nothing here can close.
 func (s *Service) abandon(ctx context.Context, r api.Repo, issue int) {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), recoveryTimeout)
 	defer cancel()
 	var req records.Request
-	if records.Load(ctx, s.store, tenant(r), records.RequestKey(r.FullName, issue), &req) == nil {
+	err := records.Load(ctx, s.store, tenant(r), records.RequestKey(r.FullName, issue), &req)
+	if err == nil {
+		return
+	}
+	if !errors.Is(err, records.ErrNoRecord) {
+		slog.Default().ErrorContext(ctx, "requests: a request issue stays open because its stored request could not be read",
+			"installation_id", r.InstallationID, "repository", r.FullName, "issue", issue, "error", err.Error())
 		return
 	}
 	// A missing note must not keep the issue open: close it whatever the note did.
