@@ -156,14 +156,19 @@ func TestTipApprovalWritesNoCheck(t *testing.T) {
 func TestACombinedApprovalSaysAConfirmFollows(t *testing.T) {
 	const confirm = "When the merge changes the policy on the default branch, a second passkey confirmation follows: " +
 		"checks are unknown until an owner confirms or reverts the policy there."
+	// The App re-runs the head's check only when it can (gate.recheckPull), so the comment promises no re-run.
+	const rerun = "If this check does not run again, open the pull request checks to see what to do. "
 	for _, tc := range []struct {
 		name, kind string
 		base       string // the policy at the pull request's base
 		want       int    // how often the check summary and the comment say it
+		after      string // what the comment says between its table and the fingerprints
 	}{
-		{"workflow and policy", records.KindWorkflow, policyV(0), 1},
-		{"workflow only", records.KindWorkflow, policyV(1), 0},
-		{"first policy", records.KindFirst, "", 0},
+		{"workflow and policy", records.KindWorkflow, policyV(0), 1,
+			rerun + "A new push needs a new approval.\n\n" + confirm},
+		{"workflow only", records.KindWorkflow, policyV(1), 0, rerun + "A new push needs a new approval."},
+		{"first policy", records.KindFirst, "", 0, rerun + "When this pull request merges, its policy is the " +
+			"approved policy and change control starts. A new push needs a new approval."},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			w := newWorld(t)
@@ -181,6 +186,9 @@ func TestACombinedApprovalSaysAConfirmFollows(t *testing.T) {
 			}
 			if got := strings.Count(w.lastComment(12), confirm); got != tc.want {
 				t.Errorf("comment says it %d times, want %d:\n%s", got, tc.want, w.lastComment(12))
+			}
+			if want := "| Head | `h1` |\n\n" + tc.after + "\n\n<details>"; !strings.Contains(w.lastComment(12), want) {
+				t.Errorf("comment:\n%s\nwant it to contain %q", w.lastComment(12), want)
 			}
 			check, err := w.svc.OwnerCheck(context.Background(), testRepo, 12, "h1")
 			if err != nil {

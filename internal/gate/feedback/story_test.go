@@ -60,11 +60,11 @@ func TestStoryLineFollowsTheStoryOfAChange(t *testing.T) {
 			storySteps{"done", "failed", "current", "later", "later", "later"}, 0, "", authorAsk},
 		{"waiting for the owner", result.Result{Status: result.StatusWaiting, Errors: errs(wait(40))}, open,
 			storySteps{"done", "failed", "current", "later", "later", "later"}, 40, "alexei-led",
-			"nothing to do. This check runs again when #40 is answered."},
+			"nothing to do now; an owner answers #40."},
 		{"no person to name", result.Result{Status: result.StatusWaiting, Errors: errs(wait(40))},
 			&StoryFacts{State: records.StateOpen},
 			storySteps{"done", "failed", "current", "later", "later", "later"}, 40, "",
-			"nothing to do. This check runs again when #40 is answered."},
+			"nothing to do now; an owner answers #40."},
 		{"the App merges the policy", result.Result{Status: result.StatusWaiting, Errors: errs(wait(40))},
 			&StoryFacts{State: records.StateAnswered, PolicyPull: 44},
 			storySteps{"done", "failed", "done", "done", "current", "later"}, 40, "",
@@ -96,7 +96,7 @@ func TestStoryLineFollowsTheStoryOfAChange(t *testing.T) {
 func TestStoryLineIsTheContractsShape(t *testing.T) {
 	r := result.Result{Status: result.StatusWaiting, Errors: []result.Error{{Path: "a.go", Line: 1, Rule: "graph", What: "x",
 		Next: result.Next{Kind: nextWait, Text: "wait for an owner: #40"}}}}
-	want := `<!-- archfit-story v1 {"steps":{"change":"done","check":"failed","ask":"current","answer":"later","policy":"later","recheck":"later"},"request":40,"waiting_for":"alexei-led","next":"nothing to do. This check runs again when #40 is answered."} -->`
+	want := `<!-- archfit-story v1 {"steps":{"change":"done","check":"failed","ask":"current","answer":"later","policy":"later","recheck":"later"},"request":40,"waiting_for":"alexei-led","next":"nothing to do now; an owner answers #40."} -->`
 	if got := storyLine(newView(r), &StoryFacts{State: records.StateOpen, Owner: "alexei-led"}); got != want {
 		t.Errorf("line\n got %s\nwant %s", got, want)
 	}

@@ -88,7 +88,7 @@ func newView(r result.Result) view {
 	case fixes:
 		v.author, v.covered = authorFix, nextFix
 	case len(v.requests) > 0:
-		v.author, v.covered = "nothing to do. This check runs again when "+requestList(v.requests)+" "+plural(len(v.requests), "is", "are")+" answered.", nextWait
+		v.author, v.covered = "nothing to do now; an owner answers "+requestList(v.requests)+".", nextWait
 	default:
 		v.author = authorEach
 	}
