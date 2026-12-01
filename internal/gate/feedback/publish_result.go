@@ -204,11 +204,14 @@ func (s *publisher) publish4(ctx context.Context, p Publication4) (written, supe
 		st := storyOf(v, facts)
 		v.story = &st
 		if facts != nil {
-			v.policyPull = facts.PolicyPull
+			v.policyPull, v.policyHeld = facts.PolicyPull, facts.PolicyHeld
 			v.firstApproval = facts.FirstApproval && st.Request > 0 && st.Steps.Ask == stepCurrent
 		}
 		if st.Request > 0 {
 			v.requestURL = OwnerLink(s.appURL, p.Target.Repo.FullName, "/requests/"+strconv.Itoa(st.Request))
+		}
+		if v.policyHeld {
+			v.policyURL = OwnerLink(s.appURL, p.Target.Repo.FullName, "/policy")
 		}
 		if v.firstApproval {
 			v.firstPolicyURL = OwnerLink(s.appURL, p.Target.Repo.FullName, "/owner/first?return="+url.QueryEscape(strings.TrimPrefix(v.requestURL, s.appURL)))
