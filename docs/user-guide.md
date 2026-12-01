@@ -83,7 +83,8 @@ Choose one of these options:
 
 - **Keep your review rule.** Feature pull requests need the same reviews as before, and the `archfit/gate` result does not change.
   GitHub also requires the reviews on the policy pull request, so a person must review it before the App can merge it.
-  A review alone does not start a merge attempt. The App tries again at the latest in its next hourly sweep.
+  An approving review can start a merge attempt at once, if the App receives review events from GitHub.
+  With or without those events, the App tries again at the latest in its next hourly sweep.
   A push to the default branch also starts an attempt. A person with merge rights can merge it on GitHub.
 - **Set approvals to 0.** The App merges the policy pull request by itself when its checks pass and GitHub reports it mergeable.
   The same count applies to every pull request on this branch, so feature pull requests lose the review requirement.

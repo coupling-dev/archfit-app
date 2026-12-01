@@ -141,6 +141,30 @@ func isLengthOrNilCheck(b *ast.BinaryExpr) bool {
 	return false
 }
 
+// TestOnlyAnApprovingReviewIsRead: every other review state is Ignored, so nothing is queued for it.
+func TestOnlyAnApprovingReviewIsRead(t *testing.T) {
+	tests := []struct {
+		state any
+		want  EventKind
+	}{
+		{"approved", PullReviewApproved},
+		{"APPROVED", Ignored},
+		{"changes_requested", Ignored},
+		{"commented", Ignored},
+		{"dismissed", Ignored},
+		{"", Ignored},
+		{nil, Ignored},
+	}
+	for _, tt := range tests {
+		t.Run(fmt.Sprint(tt.state), func(t *testing.T) {
+			payload := set(reviewPayload("submitted", shaA), "review.state", tt.state)
+			if got := mustParse(t, "pull_request_review", payload).Kind; got != tt.want {
+				t.Errorf("Kind = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestParseMapping(t *testing.T) {
 	tests := []struct {
 		eventType string
@@ -154,7 +178,7 @@ func TestParseMapping(t *testing.T) {
 		{"pull_request", "closed", PullClosed},
 		{"pull_request", "labeled", Ignored},
 		{"pull_request", "edited", Ignored},
-		{"pull_request_review", "submitted", Ignored},
+		{"pull_request_review", "submitted", PullReviewApproved},
 		{"pull_request_review", "edited", Ignored},
 		{"pull_request_review", "dismissed", Ignored},
 		{"pull_request_review", "labeled", Ignored},

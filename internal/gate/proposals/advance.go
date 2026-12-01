@@ -17,8 +17,9 @@ var mergeable = []string{"clean", "unstable", "has_hooks"}
 
 // Advance moves the open policy pull request on without an owner: it brings the branch up to date with the default
 // branch (one App commit of the same policy bytes on the tip), sets archfit/gate on the new head, and merges when
-// GitHub reports the pull request mergeable. The default-branch push and the sweep call it, so an approved change
-// merges even when the default branch moved or the checks finished after the answer. It leaves alone a pull request
+// GitHub reports the pull request mergeable. The default-branch push, the policy branch's check suite and approving
+// review, and the sweep call it, so an approved change merges even when the default branch moved, or the checks or a
+// required review came after the answer. It leaves alone a pull request
 // whose last answer chose to merge later, one with an approval that no longer holds (the owner approves again), and a
 // branch someone else changed (the owner restores it). Every refusal waits for the next call.
 func (s *Service) Advance(ctx context.Context, r api.Repo) error {

@@ -114,7 +114,7 @@ func TestHandleEventRouting(t *testing.T) {
 	kinds := []webhook.EventKind{
 		webhook.PullOpened, webhook.PullSynchronized, webhook.PullClosed,
 		webhook.DefaultBranchPush, webhook.InstallationAdded, webhook.InstallationRemoved,
-		webhook.ReposRemoved, webhook.Ignored,
+		webhook.ReposRemoved, webhook.PullReviewApproved, webhook.Ignored,
 	}
 	want := map[webhook.EventKind]struct{ github, account []string }{
 		webhook.InstallationAdded:   {[]string{"repos:7"}, []string{"observe:7:true"}},

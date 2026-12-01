@@ -212,7 +212,8 @@ Submission cleans closed proposals after valid redemption, reopening their reque
   wrote the same line.
 - **Stated limit for proposals without whole-file edits**: a head keeps its `archfit/gate` success after the default branch moves.
   A proposal with an edit keeps it too while the default branch's policy bytes equal those at the edit's target; a
-  change of those bytes retires success and voids the edit. `Advance` (default-branch push, sweep, `check_suite`)
+  change of those bytes retires success and voids the edit. `Advance` (default-branch push, sweep, `check_suite`,
+  approving `pull_request_review`)
   rebuilds a merge-now proposal on the tip, moving the edits' targets with the pin (`records.Rebase`), and merges it
   when GitHub reports it mergeable; a merge-later proposal is left for a later answer. Every pass reads every D13
   condition again (`verify`); the check run is written only when the head has no success of this proposal yet. When the

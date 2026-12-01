@@ -56,7 +56,7 @@ func TestPullRequestLifecycle(t *testing.T) {
 	}{
 		{"open", "pull_request", prPayload("opened", sha1), PullOpened, sha1},
 		{"push to the PR", "pull_request", prPayload("synchronize", sha2), PullSynchronized, sha2},
-		{"review submitted", "pull_request_review", reviewPayload("submitted", sha2), Ignored, ""},
+		{"review approved", "pull_request_review", reviewPayload("submitted", sha2), PullReviewApproved, sha2},
 		{"review dismissed", "pull_request_review", reviewPayload("dismissed", sha2), Ignored, ""},
 		{"convert to draft", "pull_request", prPayload("converted_to_draft", sha2), Ignored, ""},
 		{"ready for review", "pull_request", prPayload("ready_for_review", sha2), PullOpened, sha2},

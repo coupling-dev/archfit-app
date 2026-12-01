@@ -58,6 +58,11 @@ var fixtureCases = []fixtureCase{
 		Kind: CheckSuiteCompleted, InstallationID: 42, Repo: "acme/app", RepoPrivate: true,
 		HeadSHA: "4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b", HeadRepo: "acme/app", Branch: "archfit/policy", DefaultBranch: "main",
 	}},
+	{"pull_request_review_approved.json", "pull_request_review", Event{
+		Kind: PullReviewApproved, InstallationID: 42, Repo: "acme/app", RepoID: 1296269, RepoPrivate: true, PullRequest: 21,
+		HeadRepoID: 1296269, HeadRef: "archfit/policy", HeadSHA: "5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c", HeadRepo: "acme/app",
+		BaseRef: "main", DefaultBranch: "main",
+	}},
 	{"installation_created.json", "installation", Event{Kind: InstallationAdded, InstallationID: 6001, Account: "acme", InstallationCreated: true, AddedRepositories: []string{"acme/shop"}}},
 	{"installation_deleted.json", "installation", Event{Kind: InstallationRemoved, InstallationID: 6001, Account: "acme"}},
 	{"installation_repositories_added.json", "installation_repositories", Event{

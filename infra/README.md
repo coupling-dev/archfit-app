@@ -270,7 +270,7 @@ Register the App with these settings. Keep the webhook inactive, and install it 
 - Subscribe to **Pull request**, **Push**, **Issues**, and **Issue comment** for pull requests, policy merges, and requests.
   A GitHub pull request review does not approve Archfit policy.
 - For repositories with merge queues, enable **Merge group** and grant **Merge queues** read.
-  **Check suite** is optional. See [Routine changes](#routine-changes) for both settings.
+  **Check suite** and **Pull request review** are optional. See [Routine changes](#routine-changes) for these settings.
 - An account needs configuration approval or operator admission before the App processes repository events.
   See [Who the App serves](../docs/user-guide.md#who-the-app-serves).
 
@@ -481,6 +481,14 @@ The deploy workflow [`.github/workflows/deploy.yaml`](../.github/workflows/deplo
   required checks finish, instead of at the next hourly sweep. In the App's settings, **Permissions & events**,
   under **Subscribe to events**, tick **Check suite** and save. The App already has the Checks permission it needs.
   Check it with the `gh api` line above: `"check_suite"` is in `events`.
+- **Subscribe to pull request reviews** (optional, once): the App then tries to merge its policy pull request as soon
+  as an approving review arrives, instead of at the next hourly sweep. A review never approves Archfit policy. An App
+  revision without this support ignores the event.
+  1. Open the App's settings, **Permissions & events**:
+     `https://github.com/organizations/coupling-dev/settings/apps/archfit-review/permissions`.
+  2. Under **Subscribe to events**, tick **Pull request review**. Select **Save changes**. The App already has the
+     Pull requests permission that the event needs.
+  3. Check it with the `gh api` line above: `"pull_request_review"` is in `events`.
 - **Pause processing** for an incident: `gcloud tasks queues pause archfit-webhooks --location=europe-west1`. The next
   `runtime` plan shows the queue as changed until `paused` matches.
 

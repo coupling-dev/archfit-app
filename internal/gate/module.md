@@ -17,6 +17,9 @@ It never imports control, app or an LLM. Provenance authenticates the sender; re
   `Release`); a failure there is logged and never changes the upload's answer.
 - `HandleEvent` handles request comments/issues, closed pull requests and policy/workflow pushes.
   An opened/synchronized pull into the default branch retires spent proposal-head authority.
+  A completed check suite on the policy branch, or an approving GitHub review of the App's own policy pull request
+  (`archfit/policy` of this repository into the default branch), only retries its merge (`proposals.Advance`). A review
+  is never an Archfit approval. Both events are optional: the sweep and a default-branch push retry without them.
   Legacy pending/fork, merge-group protected-settings and source-graph webhook rules are removed.
 - Request views, previews and answers use requests/proposals. Approval records and policy proposals are
   separate from GitHub reviews; a push alone approves nothing.

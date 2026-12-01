@@ -42,7 +42,10 @@ delivery ID header are not covered by the signature; only the body is.
 - `pull_request`: `opened`, `reopened`, `ready_for_review` → `PullOpened`; `synchronize` → `PullSynchronized`;
   `closed` → `PullClosed` (merged or not); every other action → `Ignored`. A base change (`edited`) is `Ignored`
   **[default]**: a pending check already exists on the head, and the sweep repairs stale inputs.
-- `pull_request_review`, any action → `Ignored`: a review approves nothing.
+- `pull_request_review`: `submitted` with `review.state` `approved` → `PullReviewApproved`; every other state and
+  action → `Ignored`. The review approves nothing in Archfit. GitHub delivers the event only after the owner
+  subscribes the App to "Pull request review" (Pull requests permission). It is an optional speed-up: the gate's sweep
+  does the same work within the hour.
 - `issue_comment`: `created` on a pull request (`issue.pull_request` present) → `PullCommented`; every other action,
   and a comment on a plain issue → `Ignored`. An edited comment is not read again (M2 plan, "The request line").
   GitHub delivers the event only after the owner subscribes the App to "Issue comment"; until then nothing arrives.
@@ -75,6 +78,8 @@ delivery ID header are not covered by the signature; only the body is.
   `reason` verbatim (`MergeGroupDestroyed` only: `merged`, `dequeued`, `invalidated`; `""` when absent).
   `DefaultBranch` comes from the repository object. The payload's member list, `head_ref` and `base_sha` are not read:
   membership comes from GitHub's merge queue API, never from a webhook.
+- `PullReviewApproved`: the pull request kinds' fields, from the same `pull_request` object. The review's author,
+  body and commit are not read: the event is only a signal, and the gate reads the pull request from GitHub.
 - `CheckSuiteCompleted`: `HeadSHA` = `check_suite.head_sha`, `HeadRepo` = `Repo`, `Branch` = `check_suite.head_branch`
   (`""` for a suite on a commit no branch names). Only a signal: the gate reads the branch and the pull request from
   GitHub.
@@ -120,6 +125,7 @@ const (
     MergeGroupRequested EventKind = "merge_group_requested" // checks_requested: GitHub built a merge group commit
     MergeGroupDestroyed EventKind = "merge_group_destroyed" // destroyed: merged, dequeued or invalidated
     CheckSuiteCompleted EventKind = "check_suite_completed" // a suite of checks finished on a branch head
+    PullReviewApproved  EventKind = "pull_review_approved"  // an approving GitHub review was submitted
     Ignored            EventKind = "ignored"
 )
 
@@ -173,7 +179,7 @@ head SHA. `PullClosed` is the kind for a closed or merged pull request. `PullCom
 kind for a new installation or added repositories. `InstallationRemoved` is the kind for an uninstall.
 `ReposRemoved` is the kind for repositories taken out of an installation. `MergeGroupRequested` is the kind for a
 merge group commit GitHub built and wants checked. `MergeGroupDestroyed` is the kind for a merge group that was merged,
-dequeued or invalidated.
+dequeued or invalidated. `PullReviewApproved` is the kind for an approving GitHub review of a pull request.
 
 `HeaderEvent` names the header whose value is `Parse`'s `eventType`. `HeaderDelivery` names the header whose
 value is `Parse`'s `deliveryID`. `HeaderSignature` names the header whose value is `VerifyAny`'s `signatureHeader`.
@@ -227,7 +233,8 @@ home of `Event`, so nothing is restated for the consumers below.
 - **Shared knowledge**: `Event`, `EventKind`. `gate` reacts to `PullOpened`, `PullSynchronized` (pending check or
   fork refusal, fork = `HeadRepo != Repo`), `PullClosed` (the same),
   `PullCommented` (a request line; a comment without one is ignored), `IssueOpened` (a request issue the CLI
-  opened), `PullClosed` (also drops the pull request from the Archfit 4 pull index), `MergeGroupRequested` (pending `archfit/gate` on the group commit, required mode only), `MergeGroupDestroyed` (a reason other than `merged`: correct a pending or decided group check), `DefaultBranchPush` (re-evaluate the open pull request on that head). It builds its repository reference from
+  opened), `PullClosed` (also drops the pull request from the Archfit 4 pull index), `MergeGroupRequested` (pending `archfit/gate` on the group commit, required mode only), `MergeGroupDestroyed` (a reason other than `merged`: correct a pending or decided group check), `DefaultBranchPush` (re-evaluate the open pull request on that head), `PullReviewApproved` (retry the merge of the App's own
+  policy pull request; every other pull request is ignored). It builds its repository reference from
   `InstallationID` and `Repo`, which is why both must come from the signed body.
 
 ### control
@@ -251,7 +258,8 @@ home of `Event`, so nothing is restated for the consumers below.
 - **Balanced?**: Yes: contract strength tolerates the distance
 - **Shared knowledge**: headers `X-Hub-Signature-256`, `X-GitHub-Event`, `X-GitHub-Delivery`; the event types,
   actions and JSON fields listed under Encapsulated Knowledge. The App subscribes to `pull_request`,
-  `push`, `merge_group`, `installation`, `installation_repositories`, `issue_comment` and `issues`. GitHub may redeliver, reorder,
+  `push`, `merge_group`, `installation`, `installation_repositories`, `issue_comment` and `issues`; `check_suite` and
+  `pull_request_review` are optional. GitHub may redeliver, reorder,
   or drop deliveries; nothing here assumes otherwise.
 
 ## Change Vectors
@@ -296,6 +304,10 @@ Payload fixtures are trimmed copies of real GitHub deliveries under `testdata/`,
   **Scenario**: table of (event type, action) → kind for every row of the Mapping section, plus `labeled`, `edited`,
   `suspend`, `ping`, `issues`, and an empty event type.
   **Expected behavior**: the mapped kind; `Ignored` for the rest; no error.
+- **Test name**: `TestOnlyAnApprovingReviewIsRead`
+  **Scenario**: a submitted review with state `approved`, `APPROVED`, `changes_requested`, `commented`, `dismissed`,
+  empty and `null`.
+  **Expected behavior**: `PullReviewApproved` for `approved` only; `Ignored` for the rest.
 - **Test name**: `TestParseFields`
   **Scenario**: one fixture per non-ignored kind.
   **Expected behavior**: every `Event` field equals the Field sources rule; unused fields are zero.
@@ -372,10 +384,10 @@ Payload fixtures are trimmed copies of real GitHub deliveries under `testdata/`,
   **Scenario**: the same signed delivery parsed twice, and once more with a different `deliveryID`.
   **Expected behavior**: identical events apart from `DeliveryID`; no state is kept between calls.
 - **Test name**: `TestPullRequestLifecycle`
-  **Scenario**: deliveries for open, push to the PR, review submitted, review dismissed, convert to draft, ready for
+  **Scenario**: deliveries for open, push to the PR, review approved, review dismissed, convert to draft, ready for
   review, close, reopen.
-  **Expected behavior**: `PullOpened`, `PullSynchronized`, `Ignored`, `Ignored`, `Ignored`, `PullOpened`,
-  `PullClosed`, `PullOpened`; the head SHA follows the payload each time.
+  **Expected behavior**: `PullOpened`, `PullSynchronized`, `PullReviewApproved`, `Ignored`, `Ignored`, `PullOpened`,
+  `PullClosed`, `PullOpened`; the head SHA follows the payload of each mapped kind.
 - **Test name**: `TestInstallationLifecycle` (T07: removed repositories, uninstall)
   **Scenario**: installation created; repositories added; repositories removed; suspend; installation deleted.
   **Expected behavior**: `InstallationAdded`, `InstallationAdded`, `ReposRemoved`, `Ignored`, `InstallationRemoved`;
