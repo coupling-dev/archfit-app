@@ -320,6 +320,10 @@
           <Banner tone="attention" role="status" title="Answered, but the policy pull request cannot merge.">
             <p>{answered.notice}{#if pr} <a class="inline" href={`${github}/pull/${pr}`}>Policy pull request #{pr}</a>{/if}</p>
           </Banner>
+        {:else if answered.state === 'refused'}
+          <Banner tone="attention" role="status" title="Answered, but GitHub has not merged the policy pull request.">
+            <p>{answered.notice} <a class="inline" href={`${github}/pull/${pr}`}>Policy pull request #{pr}</a></p>
+          </Banner>
         {:else if !pr}
           <Banner tone="success" role="status" title="Answered.">
             <p>The policy does not change. The author sees your answer on the request and in the check.</p>

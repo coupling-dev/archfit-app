@@ -126,7 +126,7 @@
             <p>The policy on the default branch changed after you approved {pull}. The change is still in {pull}. Next: you approve it again, or nothing merges.</p>
           </Banner>
         {:else if edit.merge_now}
-          <p>You approved {pull}: {lines(n)}. <b>Next: nothing for you.</b> The App merges {pull} when its checks pass, and brings it up to date with the default branch by itself.</p>
+          <p>You approved {pull}: {lines(n)}. <b>Next: nothing for you, unless GitHub requires a review.</b> The App merges {pull} when its checks pass, and brings it up to date with the default branch by itself. If GitHub requires a review, a person must review {pull} first.</p>
         {:else}
           <p>{pull} is approved and waits, as its last answer chose. Next: merge it now, or answer another request first.</p>
         {/if}

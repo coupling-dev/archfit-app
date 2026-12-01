@@ -337,6 +337,18 @@ for (const [name, answered, title, line, tone] of [
     'The App merges policy pull request #77 when its checks pass, and the policy updates by itself.',
     'info',
   ],
+  [
+    'merge refused',
+    {
+      pull_request: 77,
+      state: 'refused',
+      notice:
+        'Answered. The policy change is in #77. GitHub has not merged it yet: a review is required. The App tries the merge again at the latest in its next hourly sweep. If GitHub requires a review, a person must review the pull request first. A person with merge rights can also merge it on GitHub.',
+    },
+    'Answered, but GitHub has not merged the policy pull request.',
+    'If GitHub requires a review, a person must review the pull request first.',
+    'attention',
+  ],
   ['no policy pull request', { notice: 'Answered. The policy needs no new line for it.' }, 'Answered.', 'The policy does not change.', 'success'],
   [
     'void',
