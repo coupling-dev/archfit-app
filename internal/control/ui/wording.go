@@ -14,6 +14,11 @@ import (
 
 const retryAfterSeconds = "60"
 
+// mergeRetryNote follows a refused merge. The App retries on its hourly sweep, on a push to the default branch and
+// when checks on the policy branch finish; a review alone starts no retry, so a required review is a person's step.
+const mergeRetryNote = " The App tries the merge again at the latest in its next hourly sweep." +
+	" If GitHub requires a review, a person must review the pull request first. A person with merge rights can also merge it on GitHub."
+
 // userError is a refusal ui decides itself: its status, its log outcome and the sentence shown.
 type userError struct {
 	status  int

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/coupling-dev/archfit-app/internal/gate"
+	"github.com/coupling-dev/archfit-app/internal/wire/wording"
 )
 
 const requiredAPI = "/api/repos/" + repoName + "/setup/required"
@@ -42,6 +43,37 @@ func TestRequiredAppliesWithTheTokenOnly(t *testing.T) {
 	}
 	if len(e.answers.tokens) != 1 || e.answers.tokens[0] != "tok" || e.answers.users[0].Login != "alice" {
 		t.Fatalf("apply got tokens %v users %+v", e.answers.tokens, e.answers.users)
+	}
+}
+
+func TestRequiredNoticeAfterARefusedMergeNamesTheReviewStep(t *testing.T) {
+	tests := []struct {
+		name   string
+		reason string
+		notice string
+	}{
+		{"no reason", "", "The check is required in #42. GitHub has not merged it yet."},
+		{"reason", "required reviews have not passed yet", "The check is required in #42. GitHub has not merged it yet: required reviews have not passed yet."},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			e := newEnv(t)
+			e.answers.out = gate.AnswerOutcome{PullRequest: 42, State: gate.AnswerRefused, Reason: tt.reason}
+			res := e.as("alice", permRead).postJSON(requiredAPI, map[string]any{"token": "tok"})
+			wantStatus(t, res, http.StatusOK)
+			var body answeredJSON
+			if err := json.Unmarshal(res.Body.Bytes(), &body); err != nil {
+				t.Fatal(err)
+			}
+			want := tt.notice + " The App tries the merge again at the latest in its next hourly sweep." +
+				" If GitHub requires a review, a person must review the pull request first. A person with merge rights can also merge it on GitHub."
+			if body.Notice != want {
+				t.Errorf("notice = %q, want %q", body.Notice, want)
+			}
+			if words := wording.NotUsedIn(body.Notice); len(words) > 0 {
+				t.Errorf("%q uses %v", body.Notice, words)
+			}
+		})
 	}
 }
 

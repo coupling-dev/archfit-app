@@ -60,6 +60,5 @@ func requiredNotice(out gate.AnswerOutcome) string {
 	if out.Reason != "" {
 		why = ": " + out.Reason + "."
 	}
-	return "The check is required in " + pull + ". GitHub has not merged it yet" + why +
-		" The App merges it by itself when GitHub allows; nothing else is needed from you."
+	return "The check is required in " + pull + ". GitHub has not merged it yet" + why + mergeRetryNote
 }
