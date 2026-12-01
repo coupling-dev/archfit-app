@@ -362,9 +362,39 @@ func (s *Service) open(ctx context.Context, r api.Repo, pol policy3.File, g grou
 		return other, true, s.duplicate(ctx, r, created.Number, other, pull, g)
 	}
 	if err != nil {
+		s.abandon(ctx, r, created.Number)
 		return 0, false, fmt.Errorf("requests: store request %d: %w", created.Number, err)
 	}
 	return created.Number, false, s.link(ctx, r, created.Number)
+}
+
+// recoveryTimeout bounds the recovery of an issue whose request was not stored.
+const recoveryTimeout = 15 * time.Second
+
+// abandon closes issue, which the App created but could not store a request for, with a note that says so: an owner
+// cannot answer an issue without a request, and a retry opens a new one. It runs after the request's own context
+// ends, because a cancelled context is a likely cause of the failure. A request that is stored after all (the store
+// failed after it committed) keeps its issue. A failed recovery is logged at error level with the repository and the
+// issue, because the issue stays open and an operator must close it (docs/operator-guide.md). The caller returns the
+// store's error, not this one.
+// Stated limit: a CreateIssue call that GitHub completed but answered with an error leaves an issue with no known
+// number, which nothing here can close.
+func (s *Service) abandon(ctx context.Context, r api.Repo, issue int) {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), recoveryTimeout)
+	defer cancel()
+	var req records.Request
+	if records.Load(ctx, s.store, tenant(r), records.RequestKey(r.FullName, issue), &req) == nil {
+		return
+	}
+	// A missing note must not keep the issue open: close it whatever the note did.
+	if err := s.post(ctx, r.RepoRef, issue, notStoredReply()); err != nil {
+		slog.Default().WarnContext(ctx, "requests: note on an issue without a stored request failed",
+			"installation_id", r.InstallationID, "repository", r.FullName, "issue", issue, "error", err.Error())
+	}
+	if err := s.gh.CloseIssue(ctx, r.RepoRef, issue); err != nil {
+		slog.Default().ErrorContext(ctx, "requests: a request issue has no stored request and stays open",
+			"installation_id", r.InstallationID, "repository", r.FullName, "issue", issue, "error", err.Error())
+	}
 }
 
 // requestLink is the App page where an owner answers request id; "" without an App URL.
