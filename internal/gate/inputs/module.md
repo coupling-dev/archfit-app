@@ -15,7 +15,7 @@ returns an error: callers must retry rather than treat an approved installation 
 `WithAdmissionMemo` makes `Record` (and so `Admitted`) read each installation once for the rest of one request,
 failed reads included. Install it only on a request that changes no admission; it is never shared between requests.
 `WithReadMemo` makes the owner review's reads happen once per request: `Memo` (generic, keyed) and `MemoStore`
-(a Store whose `Get` goes through `Memo`). The keys `FileRead`, `BranchRead` and `PullRead` are shared by approvals and
+(a Store whose `Get` goes through `Memo`). The keys `FileRead`, `BranchRead`, `PullRead` and `FullPullRead` (the pull request with its merge base) are shared by approvals and
 gate, so a probe's file read answers the others. Install it only on a read-only request; the approval path never installs it.
 A failed read is remembered, and a read that panics makes its waiters fail with `errNoResult`.
 

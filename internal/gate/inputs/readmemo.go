@@ -29,6 +29,12 @@ type (
 		Repo   api.RepoRef
 		Number int
 	}
+	// FullPullRead is a pull request in Repo with its merge base: the binding of a workflow approval and the owner view
+	// read it for the same pull request and share the one compare.
+	FullPullRead struct {
+		Repo   api.RepoRef
+		Number int
+	}
 	// storeRead is Get of Key under Tenant.
 	storeRead struct {
 		tenant store.Tenant

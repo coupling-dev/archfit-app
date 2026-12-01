@@ -215,7 +215,9 @@ func (s *Service) policyBase(ctx context.Context, ref api.RepoRef, pull api.Pull
 	if atBase != nil && policy3.Digest(atBase) == policy {
 		return policy, nil
 	}
-	full, err := s.gh.Pull(ctx, ref, pull.Number)
+	full, err := inputs.Memo(ctx, inputs.FullPullRead{Repo: ref, Number: pull.Number}, func() (api.Pull, error) {
+		return s.gh.Pull(ctx, ref, pull.Number)
+	})
 	switch {
 	case err != nil:
 		return "", fmt.Errorf("approvals: read the merge base of pull request %d: %w", pull.Number, err)
