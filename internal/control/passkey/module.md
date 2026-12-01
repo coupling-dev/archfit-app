@@ -32,7 +32,8 @@ the answer redeems. Verification is `go-webauthn`'s (M2 D9): the App never parse
   (`CloneWarning`).
 - List the user's passkeys; remove one with a step-up token for `remove` and that passkey. Removing the last one opens
   a removal issue, assigned like the registration issue to the user and the owners, deletes the record, and the
-  user's next registration needs no passkey.
+  user's next registration is a first one: it needs an operator confirmation token, not another passkey. The issue says
+  so and links the user guide's "Register a passkey" and the operator guide's "First-passkey confirmation".
 - Provide the two ports over GitHub: `NewOwners` (the owners of the policy on the default branch) and `NewIssues`
   (open the issue as the App, then assign it).
 

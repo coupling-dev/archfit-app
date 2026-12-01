@@ -204,6 +204,19 @@ func TestRemovingTheLastPasskeyOpensAnIssueAndAllowsAFirstRegistration(t *testin
 		!slices.Equal(last.assignees, []string{"alice", "carol"}) {
 		t.Errorf("issues = %+v, want a removal issue assigned to alice and carol", issues)
 	}
+	for _, want := range []string{
+		"confirmation token from the operator",
+		"https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#register-a-passkey",
+		"https://github.com/coupling-dev/archfit-app/blob/main/docs/operator-guide.md#first-passkey-confirmation",
+		"check who can use their passkeys and their browser",
+	} {
+		if !strings.Contains(last.body, want) {
+			t.Errorf("removal issue lacks %q:\n%s", want, last.body)
+		}
+	}
+	if strings.Contains(last.body, "needs no") {
+		t.Errorf("removal issue says the next registration needs nothing:\n%s", last.body)
+	}
 	e.mustRegister(alice, newAuthenticator(t, webauthncose.AlgES256), "")
 }
 

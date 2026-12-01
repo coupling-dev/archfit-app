@@ -23,14 +23,23 @@ func registeredIssue(login string, r api.Repo, p stored, now time.Time) (title, 
 	return title, body
 }
 
-// removedIssue is the issue the removal of a user's last passkey opens: their next registration needs no passkey.
+// guideURL and operatorGuideURL name the steps of a first registration, which the notice of a removed last passkey
+// points to. The anchors are the headings "Register a passkey" and "First-passkey confirmation".
+const (
+	guideURL         = "https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#register-a-passkey"
+	operatorGuideURL = "https://github.com/coupling-dev/archfit-app/blob/main/docs/operator-guide.md#first-passkey-confirmation"
+)
+
+// removedIssue is the issue the removal of a user's last passkey opens: their next registration is a first one, which
+// needs no other passkey but needs the operator's confirmation token (BeginRegistration).
 func removedIssue(login string, r api.Repo, p stored, now time.Time) (title, body string) {
 	title = "Archfit: last passkey removed for " + login
 	body = fmt.Sprintf("%s removed their last passkey in the Archfit App on %s, from %s.\n\n"+
 		"Passkey: `%s…`\n\n"+
-		"%s has no passkey now, so their next registration needs no other passkey. If %s did not remove it, "+
-		"check who can use their passkeys and their browser.\n",
-		login, stamp(now), r.FullName, prefix(p.ID), login, login)
+		"%s has no passkey now. Their next first-passkey registration needs a confirmation token from the operator: "+
+		"see [Register a passkey](%s) in the user guide and [First-passkey confirmation](%s) in the operator guide. "+
+		"If %s did not remove it, check who can use their passkeys and their browser.\n",
+		login, stamp(now), r.FullName, prefix(p.ID), login, guideURL, operatorGuideURL, login)
 	return title, body
 }
 

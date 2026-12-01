@@ -92,7 +92,7 @@ type Passkeys interface {
 	List(ctx context.Context, r api.Repo, userID int64) ([]Passkey, error)
 	// Remove deletes one passkey with a step-up token for ActionRemove and that passkey. Removing the last one opens a
 	// removal issue, assigned like the registration issue to the user and the owners; the user's next registration
-	// then needs no passkey.
+	// is a first one: it needs an operator confirmation token, not another passkey.
 	Remove(ctx context.Context, r api.Repo, u User, passkeyID, token string) error
 }
 
