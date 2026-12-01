@@ -147,6 +147,10 @@ If a pull request changes the workflow, review its diff and head before approval
 A change limited to an accepted Action ref can qualify without this step.
 For a first-policy approval on a pull request, or a combined workflow and policy approval, success covers the entire head, including code.
 Keep unrelated code out of that pull request. A new head needs a new approval.
+A combined approval passes the check on that head. It does not change the approved policy.
+After the merge, checks will be unknown, even if the merged files match the files you approved.
+The App opens an issue. An owner from the previously approved policy must open it, compare the files,
+and select **Confirm the policy** with a passkey.
 The passkey binds the displayed files. GitHub refs can still move after the App reads them.
 If the App says the files moved, reload the change and review it again.
 If the pull request already merged, return to Home to check activation.
