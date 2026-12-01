@@ -333,8 +333,8 @@
             <p>Merged in <a class="inline" href={`${github}/pull/${pr}`}>policy pull request #{pr}</a>.</p>
           </Banner>
         {:else}
-          <Banner role="status" title="Answered. Nothing else for you to do.">
-            <p>The App merges <a class="inline" href={`${github}/pull/${pr}`}>policy pull request #{pr}</a> when its checks pass, and the policy updates by itself. You can close this page.</p>
+          <Banner role="status" title="Answered. The policy pull request waits for an owner.">
+            <p>The policy change is in <a class="inline" href={`${github}/pull/${pr}`}>policy pull request #{pr}</a>; it takes effect when #{pr} merges. The App does not merge it by itself.</p>
           </Banner>
         {/if}
       {/if}

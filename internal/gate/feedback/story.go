@@ -54,6 +54,13 @@ func (s *publisher) storyFacts(ctx context.Context, p Publication4, v view) *Sto
 // recheckFallback is the step when a re-check does not come by itself: the App cannot update a fork, for one.
 const recheckFallback = "update the branch from the default branch."
 
+// The words said before the answer. A re-check comes only after a policy change merged, and not for every pull
+// request, so no text promises one.
+const (
+	branchIfNoRerun  = "if this check does not run again, " + recheckFallback
+	afterAnswerMerge = "After the policy change from the answer merges, " + branchIfNoRerun
+)
+
 // storySteps keeps the contract's step order in the JSON.
 type storySteps struct {
 	Change  string `json:"change"`
@@ -162,8 +169,8 @@ func storyOf(v view, facts *StoryFacts) story {
 		if facts != nil {
 			s.WaitingFor = facts.Owner
 			if facts.FirstApproval {
-				s.Next = "nothing to do. An administrator approves the first policy, then an owner answers " + n +
-					"; this check runs again by itself."
+				s.Next = "nothing to do now. An administrator approves the first policy, then an owner answers " + n +
+					". " + afterAnswerMerge
 			}
 		}
 	}
@@ -208,15 +215,20 @@ func (v view) storyHeader() string {
 			header += ": " + v.firstPolicyURL
 		}
 		header += "\nThen " + v.answerer() + " answers request #" + strconv.Itoa(s.Request) +
-			", and this check runs again. Nothing for the author to do.\n\n"
+			". Nothing for the author to do now. " + afterAnswerMerge + "\n\n"
 	case s.Steps.Ask == stepCurrent && s.Request > 0:
 		header += "**Next: " + v.answerer() + " answers request #" + strconv.Itoa(s.Request) + "** (1 minute, passkey)"
 		if v.requestURL != "" {
 			header += ": " + v.requestURL
 		}
-		header += "\nAfter the answer, the App updates the policy and this check runs again. Nothing for the author to do.\n\n"
+		// The App merges at once or on a retry (proposals.Advance), which leaves a pull request that waits for an owner.
+		header += "\nAfter the answer, a policy change goes to a policy pull request. Unless that pull request waits for an owner, " +
+			"the App merges it when GitHub allows: it tries again after a push to the default branch and at the latest in its " +
+			"next hourly sweep. If GitHub requires a review, a person must review it.\n" +
+			"Nothing for the author to do now. After the merge, " + branchIfNoRerun + "\n\n"
 	case s.Steps.Ask == stepCurrent:
-		header += "**Next: the author asks an owner:** reply `/archfit request <why you need it>`.\nAn owner then answers in the App, and this check runs again by itself.\n\n"
+		header += "**Next: the author asks an owner:** reply `/archfit request <why you need it>`.\n" +
+			"An owner then answers in the App. After a policy change from the answer merges, " + branchIfNoRerun + "\n\n"
 	case s.Steps.Policy == stepCurrent:
 		pull := "#" + strconv.Itoa(v.policyPull)
 		if v.policyHeld {

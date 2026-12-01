@@ -81,6 +81,7 @@ for (const [name, state, notice, role, tone] of [
     'alert',
     'warn',
   ],
+  ['a void change is an error, not a success', 'void', 'the policy changed; reload', 'alert', 'error'],
 ] as const) {
   test(`setup required check: ${name}`, async ({ page }) => {
     const { id } = await authenticator(page, true);
