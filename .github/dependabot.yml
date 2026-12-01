@@ -5,6 +5,12 @@ updates:
     directory: /web
     schedule:
       interval: weekly
+    # TypeScript 7 and the Node type package need a planned migration. Dependabot keeps proposing major updates that fail `npm ci`.
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       web:
         patterns: ["*"]
