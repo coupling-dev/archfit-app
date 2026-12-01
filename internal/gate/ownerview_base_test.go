@@ -99,7 +99,8 @@ func TestOwnerViewDiffsThePolicyFromTheMergeBase(t *testing.T) {
 	}
 }
 
-// The page binds what it shows: the displayed base is the one the approval is bound to.
+// The page binds what it shows: base.sha is not the pull request's merge base, and the base the view displays is the
+// one the approval is bound to, by commit and by the digest of its policy.
 func TestOwnerViewBaseIsTheBaseOfTheBoundChange(t *testing.T) {
 	b := newBehindWorld(t)
 	b.setBase(b.tip)
@@ -111,8 +112,26 @@ func TestOwnerViewBaseIsTheBaseOfTheBoundChange(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Base != policy3.Digest([]byte(policy4)) || v.ActionDigest != c.Digest() {
-		t.Fatalf("bound base = %s, action digest %s, view %s", c.Base, c.Digest(), v.ActionDigest)
+	if v.ActionDigest != c.Digest() {
+		t.Fatalf("action digest = %s, want the bound change's %s", v.ActionDigest, c.Digest())
+	}
+	if atTip := policy3.Digest([]byte(policy4 + targetChange)); c.Base == atTip {
+		t.Fatalf("the bound base %s is the policy at base.sha: the test cannot tell the two bases apart", c.Base)
+	}
+	if want := policy3.Digest([]byte(policy4)); c.Base != want {
+		t.Fatalf("bound base = %s, want the policy at the merge base %s", c.Base, want)
+	}
+	if v.Base != b.mergeBase {
+		t.Errorf("view base = %s, want the merge base %s, not base.sha %s", v.Base, b.mergeBase, b.tip)
+	}
+	var shown []string
+	for _, f := range v.Files {
+		if f.Role == "base" {
+			shown = append(shown, f.Digest)
+		}
+	}
+	if len(shown) != 1 || shown[0] != c.Base {
+		t.Errorf("digests of the base files in the view = %v, want [%s], the bound base", shown, c.Base)
 	}
 }
 

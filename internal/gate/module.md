@@ -112,6 +112,8 @@ issues are plain text, not request links; only the shared model's explicit reque
   the last synchronization, so a diff from it shows the target's later policy changes as the pull request's. The merge
   base comes from the same GitHub compare as the binding (`inputs.FullPullRead`). A failed read, a missing merge base,
   a head that moved, or a policy at the merge base that is not the bound base is an error, never a diff from another base.
+  Limit: this is the merge base of `base.sha` and the head, so a head that already contains target commits newer than
+  `base.sha` is not covered, and the binding has the same limit.
 Its view digest covers repository identity, refs, exact file bytes and SHA-256s, and rendered text.
 First approval uses an empty approved baseline; the entire policy is shown as additions.
 A revert includes the exact result with open answers re-applied, and binds the App proposal and
