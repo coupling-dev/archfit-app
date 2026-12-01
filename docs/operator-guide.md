@@ -57,6 +57,20 @@ For author-filed request issues, inspect the **Issues** subscription. Also check
 For a merge queue, check the installation grant and the workflow trigger. **Check suite** lets the App retry a policy merge when checks finish.
 See the [webhook event mapping](../internal/github/webhook/module.md#mapping) and [routine changes](../infra/README.md#routine-changes).
 
+## Request issue without a stored request
+
+If the store fails after the App opens a request issue, the App reads the request back. The result is one of these:
+
+- The store has no request. The App closes the issue with a note. If the close fails, the issue stays open and the log has `a request issue has no stored request and stays open`.
+- The store cannot answer. The App keeps the issue open. The log has `a request issue stays open because its stored request could not be read`.
+
+1. Find the issue from the log entry. The entry names the `repository` and the `issue`.
+2. If the issue is closed, do nothing.
+3. Sign in to the App as a user with read access. Open `<App URL>/r/<owner>/<repo>/requests/<issue>`.
+4. If the page says `Request #<issue> was not found in <owner>/<repo>.`, the App stored no request. Add a note that no request was stored. Close the issue. Ask the author to write the request line again. The App opens a new issue.
+5. If the page shows an error, the App could not read the request. Wait and open the page again.
+6. If the page shows the request, keep the issue open. An owner can answer it.
+
 ## Roll back a release
 
 1. Identify the serving revision in **About**. Use the Deploy release record for the image digest and previous traffic revisions.

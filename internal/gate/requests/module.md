@@ -40,7 +40,12 @@ drops it), and one reply says it is filed when the check reports. A
      waiting for its proposal to merge): the pull request joins it.
      Else the App opens the issue (`wire/request`'s title and body, the pull request linked), labels it
      `archfit-request`, assigns the policy's owners, and stores the request with its index entry. One line opens at
-     most `MaxNewPerComment` (10) requests; the reply says to ask again for the rest.
+     most `MaxNewPerComment` (10) requests; the reply says to ask again for the rest. When the store fails after the
+     issue exists, the App reads the request back (`abandon`). If the store answers that there is none, the App closes
+     the issue with a note that no request was stored. If the request is stored after all, the issue stays. If the store
+     cannot answer, the issue stays open untouched. The App returns the store's error, and the retry opens one new
+     issue. A failed close and a failed read are logged at error level with the repository and the issue. Not covered: a
+     `CreateIssue` that GitHub completed but answered with an error, which leaves an issue with no known number.
   7. Derive the status again and publish it when open requests now cover every error: `waiting` in required mode
      (`Cover`); in advisory mode the check stays a neutral `fail` whose next steps name the requests (`Name`), and the
      recorded status stays `fail`. Then post one reply. The reply says the check shows `waiting` only in required
