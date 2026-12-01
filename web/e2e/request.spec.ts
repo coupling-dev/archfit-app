@@ -332,9 +332,9 @@ for (const [name, answered, title, line, tone] of [
   ['merged', approved, 'Answered. The policy is updated.', 'Merged in policy pull request #77.', 'success'],
   [
     'not merged',
-    { pull_request: 77, state: 'later', notice: 'Answered. The policy change is in #77.' },
-    'Answered. Nothing else for you to do.',
-    'The App merges policy pull request #77 when its checks pass, and the policy updates by itself.',
+    { pull_request: 77, state: 'later', notice: 'Answered. The policy change is in #77; it takes effect when #77 merges.' },
+    'Answered. The policy pull request waits for an owner.',
+    'The policy change is in policy pull request #77; it takes effect when #77 merges. The App does not merge it by itself. Next: open Policy to approve and merge #77.',
     'info',
   ],
   [
@@ -369,6 +369,9 @@ for (const [name, answered, title, line, tone] of [
     await expect(banner).toContainText(line);
     await expect(page.locator('.banner')).toHaveCount(1);
     if (name === 'merged') await docsShot(page, 'answer-page-answered');
+    if (name === 'not merged') {
+      await expect(banner.getByRole('link', { name: 'open Policy', exact: true })).toHaveAttribute('href', '/r/acme/app/policy');
+    }
     await expectClean(page);
   });
 }

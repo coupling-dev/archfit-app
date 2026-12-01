@@ -150,3 +150,89 @@ func TestTipApprovalWritesNoCheck(t *testing.T) {
 		})
 	}
 }
+
+// TestACombinedApprovalSaysAConfirmFollows: the merge of a workflow approval that also changes the policy uses only
+// the workflow approval, so the head's check and comment say that a confirm follows; no other approval says it.
+func TestACombinedApprovalSaysAConfirmFollows(t *testing.T) {
+	const confirm = "When the merge changes the policy on the default branch, a second passkey confirmation follows: " +
+		"checks are unknown until an owner confirms or reverts the policy there."
+	// The App re-runs the head's check only when it can (gate.recheckPull), so the comment promises no re-run.
+	const rerun = "If this check does not run again, read the App comments and the checks on this pull request. "
+	for _, tc := range []struct {
+		name, kind string
+		base       string // the policy at the pull request's base
+		want       int    // how often the check summary and the comment say it
+		after      string // what the comment says between its table and the fingerprints
+	}{
+		{"workflow and policy", records.KindWorkflow, policyV(0), 1,
+			rerun + "A new push needs a new approval.\n\n" + confirm},
+		{"workflow only", records.KindWorkflow, policyV(1), 0, rerun + "A new push needs a new approval."},
+		{"first policy", records.KindFirst, "", 0, rerun + "When this pull request merges, its policy is the " +
+			"approved policy and change control starts. A new push needs a new approval."},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := newWorld(t)
+			if tc.kind == records.KindFirst {
+				w.gh.bare("c0")
+			} else {
+				w.gh.commit("c0", policyV(0))
+				w.approvedAt(digestV(0), "c0")
+				w.gh.files["base"] = tc.base
+			}
+			w.openPull(12, "h1", policyV(1), "wf-1")
+			done, err := w.act(admin, Action{Kind: tc.kind, Pull: 12})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := strings.Count(w.lastComment(12), confirm); got != tc.want {
+				t.Errorf("comment says it %d times, want %d:\n%s", got, tc.want, w.lastComment(12))
+			}
+			if want := "| Head | `h1` |\n\n" + tc.after + "\n\n<details>"; !strings.Contains(w.lastComment(12), want) {
+				t.Errorf("comment:\n%s\nwant it to contain %q", w.lastComment(12), want)
+			}
+			check, err := w.svc.OwnerCheck(context.Background(), testRepo, 12, "h1")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !done.Change.OwnerVerdict() {
+				if check != nil || len(w.gh.checks) != 0 {
+					t.Fatalf("check = %+v, written %+v; want no owner verdict", check, w.gh.checks)
+				}
+				return
+			}
+			if check == nil || len(w.gh.checks) != 1 {
+				t.Fatalf("check = %+v, written %+v; want the owner verdict", check, w.gh.checks)
+			}
+			for name, summary := range map[string]string{"written": w.gh.checks[0].Summary, "republished": check.Summary} {
+				if got := strings.Count(summary, confirm); got != tc.want {
+					t.Errorf("%s check says it %d times, want %d:\n%s", name, got, tc.want, summary)
+				}
+			}
+		})
+	}
+}
+
+// TestTheIssueAfterACombinedApprovalDoesNotDenyIt: the head approval is recorded, so the issue of the merged policy
+// says that no approval makes it the approved one, not that none was recorded.
+func TestTheIssueAfterACombinedApprovalDoesNotDenyIt(t *testing.T) {
+	w := newWorld(t)
+	w.gh.commit("c0", policyV(0))
+	w.gh.workflows["c0"] = "wf-0"
+	w.approvedAt(digestV(0), "c0")
+	w.openPull(12, "h1", policyV(1), "wf-1")
+	w.gh.files["base"] = policyV(0)
+	if _, err := w.act(admin, Action{Kind: records.KindWorkflow, Pull: 12}); err != nil {
+		t.Fatal(err)
+	}
+	w.mergeWith(12, "m1", policyV(1), "wf-1")
+
+	out := w.push("c0", "m1")
+	if out.Judged != JudgedOutside {
+		t.Fatalf("outcome = %+v, want outside", out)
+	}
+	issue := w.gh.comments[out.Issue][0]
+	const row = "| Approval | none that makes this the approved policy (changed outside the flow) |\n"
+	if !strings.Contains(issue, row) || strings.Contains(issue, "none recorded") {
+		t.Errorf("issue:\n%s\nwant the row %q", issue, row)
+	}
+}

@@ -105,6 +105,7 @@
     {#if outcome}<Banner tone={outcomeTone(route.action, outcome)} role="status">{outcomeText(route.action, outcome)}</Banner>{/if}
     {#if view.kind === 'workflow'}
       {#if !outcome}<p>This pull request changes the workflow that runs Archfit. The App cannot use its result without your approval.</p>{/if}
+      <p>{view.note}</p>
       <p>Approval does not mean the check passed.</p>
     {:else}
       <p>{view.note} {#if sibling}<a href={repoPage(route.fullName, `/owner/${sibling.to}`)}>{sibling.text}</a>{/if}</p>

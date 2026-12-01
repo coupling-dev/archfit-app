@@ -36,7 +36,7 @@
   let requiredBusy = $state(false);
   let requiredError = $state('');
   let requiredDone = $state(false);
-  let requiredRefused = $state(false);
+  let requiredState = $state<Answered['state']>();
   let requiredPull = $state<number | null>(null);
   let requiredNotice = $state('');
 
@@ -58,7 +58,7 @@
       const token = await confirm(api, session.csrf, { action: 'make-required', digest: p.digest });
       const out = await postJSON<Answered>(api('setup/required'), session.csrf, { token });
       requiredDone = true;
-      requiredRefused = out.state === 'refused';
+      requiredState = out.state;
       requiredPull = out.pull_request ?? null;
       requiredNotice = out.notice;
       requiredPreview = null;
@@ -110,7 +110,8 @@
         <p class="muted">Without the ruleset, a fail does not block a merge, even when the policy says required.</p>
         {#if requiredError}<p class="flash error" role="alert">{requiredError}</p>{/if}
         {#if requiredDone}
-          {#if requiredRefused}<p class="flash warn" role="alert">{requiredNotice}</p>
+          {#if requiredState === 'void'}<p class="flash error" role="alert">{requiredNotice}</p>
+          {:else if requiredState === 'refused'}<p class="flash warn" role="alert">{requiredNotice}</p>
           {:else}<p class="flash success" role="status">{requiredNotice}</p>{/if}
           {#if requiredPull}<a class="btn" href={`${githubRepo}/pull/${requiredPull}`}>Pull request #{requiredPull} on GitHub</a>{/if}
         {:else if requiredPreview}
@@ -123,7 +124,7 @@
         {:else}
           <button class="btn primary" disabled={requiredBusy} onclick={previewRequired}>{requiredBusy ? 'Checking…' : 'Make the check required'}</button>
         {/if}
-        <p class="muted">The App opens a pull request that sets <code>gate: required</code> in the policy and merges it when the checks pass. Then add the ruleset below.</p>
+        {#if !requiredDone}<p class="muted">The App opens a pull request that sets <code>gate: required</code> in the policy and merges it when the checks pass. Then add the ruleset below.</p>{/if}
       </div>
     {/if}
     <p>Done when GitHub requires a pull request and the archfit/gate check on the default branch. Items marked optional are not needed for this step.</p>

@@ -56,14 +56,18 @@ func (s *Service) OwnerCheck(ctx context.Context, r api.Repo, pull int, head str
 }
 
 func approvalCheck(id string, c Change, login string) api.CheckRun {
+	ends := "A new head needs a new approval."
+	if note := c.ConfirmNote(); note != "" {
+		ends += " " + note
+	}
 	return api.CheckRun{
 		Name: proposals.GateCheck, HeadSHA: c.HeadSHA, ExternalID: "approval:" + id,
 		Status: "completed", Conclusion: "success", Title: "✅ Owner approved this head (not an engine pass)",
 		Summary: fmt.Sprintf("**Owner `%s` approved these exact files.** This is an owner approval, not an engine pass. "+
-			"A new head needs a new approval.\n\n"+
+			"%s\n\n"+
 			"| | |\n| --- | --- |\n| Pull request | #%d |\n| Head | `%s` |\n| Covers | `%s`, `%s` |\n\n"+
 			"<details><summary>Fingerprints</summary>\n\nPolicy: `%s`\n\nWorkflow: `%s`\n\n</details>\n",
-			login, c.Pull, c.HeadSHA, PolicyPath, WorkflowPath, c.Policy, c.Workflow),
+			login, ends, c.Pull, c.HeadSHA, PolicyPath, WorkflowPath, c.Policy, c.Workflow),
 	}
 }
 

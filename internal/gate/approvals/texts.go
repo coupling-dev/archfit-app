@@ -17,6 +17,19 @@ import (
 // own words, a branch name in a code span, issue numbers and commit SHAs: no worker or owner text.
 const outsideTitle = "archfit: the policy changed outside the flow"
 
+// confirmFollows is said wherever an owner reads about a workflow approval that also changes the policy: its merge
+// uses the workflow approval only (WorkflowPushed), so the policy push is judged as one no approval covers (Pushed).
+const confirmFollows = "When the merge changes the policy on the default branch, a second passkey confirmation " +
+	"follows: checks are unknown until an owner confirms or reverts the policy there."
+
+// ConfirmNote is that sentence when an owner's confirm follows the merge of change c; "" for any other change.
+func (c Change) ConfirmNote() string {
+	if c.Kind == records.KindWorkflow && c.OwnerVerdict() {
+		return confirmFollows
+	}
+	return ""
+}
+
 // ownerPages are the links of an issue about a policy changed outside the flow; "" without an App URL.
 type ownerPages struct {
 	confirm, revert string
@@ -73,7 +86,7 @@ func outsideBody(l ownerPages, branch, commit string, owners []string) string {
 		"| | |\n| --- | --- |\n" +
 		"| Policy | `" + PolicyPath + "` on `" + branch + "` |\n" +
 		"| Changed in | `" + commit + "` |\n" +
-		"| Approval | none recorded |\n" +
+		"| Approval | none that makes this the approved policy (changed outside the flow) |\n" +
 		"| Who can act | " + who + " |\n"
 }
 
@@ -122,9 +135,13 @@ func approvedPullNote(c Change, login, passkey string) string {
 	if c.OwnerVerdict() { // only then is the approval the head's verdict
 		heading = "**Owner approved this head.** "
 	}
+	if note := c.ConfirmNote(); note != "" {
+		ends += "\n\n" + note
+	}
 	return "✅ " + heading + what + " was approved" + byOwner(login, passkey) + ".\n\n" +
 		"| | |\n| --- | --- |\n| Head | `" + c.HeadSHA + "` |\n\n" +
-		"The check runs again on this head. " + ends + "\n\n" +
+		// The App re-runs the head's run only when it can (gate.recheckPull), so no re-run is promised.
+		"If this check does not run again, read the App comments and the checks on this pull request. " + ends + "\n\n" +
 		"<details><summary>Fingerprints</summary>\n\nPolicy: `" + c.Policy + "`\n\nWorkflow: `" + c.Workflow + "`\n\n</details>\n"
 }
 

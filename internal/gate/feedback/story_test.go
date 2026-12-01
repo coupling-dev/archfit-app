@@ -60,11 +60,11 @@ func TestStoryLineFollowsTheStoryOfAChange(t *testing.T) {
 			storySteps{"done", "failed", "current", "later", "later", "later"}, 0, "", authorAsk},
 		{"waiting for the owner", result.Result{Status: result.StatusWaiting, Errors: errs(wait(40))}, open,
 			storySteps{"done", "failed", "current", "later", "later", "later"}, 40, "alexei-led",
-			"nothing to do. This check runs again when #40 is answered."},
+			"nothing to do now; an owner answers #40."},
 		{"no person to name", result.Result{Status: result.StatusWaiting, Errors: errs(wait(40))},
 			&StoryFacts{State: records.StateOpen},
 			storySteps{"done", "failed", "current", "later", "later", "later"}, 40, "",
-			"nothing to do. This check runs again when #40 is answered."},
+			"nothing to do now; an owner answers #40."},
 		{"the App merges the policy", result.Result{Status: result.StatusWaiting, Errors: errs(wait(40))},
 			&StoryFacts{State: records.StateAnswered, PolicyPull: 44},
 			storySteps{"done", "failed", "done", "done", "current", "later"}, 40, "",
@@ -96,7 +96,7 @@ func TestStoryLineFollowsTheStoryOfAChange(t *testing.T) {
 func TestStoryLineIsTheContractsShape(t *testing.T) {
 	r := result.Result{Status: result.StatusWaiting, Errors: []result.Error{{Path: "a.go", Line: 1, Rule: "graph", What: "x",
 		Next: result.Next{Kind: nextWait, Text: "wait for an owner: #40"}}}}
-	want := `<!-- archfit-story v1 {"steps":{"change":"done","check":"failed","ask":"current","answer":"later","policy":"later","recheck":"later"},"request":40,"waiting_for":"alexei-led","next":"nothing to do. This check runs again when #40 is answered."} -->`
+	want := `<!-- archfit-story v1 {"steps":{"change":"done","check":"failed","ask":"current","answer":"later","policy":"later","recheck":"later"},"request":40,"waiting_for":"alexei-led","next":"nothing to do now; an owner answers #40."} -->`
 	if got := storyLine(newView(r), &StoryFacts{State: records.StateOpen, Owner: "alexei-led"}); got != want {
 		t.Errorf("line\n got %s\nwant %s", got, want)
 	}
@@ -186,9 +186,12 @@ func TestCommentTopLineFollowsTheStory(t *testing.T) {
 	v.story = &s
 	v.requestURL = "https://example.com/r/acme/repo/requests/40"
 	got := v.comment(65536)
-	want := "✓ change → ✗ check → ● **ask #40** → ○ answer → ○ policy → ○ re-check\n\n**Next: @alexei-led answers request #40** (1 minute, passkey): https://example.com/r/acme/repo/requests/40\nAfter the answer, the App updates the policy and this check runs again. Nothing for the author to do."
+	want := "✓ change → ✗ check → ● **ask #40** → ○ answer → ○ policy → ○ re-check\n\n**Next: @alexei-led answers request #40** (1 minute, passkey): https://example.com/r/acme/repo/requests/40\nAfter the answer, a policy change goes to a policy pull request. Unless that pull request waits for an owner, the App merges it when GitHub allows: it tries again after a push to the default branch and at the latest in its next hourly sweep. If GitHub requires a review, a person must review it.\nNothing for the author to do now. After the merge, if this check does not run again, update the branch from the default branch.\n\n"
 	if !strings.HasPrefix(got, want) {
 		t.Errorf("comment starts with %q, want %q", got, want)
+	}
+	if words := wording.StoryNotUsedIn(v.storyHeader()); len(words) > 0 {
+		t.Errorf("story words %v in %q", words, v.storyHeader())
 	}
 }
 
@@ -228,6 +231,24 @@ func TestCommentAfterTheAnswerPromisesOnlyWhatTheAppDoes(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// A pull request that has no request yet is told to ask; the line after it promises no re-check the App may not make.
+func TestCommentThatAsksAnOwnerPromisesNoRerun(t *testing.T) {
+	v := newView(result.Result{Status: result.StatusFail, Errors: []result.Error{{
+		Next: result.Next{Kind: nextCommand, Text: "archfit request -m why"}}}})
+	s := storyOf(v, nil)
+	v.story = &s
+	_, got, _ := strings.Cut(v.storyHeader(), "\n\n")
+	want := "**Next: the author asks an owner:** reply `/archfit request <why you need it>`.\n" +
+		"An owner then answers in the App. After a policy change from the answer merges, if this check does not run again, " +
+		"update the branch from the default branch.\n\n"
+	if got != want {
+		t.Errorf("header\n got %q\nwant %q", got, want)
+	}
+	if words := wording.StoryNotUsedIn(got); len(words) > 0 {
+		t.Errorf("story words %v in %q", words, got)
 	}
 }
 
@@ -387,7 +408,7 @@ func TestARequestBeforeTheFirstApprovalSaysTheAdministratorApprovesFirst(t *test
 	first := appURL + "/r/" + prTarget(headB).Repo.FullName + "/owner/first?return=%2Fr%2Facme%2Fshop%2Frequests%2F40"
 	body := h.comments.all()[0].Body
 	want := "**Next: an administrator approves the first policy** (passkey): " + first +
-		"\nThen @alexei-led answers request #40, and this check runs again. Nothing for the author to do."
+		"\nThen @alexei-led answers request #40. Nothing for the author to do now. After the policy change from the answer merges, if this check does not run again, update the branch from the default branch.\n\n"
 	if !strings.Contains(body, want) || strings.Contains(body, "(1 minute, passkey)") {
 		t.Errorf("comment:\n%s\nwant it to contain %q", body, want)
 	}
@@ -397,8 +418,10 @@ func TestARequestBeforeTheFirstApprovalSaysTheAdministratorApprovesFirst(t *test
 		t.Errorf("check title %q, summary:\n%s\nwant it to start with %q", check.Title, check.Summary, wantLead)
 	}
 	s := parseStory(t, check.Text)
-	if s.Steps.Ask != stepCurrent || !strings.Contains(s.Next, "An administrator approves the first policy, then an owner answers #40") {
-		t.Errorf("story = %+v", s)
+	next := "nothing to do now. An administrator approves the first policy, then an owner answers #40. After the policy " +
+		"change from the answer merges, if this check does not run again, update the branch from the default branch."
+	if s.Steps.Ask != stepCurrent || s.Next != next {
+		t.Errorf("story = %+v, want next %q", s, next)
 	}
 	for _, text := range []string{body, check.Summary, s.Next} {
 		if words := wording.StoryNotUsedIn(text); len(words) > 0 {

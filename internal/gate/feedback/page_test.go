@@ -17,7 +17,7 @@ func TestPageUsesTheCommentModel(t *testing.T) {
 	if page.Status != result.StatusWaiting || page.StatusLine != "Archfit: waiting, request #431" {
 		t.Errorf("status = %q %q", page.Status, page.StatusLine)
 	}
-	if page.Author != "nothing to do. This check runs again when #431 and #432 are answered." || page.Owner != "answer #431 and #432." {
+	if page.Author != "nothing to do now; an owner answers #431 and #432." || page.Owner != "answer #431 and #432." {
 		t.Errorf("author = %q; owner = %q", page.Author, page.Owner)
 	}
 	for i, want := range []int{431, 432, 431} {
