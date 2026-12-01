@@ -122,6 +122,12 @@ func duplicateReply(open int) string {
 		strconv.Itoa(open) + ".\n"
 }
 
+// notStoredReply is the comment on a request issue whose request the App could not store, before it closes the issue.
+func notStoredReply() string {
+	return "archfit: no request was stored for this issue, so no owner can answer it. This issue is closed; the author " +
+		"must file the request again.\n"
+}
+
 // joinedNote is the comment on a request issue when a pull request joins it.
 func joinedNote(pull int) string {
 	return "archfit: #" + strconv.Itoa(pull) + " waits on this request.\n"
