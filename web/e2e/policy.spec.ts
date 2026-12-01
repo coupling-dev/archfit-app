@@ -357,7 +357,8 @@ test('policy: an approved pull request the App merges by itself offers no button
       merge_now: true, pull_request: 44, target, diff: proposalDiff } }],
   });
   const box = page.getByRole('region', { name: 'Policy pull request #44' });
-  await expect(box).toContainText('Next: nothing for you.');
+  await expect(box).toContainText('Next: nothing for you, unless GitHub requires a review.');
+  await expect(box).toContainText('If GitHub requires a review, a person must review #44 first.');
   await expect(box.getByLabel('The change in #44')).toHaveText(proposalDiff);
   await expect(box.getByRole('button')).toHaveCount(0);
   await expectClean(page);

@@ -27,6 +27,7 @@ The GitHub issue number identifies the request in Archfit.
 5. **Check the policy pull request.** The App records the answer on GitHub and creates or updates `archfit/policy`.
    Several answers can share this pull request. The App attempts the merge when GitHub permits it.
    If GitHub requires another check or review, open the policy pull request and resolve that requirement.
+   For the effect of required reviews, see [Configure the ruleset](#configure-the-ruleset).
    If approval is stale or the proposal changed outside Archfit, open **Policy** and [review the proposal](#edit-the-policy-yaml).
 6. **Read the new check on the feature pull request.** After the policy merges, the App attempts a recheck.
    The request page shows progress for each affected pull request. If it asks for a new push, update the feature branch and push it.
@@ -53,7 +54,8 @@ A different Action commit or image digest needs a matching manifest release. For
 ### Who the App serves
 
 The installation needs admission before the App can process events. An operator can admit the installed account to the beta. Until admission, the App shows a waiting page and does no checks.
-[Request beta access](https://github.com/coupling-dev/archfit/issues/new?template=beta-access.yml) for the account that owns the repository.
+Admission is per account. [Request beta access](https://github.com/coupling-dev/archfit/issues/new?template=beta-access.yml) for the account that owns the repository.
+The form creates a public issue. Do not write an email address, a token, or a password in it. Do not write the name of a private repository. The repository name is optional.
 Admission grants neither repository access nor policy ownership.
 
 ## Register a passkey
@@ -74,7 +76,18 @@ Use an existing passkey to add a second one or remove a credential. Removing the
 
 ## Configure the ruleset
 
-On the default branch, require pull requests and `archfit/gate` from the Archfit App. Set required GitHub approvals to **0**.
+On the default branch, require pull requests and `archfit/gate` from the Archfit App.
+The Archfit owner approval and a GitHub review are separate. Neither one replaces the other.
+The count of required GitHub approvals is your decision. If it is more than 0, Home shows a warning and keeps the setup step open.
+Choose one of these options:
+
+- **Keep your review rule.** Feature pull requests need the same reviews as before, and the `archfit/gate` result does not change.
+  GitHub also requires the reviews on the policy pull request, so a person must review it before the App can merge it.
+  A review alone does not start a merge attempt. The App tries again at the latest in its next hourly sweep.
+  A push to the default branch also starts an attempt. A person with merge rights can merge it on GitHub.
+- **Set approvals to 0.** The App merges the policy pull request by itself when its checks pass and GitHub reports it mergeable.
+  The same count applies to every pull request on this branch, so feature pull requests lose the review requirement.
+
 Use `gate: required` in the approved policy to make a failing rule block a merge.
 Keep an administrator bypass for emergencies. Do not give the App a bypass on the branch ruleset.
 
