@@ -8,6 +8,8 @@ Pull request #7
 
 This pull request changes the workflow that runs Archfit. The App cannot use its result without your approval.
 
+This approves the policy and workflow at this pull request's head.
+
 Approval does not mean the check passed.
 
 Pull request #7 on GitHub

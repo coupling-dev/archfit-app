@@ -16,6 +16,9 @@ import { ownerButton, readOwnerView, type OwnerFile, type OwnerKind } from '../s
 const root = '/r/acme/app/owner/';
 const api = '/api/repos/acme/app/';
 const fixtures = new URL('../../internal/control/ui/testdata/owner/', import.meta.url);
+const workflowNote = "This approves the policy and workflow at this pull request's head.";
+const confirmFollows =
+  'When the merge changes the policy on the default branch, a second passkey confirmation follows: checks are unknown until an owner confirms or reverts the policy there.';
 function fixture(name: string) {
   const action = (name === 'first-pull' ? 'first' : name === 'revert-answers' ? 'revert' : name) as OwnerKind;
   const pull = name === 'first-pull' || name === 'workflow' ? 7 : 0;
@@ -86,6 +89,8 @@ for (const name of ['first', 'first-pull', 'workflow', 'confirm', 'revert', 'rev
       body.kind === 'revert' ? 'Policy reverted.' : body.kind === 'confirm' ? 'Policy confirmed.' : 'approved',
     );
     await expect(page.locator('main button')).toHaveCount(0);
+    // A combined approval still says, once, that a confirm follows the merge.
+    await expect(page.getByText(confirmFollows)).toHaveCount(body.kind === 'workflow' ? 1 : 0);
     expect(writes.map((w) => new URL(w.url()).pathname)).toEqual([
       api + 'passkeys/step-up',
       api + 'passkeys/step-up/finish',
@@ -117,6 +122,8 @@ for (const changed of [false, true]) {
       });
       const base = 'version: 1\nowners: [alice]\n';
       const head = changed ? base + '# proposed policy\n' : base;
+      // The App says a confirm follows only when the approval changes the policy too.
+      body.note = changed ? `${workflowNote} ${confirmFollows}` : workflowNote;
       body.files = [
         file('approved', body.approved, policy, 'version: 1\nowners: [alice, bob]\n'),
         file('base', body.base, policy, base),
@@ -140,6 +147,8 @@ for (const changed of [false, true]) {
           { exact: true },
         ),
       ).toBeVisible();
+      await expect(page.getByText(body.note, { exact: true })).toBeVisible();
+      await expect(page.getByText(confirmFollows)).toHaveCount(changed ? 1 : 0);
       await expect(page.getByRole('link', { name: 'Read the change' })).toHaveCount(0);
       await expect(page.locator('main a.btn')).toHaveCount(0);
       await expect(page.locator('main .primary')).toHaveCount(1);

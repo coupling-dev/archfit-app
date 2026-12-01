@@ -131,7 +131,8 @@ it inside the head lease, so a later upload, rerun or withdrawal cannot replace 
 engine verdict. The approval covers the whole head, code included. The check names the owner and both digests and
 explicitly is not an engine pass; run diagnostics remain separate. After the merge, `Pushed` judges the policy change
 as any other: a workflow proposal is consumed by `WorkflowPushed` only, so the push is outside the flow until an owner
-confirms it.
+confirms it. `Change.ConfirmNote` says so, for a workflow approval that is the head's verdict only, in the check, in
+the pull request's record and in the owner view.
 
 Not provided: the re-check of the waiting pull requests (`sweep.AfterAnswer`, called by the gate), the revert
 (written by `gate/proposals` as an answer is), the re-run of an approved head's workflow (`gate`, `owner.go`),
@@ -206,6 +207,7 @@ type Owner struct { ID int64; Login string; Admin bool }
 type Action struct { Kind string; Pull int } // records.KindFirst, KindWorkflow or KindConfirm; Pull 0 without a pull request
 type Change struct { Kind string; Pull int; HeadSHA, Commit, Policy, Workflow string }
 func (c Change) Digest() string // what the owner's step-up is bound to
+func (c Change) ConfirmNote() string // that a confirm follows the merge; "" when none does
 type Input struct {
     Action Action
     Owner  Owner

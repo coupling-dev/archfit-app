@@ -266,6 +266,9 @@ func (g *Gate) OwnerView(ctx context.Context, t Target, a OwnerAction) (OwnerVie
 	case OwnerWorkflow:
 		v.Status, v.MainAction = "unknown — no verdict until this workflow change is approved.", "Approve the workflow change"
 		v.Note = "This approves the policy and workflow at this pull request's head."
+		if note := c.ConfirmNote(); note != "" {
+			v.Note += " " + note
+		}
 		diff("The policy change", approvals.PolicyPath, base, head)
 	case OwnerConfirm:
 		if repo.OutsideFlow == nil || repo.OutsideFlow.Digest != c.Policy {
