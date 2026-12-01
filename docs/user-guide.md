@@ -55,7 +55,7 @@ A different Action commit or image digest needs a matching manifest release. For
 
 The installation needs admission before the App can process events. An operator can admit the installed account to the beta. Until admission, the App shows a waiting page and does no checks.
 Admission is per account. [Request beta access](https://github.com/coupling-dev/archfit/issues/new?template=beta-access.yml) for the account that owns the repository.
-The form creates a public issue. Do not write an email address, a token, or a password in it. The repository name is optional.
+The form creates a public issue. Do not write an email address, a token, or a password in it. Do not write the name of a private repository. The repository name is optional.
 Admission grants neither repository access nor policy ownership.
 
 ## Register a passkey
@@ -82,8 +82,9 @@ The count of required GitHub approvals is your decision. If it is more than 0, H
 Choose one of these options:
 
 - **Keep your review rule.** Feature pull requests need the same reviews as before, and the `archfit/gate` result does not change.
-  GitHub also requires the reviews on the policy pull request, so the App cannot merge it yet.
-  After the reviews, the App merges it at the next hourly sweep, or a person with merge rights merges it on GitHub.
+  GitHub also requires the reviews on the policy pull request, so a person must review it before the App can merge it.
+  A review alone does not start a merge attempt. The App tries again at the latest in its next hourly sweep.
+  A push to the default branch or finished checks on the policy branch also start an attempt. A person with merge rights can merge it on GitHub.
 - **Set approvals to 0.** The App merges the policy pull request by itself when its checks pass and GitHub reports it mergeable.
   The same count applies to every pull request on this branch, so feature pull requests lose the review requirement.
 
