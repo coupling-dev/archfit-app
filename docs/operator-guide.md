@@ -57,6 +57,15 @@ For author-filed request issues, inspect the **Issues** subscription. Also check
 For a merge queue, check the installation grant and the workflow trigger. **Check suite** lets the App retry a policy merge when checks finish.
 See the [webhook event mapping](../internal/github/webhook/module.md#mapping) and [routine changes](../infra/README.md#routine-changes).
 
+## Request issue without a stored request
+
+If the store fails after the App opens a request issue, the App closes the issue with a note. If that close also fails, the issue stays open.
+
+1. Search the logs for `a request issue has no stored request and stays open`. The entry names the `repository` and the `issue`.
+2. Open the issue. It has the `archfit-request` label and no App comment with an owner link.
+3. Add a note that no request was stored. Close the issue.
+4. Ask the author to write the request line again. The App opens a new issue.
+
 ## Roll back a release
 
 1. Identify the serving revision in **About**. Use the Deploy release record for the image digest and previous traffic revisions.
