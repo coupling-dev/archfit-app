@@ -11,6 +11,7 @@ import (
 
 const (
 	typePullRequest       = "pull_request"
+	typePullRequestReview = "pull_request_review"
 	typeIssueComment      = "issue_comment"
 	typeIssues            = "issues"
 	typePush              = "push"
@@ -20,6 +21,7 @@ const (
 	typeCheckSuite        = "check_suite"
 
 	branchRefPrefix = "refs/heads/"
+	reviewApproved  = "approved" // review.state of an approving review
 	shaLen          = 40
 
 	// GitHub truncates the commits of a push payload at this count.
@@ -47,6 +49,9 @@ var actionKinds = map[string]map[string]EventKind{
 		"ready_for_review": PullOpened,
 		"synchronize":      PullSynchronized,
 		"closed":           PullClosed,
+	},
+	typePullRequestReview: {
+		"submitted": PullReviewApproved, // only an approving review: payload.kind checks review.state
 	},
 	typeIssueComment: {
 		"created": PullCommented, // only on a pull request: payload.kind checks issue.pull_request; an edit is not read
@@ -128,6 +133,9 @@ type payload struct {
 	Sender struct {
 		Login string `json:"login"`
 	} `json:"sender"`
+	Review struct {
+		State string `json:"state"`
+	} `json:"review"`
 	CheckSuite struct {
 		HeadBranch string `json:"head_branch"`
 		HeadSHA    string `json:"head_sha"`
@@ -284,6 +292,9 @@ func (p *payload) kind(eventType string) EventKind {
 		}
 		if kind == IssueOpened && p.Issue.PullRequest != nil {
 			return Ignored
+		}
+		if kind == PullReviewApproved && p.Review.State != reviewApproved {
+			return Ignored // a comment or a request for changes unblocks no merge
 		}
 		return kind
 	}

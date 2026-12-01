@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { docsClock, expectClean, expectPageText, open } from './support';
+import { assertion, authenticator, docsClock, expectClean, expectPageText, open } from './support';
 
 const fixture = JSON.parse(readFileSync(new URL('../../internal/control/ui/testdata/home/not-set-up.json', import.meta.url), 'utf8'));
 
@@ -71,6 +71,45 @@ test('setup advisory: the check is made required before the ruleset @docs', asyn
   expect(writes[0].postDataJSON()).toEqual({});
   await expectClean(page);
 });
+
+for (const [name, state, notice, role, tone] of [
+  ['merged is a success', 'merged', 'The check is required; the policy change merged in #44.', 'status', 'success'],
+  [
+    'a merge GitHub refused is a warning, not a success',
+    'refused',
+    'The check is required in #44. GitHub has not merged it yet: required checks or reviews have not passed yet. The App tries the merge again at the latest in its next hourly sweep. If GitHub requires a review, a person must review the pull request first. A person with merge rights can also merge it on GitHub.',
+    'alert',
+    'warn',
+  ],
+] as const) {
+  test(`setup required check: ${name}`, async ({ page }) => {
+    const { id } = await authenticator(page, true);
+    const digest = 'sha256:' + 'a'.repeat(64);
+    const writes = await open(page, '/r/acme/app', {
+      'GET /api/repos/acme/app/home': () => [200, setupBody('advisory')],
+      'POST /api/repos/acme/app/setup/required/preview': () => [
+        200,
+        { digest, diff: '--- a/.archfit.yaml\n+++ b/.archfit.yaml\n@@ -2 +2,2 @@\n owners: [alice]\n+gate: required\n', errors: [] },
+      ],
+      'POST /api/repos/acme/app/passkeys/step-up': () => [200, { options: assertion([id]) }],
+      'POST /api/repos/acme/app/passkeys/step-up/finish': () => [200, { token: 'required-token' }],
+      'POST /api/repos/acme/app/setup/required': () => [200, { pull_request: 44, state, notice }],
+    });
+    const step = page.locator('.setup .steps > li').nth(3);
+    await step.getByRole('button', { name: 'Make the check required', exact: true }).click();
+    await step.getByRole('button', { name: 'Approve with your passkey', exact: true }).click();
+    const flash = step.locator('.flash');
+    await expect(flash).toHaveText(notice);
+    await expect(flash).toHaveClass(new RegExp(`\\b${tone}\\b`));
+    await expect(flash).toHaveAttribute('role', role);
+    await expect(step.getByRole('link', { name: 'Pull request #44 on GitHub', exact: true })).toHaveAttribute(
+      'href',
+      'https://github.com/acme/app/pull/44',
+    );
+    expect(writes.at(-1)?.postDataJSON()).toEqual({ token: 'required-token' });
+    await expectClean(page);
+  });
+}
 
 test('setup required: the ruleset instructions stay and the action is gone', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });

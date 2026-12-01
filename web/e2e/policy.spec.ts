@@ -357,8 +357,11 @@ test('policy: an approved pull request the App merges by itself offers no button
       merge_now: true, pull_request: 44, target, diff: proposalDiff } }],
   });
   const box = page.getByRole('region', { name: 'Policy pull request #44' });
-  await expect(box).toContainText('Next: nothing for you, unless GitHub requires a review.');
-  await expect(box).toContainText('If GitHub requires a review, a person must review #44 first.');
+  await expect(box).toContainText(
+    'The App brings #44 up to date with the default branch by itself, and merges it when its checks pass. Next: nothing for you, unless GitHub requires a review. Then a person must review #44, and the App merges it at its next retry, at the latest in its next hourly sweep.',
+  );
+  // The condition is said once.
+  expect((await box.innerText()).match(/requires a review/g)).toHaveLength(1);
   await expect(box.getByLabel('The change in #44')).toHaveText(proposalDiff);
   await expect(box.getByRole('button')).toHaveCount(0);
   await expectClean(page);

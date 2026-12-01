@@ -46,6 +46,10 @@ type view struct {
 	story      *story
 	requestURL string
 	policyPull int
+	// policyHeld says that pull request waits for an owner, who merges it on policyURL ("" when the App has no
+	// address).
+	policyHeld bool
+	policyURL  string
 	// firstApproval says the request this check waits on cannot be answered yet: an administrator approves the first
 	// policy first, on firstPolicyURL ("" when the App has no address).
 	firstApproval  bool

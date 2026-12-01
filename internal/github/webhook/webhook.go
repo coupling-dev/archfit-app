@@ -25,6 +25,7 @@ const (
 	MergeGroupRequested EventKind = "merge_group_requested" // checks_requested: GitHub built a merge group commit
 	MergeGroupDestroyed EventKind = "merge_group_destroyed" // destroyed: merged, dequeued or invalidated
 	CheckSuiteCompleted EventKind = "check_suite_completed" // a suite of checks finished on a branch head
+	PullReviewApproved  EventKind = "pull_review_approved"  // an approving GitHub review was submitted
 	Ignored             EventKind = "ignored"
 )
 

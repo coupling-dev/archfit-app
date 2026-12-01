@@ -55,6 +55,9 @@ Repository administrators install the workflow and configure rulesets. See the [
 If request comments produce no reply, inspect the **Issue comment** subscription and the workflow endpoint on the default branch.
 For author-filed request issues, inspect the **Issues** subscription. Also check account admission and the author's repository access.
 For a merge queue, check the installation grant and the workflow trigger. **Check suite** lets the App retry a policy merge when checks finish.
+**Pull request review** lets the App retry a policy merge after an approving review. The review never counts as an Archfit approval.
+Both subscriptions are optional. Without them, the hourly sweep retries the merge.
+To get the faster retry after a review, [subscribe to pull request reviews](../infra/README.md#routine-changes).
 See the [webhook event mapping](../internal/github/webhook/module.md#mapping) and [routine changes](../infra/README.md#routine-changes).
 
 ## Request issue without a stored request

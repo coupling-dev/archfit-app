@@ -20,6 +20,7 @@ func TestParseRejectsIncompleteIdentity(t *testing.T) {
 		{"PullOpened", "pull_request", func() obj { return prPayload("opened", shaA) }, true, true, "pull_request.head.sha"},
 		{"PullSynchronized", "pull_request", func() obj { return prPayload("synchronize", shaA) }, true, true, "pull_request.head.sha"},
 		{"PullClosed", "pull_request", func() obj { return prPayload("closed", shaA) }, true, true, "pull_request.head.sha"},
+		{"PullReviewApproved", "pull_request_review", func() obj { return reviewPayload("submitted", shaA) }, true, true, "pull_request.head.sha"},
 		{"DefaultBranchPush", "push", func() obj { return pushPayload("refs/heads/main", "main") }, true, false, "after"},
 		{"InstallationAdded", "installation", func() obj { return installationPayload("created", 6001) }, false, false, ""},
 		{"InstallationAdded by repositories", "installation_repositories", func() obj { return installationReposPayload("added", 6001) }, false, false, ""},
@@ -120,7 +121,7 @@ func TestParseMalformedJSON(t *testing.T) {
 		"trailing second": valid + valid,
 	}
 	for _, eventType := range []string{
-		"pull_request", "push", "installation", "installation_repositories",
+		"pull_request", "pull_request_review", "push", "installation", "installation_repositories",
 	} {
 		for name, payload := range bodies {
 			t.Run(eventType+"/"+name, func(t *testing.T) {

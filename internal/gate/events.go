@@ -63,6 +63,8 @@ func (g *Gate) react(ctx context.Context, e webhook.Event) (string, error) {
 		return g.requestFiled(ctx, e)
 	case webhook.DefaultBranchPush:
 		return g.branchPushed(ctx, e)
+	case webhook.PullReviewApproved:
+		return reactionNone, g.reviewApproved(ctx, e)
 	case webhook.CheckSuiteCompleted:
 		// Checks finished on the App's policy branch: merge its pull request now if GitHub allows. Without this event
 		// subscription the sweep does it within the hour.

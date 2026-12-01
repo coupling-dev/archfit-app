@@ -1,0 +1,31 @@
+{
+  "action": "submitted",
+  "review": {
+    "id": 80,
+    "state": "approved",
+    "commit_id": "5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c",
+    "user": { "login": "octocat", "type": "User" }
+  },
+  "pull_request": {
+    "number": 21,
+    "state": "open",
+    "head": {
+      "ref": "archfit/policy",
+      "sha": "5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c",
+      "repo": { "id": 1296269, "full_name": "acme/app" }
+    },
+    "base": { "ref": "main" }
+  },
+  "repository": {
+    "id": 1296269,
+    "full_name": "acme/app",
+    "private": true,
+    "default_branch": "main"
+  },
+  "installation": {
+    "id": 42
+  },
+  "sender": {
+    "login": "octocat"
+  }
+}

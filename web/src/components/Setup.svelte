@@ -36,6 +36,7 @@
   let requiredBusy = $state(false);
   let requiredError = $state('');
   let requiredDone = $state(false);
+  let requiredRefused = $state(false);
   let requiredPull = $state<number | null>(null);
   let requiredNotice = $state('');
 
@@ -57,6 +58,7 @@
       const token = await confirm(api, session.csrf, { action: 'make-required', digest: p.digest });
       const out = await postJSON<Answered>(api('setup/required'), session.csrf, { token });
       requiredDone = true;
+      requiredRefused = out.state === 'refused';
       requiredPull = out.pull_request ?? null;
       requiredNotice = out.notice;
       requiredPreview = null;
@@ -108,7 +110,8 @@
         <p class="muted">Without the ruleset, a fail does not block a merge, even when the policy says required.</p>
         {#if requiredError}<p class="flash error" role="alert">{requiredError}</p>{/if}
         {#if requiredDone}
-          <p class="flash success" role="status">{requiredNotice}</p>
+          {#if requiredRefused}<p class="flash warn" role="alert">{requiredNotice}</p>
+          {:else}<p class="flash success" role="status">{requiredNotice}</p>{/if}
           {#if requiredPull}<a class="btn" href={`${githubRepo}/pull/${requiredPull}`}>Pull request #{requiredPull} on GitHub</a>{/if}
         {:else if requiredPreview}
           <Diff text={requiredPreview.diff} label={`The policy change in .archfit.yaml against ${requiredPreview.against ?? 'the default branch'}`} />

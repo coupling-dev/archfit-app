@@ -68,11 +68,17 @@ func TestStoryLineFollowsTheStoryOfAChange(t *testing.T) {
 		{"the App merges the policy", result.Result{Status: result.StatusWaiting, Errors: errs(wait(40))},
 			&StoryFacts{State: records.StateAnswered, PolicyPull: 44},
 			storySteps{"done", "failed", "done", "done", "current", "later"}, 40, "",
-			"nothing to do. #40 is answered; the App is merging policy pull request #44, then this check runs again by itself."},
+			"nothing to do, unless GitHub requires a review: then a person must review policy pull request #44. " +
+				"#40 is answered; the App tries the merge again at the latest in its next hourly sweep."},
+		{"an owner merges the policy", result.Result{Status: result.StatusWaiting, Errors: errs(wait(40))},
+			&StoryFacts{State: records.StateAnswered, PolicyPull: 44, PolicyHeld: true},
+			storySteps{"done", "failed", "done", "done", "current", "later"}, 40, "",
+			"an owner approves and merges policy pull request #44 in the App. #40 is answered; the App does not merge #44 by itself."},
 		{"policy updated", result.Result{Status: result.StatusWaiting, Errors: errs(wait(40))},
 			&StoryFacts{State: records.StateAnswered, PolicyPull: 44, PolicyMerged: true},
 			storySteps{"done", "failed", "done", "done", "done", "current"}, 40, "",
-			"nothing to do. #40 is answered and the policy has it; this check runs again by itself."},
+			"nothing to do, unless this check does not run again: then update the branch from the default branch. " +
+				"#40 is answered and the policy has it."},
 		{"unknown", result.Result{Status: result.StatusUnknown, Unknown: []result.Unknown{{Cause: "base", What: "x",
 			Next: result.Next{Kind: nextWait, Text: "the check runs again"}}}}, nil,
 			storySteps{"done", "current", "not-needed", "not-needed", "not-needed", "not-needed"}, 0, "", "the check runs again"},
@@ -186,6 +192,45 @@ func TestCommentTopLineFollowsTheStory(t *testing.T) {
 	}
 }
 
+// After the answer GitHub can require a review of the policy pull request, and a re-check can need a push (a fork):
+// the comment says both, and promises no more than the App does.
+func TestCommentAfterTheAnswerPromisesOnlyWhatTheAppDoes(t *testing.T) {
+	waiting := result.Result{Status: result.StatusWaiting, Errors: []result.Error{{
+		Next: result.Next{Kind: nextWait, Text: "wait for an owner: #40"}}}}
+	for _, tt := range []struct {
+		name  string
+		facts StoryFacts
+		want  string
+	}{
+		{"the policy pull request waits for its merge", StoryFacts{State: records.StateAnswered, PolicyPull: 44},
+			"**Next: nothing for you, unless GitHub requires a review.** Then a person must review policy pull request #44.\n" +
+				"The App merges #44 when GitHub allows. It tries the merge again at the latest in its next hourly sweep.\n" +
+				"After the merge, if this check does not run again, update the branch from the default branch.\n\n"},
+		{"the policy pull request waits for an owner", StoryFacts{State: records.StateAnswered, PolicyPull: 44, PolicyHeld: true},
+			"**Next: an owner approves and merges policy pull request #44** (passkey): https://app.example/r/acme/shop/policy\n" +
+				"The App does not merge it by itself.\n" +
+				"After the merge, if this check does not run again, update the branch from the default branch.\n\n"},
+		{"the policy has the answer", StoryFacts{State: records.StateAnswered, PolicyPull: 44, PolicyMerged: true},
+			"**Next: nothing for you, unless this check does not run again.** Then update the branch from the default branch.\n\n"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			v := newView(waiting)
+			s := storyOf(v, &tt.facts)
+			v.story, v.policyPull, v.policyHeld = &s, tt.facts.PolicyPull, tt.facts.PolicyHeld
+			v.policyURL = "https://app.example/r/acme/shop/policy"
+			_, got, _ := strings.Cut(v.storyHeader(), "\n\n")
+			if got != tt.want {
+				t.Errorf("header\n got %q\nwant %q", got, tt.want)
+			}
+			for _, text := range []string{got, s.Next} {
+				if words := wording.StoryNotUsedIn(text); len(words) > 0 {
+					t.Errorf("story words %v in %q", words, text)
+				}
+			}
+		})
+	}
+}
+
 func TestCommentOtherStoryRows(t *testing.T) {
 	wait := result.Next{Kind: nextWait, Text: "wait for an owner: #40"}
 	for _, tc := range []struct {
@@ -200,7 +245,7 @@ func TestCommentOtherStoryRows(t *testing.T) {
 		{"ask", result.StatusFail, result.Next{Kind: nextCommand, Text: "archfit request -m why"}, nil, false, "● **ask**", "the author asks an owner"},
 		{"fix", result.StatusFail, result.Next{Kind: nextFix, Text: "fix the code"}, nil, false, "✗ check", "the author fixes the code"},
 		{"policy", result.StatusWaiting, wait, &StoryFacts{State: records.StateAnswered, PolicyPull: 44}, false, "● **policy**", "policy pull request #44"},
-		{"recheck", result.StatusWaiting, wait, &StoryFacts{State: records.StateAnswered, PolicyMerged: true}, false, "● **re-check**", "updated policy"},
+		{"recheck", result.StatusWaiting, wait, &StoryFacts{State: records.StateAnswered, PolicyMerged: true}, false, "● **re-check**", "update the branch"},
 		{"pass", result.StatusPass, result.Next{}, nil, false, "✓ check", ""},
 		{"unknown", result.StatusUnknown, result.Next{}, nil, false, "● **check**", ""},
 		{"owner page", result.StatusWaiting, wait, &StoryFacts{State: records.StateOpen}, true, "● **ask #40**", ""},
@@ -305,6 +350,24 @@ func TestStoryCommentPreservesCopyableLiterals(t *testing.T) {
 		if !strings.Contains(body, literal) {
 			t.Errorf("comment lost %q: %s", literal, body)
 		}
+	}
+}
+
+func TestThePublishedCommentLinksThePolicyPageWhenAnOwnerMerges(t *testing.T) {
+	h := newHarness(headB)
+	h.pub = New4(h.checks, h.comments, h.pulls, h.store, appURL, h.clock.now, nil,
+		func(context.Context, api.Repo, int) (StoryFacts, error) {
+			return StoryFacts{State: records.StateAnswered, PolicyPull: 44, PolicyHeld: true}, nil
+		})
+	waiting := result.Result{Status: result.StatusWaiting, Summary: "archfit: waiting, request #40", Errors: []result.Error{{
+		Path: "a.go", Line: 1, Rule: "graph", What: "x", Next: result.Next{Kind: nextWait, Text: "wait for an owner: #40"}}}}
+	if err := h.pub.Publish4(context.Background(), pub4(prTarget(headB), 7, 1, waiting)); err != nil {
+		t.Fatal(err)
+	}
+	want := "**Next: an owner approves and merges policy pull request #44** (passkey): " + appURL + "/r/" +
+		prTarget(headB).Repo.FullName + "/policy\n"
+	if body := h.comments.all()[0].Body; !strings.Contains(body, want) {
+		t.Errorf("comment:\n%s\nwant it to contain %q", body, want)
 	}
 }
 

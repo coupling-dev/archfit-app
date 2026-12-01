@@ -27,7 +27,9 @@ type StoryFacts struct {
 	State        string // records.StateOpen, StateAnswered or StateClosed; "" when unknown
 	PolicyPull   int    // the App's policy pull request that carries the answer; 0 when none
 	PolicyMerged bool   // that pull request merged
-	Owner        string // the GitHub login of the person who answers; "" when the policy names no person
+	// PolicyHeld says the App does not merge that pull request by itself: it waits for an owner.
+	PolicyHeld bool
+	Owner      string // the GitHub login of the person who answers; "" when the policy names no person
 	// FirstApproval says no administrator approved the first policy yet: no answer can be written until one does.
 	FirstApproval bool
 }
@@ -48,6 +50,9 @@ func (s *publisher) storyFacts(ctx context.Context, p Publication4, v view) *Sto
 	}
 	return &facts
 }
+
+// recheckFallback is the step when a re-check does not come by itself: the App cannot update a fork, for one.
+const recheckFallback = "update the branch from the default branch."
 
 // storySteps keeps the contract's step order in the JSON.
 type storySteps struct {
@@ -139,11 +144,18 @@ func storyOf(v view, facts *StoryFacts) story {
 	switch {
 	case facts != nil && facts.State == records.StateAnswered && facts.PolicyPull > 0 && !facts.PolicyMerged:
 		s.Steps.Ask, s.Steps.Answer, s.Steps.Policy, s.Steps.Recheck = stepDone, stepDone, stepCurrent, stepLater
-		s.Next = "nothing to do. " + n + " is answered; the App is merging policy pull request #" +
-			strconv.Itoa(facts.PolicyPull) + ", then this check runs again by itself."
+		pull := "#" + strconv.Itoa(facts.PolicyPull)
+		if facts.PolicyHeld {
+			s.Next = "an owner approves and merges policy pull request " + pull + " in the App. " + n +
+				" is answered; the App does not merge " + pull + " by itself."
+			break
+		}
+		s.Next = "nothing to do, unless GitHub requires a review: then a person must review policy pull request " + pull +
+			". " + n + " is answered; the App tries the merge again at the latest in its next hourly sweep."
 	case facts != nil && facts.State == records.StateAnswered:
 		s.Steps.Ask, s.Steps.Answer, s.Steps.Policy, s.Steps.Recheck = stepDone, stepDone, stepDone, stepCurrent
-		s.Next = "nothing to do. " + n + " is answered and the policy has it; this check runs again by itself."
+		s.Next = "nothing to do, unless this check does not run again: then " + recheckFallback + " " + n +
+			" is answered and the policy has it."
 	default:
 		// The request is open: the owner answers it, once an administrator approved the first policy.
 		s.Steps.Ask, s.Steps.Answer, s.Steps.Policy, s.Steps.Recheck = stepCurrent, stepLater, stepLater, stepLater
@@ -206,9 +218,20 @@ func (v view) storyHeader() string {
 	case s.Steps.Ask == stepCurrent:
 		header += "**Next: the author asks an owner:** reply `/archfit request <why you need it>`.\nAn owner then answers in the App, and this check runs again by itself.\n\n"
 	case s.Steps.Policy == stepCurrent:
-		header += "**Next: nothing for you.** The App merges policy pull request #" + strconv.Itoa(v.policyPull) + ".\nThen this check runs again by itself.\n\n"
+		pull := "#" + strconv.Itoa(v.policyPull)
+		if v.policyHeld {
+			header += "**Next: an owner approves and merges policy pull request " + pull + "** (passkey)"
+			if v.policyURL != "" {
+				header += ": " + v.policyURL
+			}
+			header += "\nThe App does not merge it by itself.\n"
+		} else {
+			header += "**Next: nothing for you, unless GitHub requires a review.** Then a person must review policy pull request " + pull + ".\n" +
+				"The App merges " + pull + " when GitHub allows. It tries the merge again at the latest in its next hourly sweep.\n"
+		}
+		header += "After the merge, if this check does not run again, " + recheckFallback + "\n\n"
 	case s.Steps.Recheck == stepCurrent:
-		header += "**Next: nothing for you.** This check runs again with the updated policy.\n\n"
+		header += "**Next: nothing for you, unless this check does not run again.** Then " + recheckFallback + "\n\n"
 	case s.Steps.Check == stepFailed && s.Steps.Ask == stepNotNeeded:
 		header += "**Next: the author fixes the code** and pushes.\nThis check runs again on the push.\n\n"
 	}

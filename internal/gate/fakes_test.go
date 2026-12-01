@@ -53,6 +53,7 @@ type fakeGitHub struct {
 	issueEdits  int            // issue bodies updated
 	reruns      []int64
 	noBlobIDs   bool // File returns no blob id
+	mergeable   bool // MergePull merges instead of refusing
 	// beforeCheckWrite runs once, unlocked, at the start of the next check run create or update: what it does
 	// happens after that publisher's reads and before its first write.
 	beforeCheckWrite func()
@@ -620,8 +621,20 @@ func (f *fakeGitHub) MarkReady(_ context.Context, r api.RepoRef, _ int) error {
 	return f.refuse("MarkReady", r)
 }
 
-func (f *fakeGitHub) MergePull(_ context.Context, r api.RepoRef, _ int, _ string) (string, error) {
-	return "", f.refuse("MergePull", r)
+// MergePull merges the pull request when the test set mergeable; otherwise it refuses, as every branch write does.
+func (f *fakeGitHub) MergePull(_ context.Context, r api.RepoRef, number int, _ string) (string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if err := f.enter("MergePull", r); err != nil {
+		return "", err
+	}
+	if !f.mergeable {
+		return "", errNoBranches
+	}
+	p := f.pulls[pullKey(r.FullName, number)]
+	p.State, p.Merged, p.MergeCommitSHA = "closed", true, p.HeadSHA
+	f.pulls[pullKey(r.FullName, number)] = p
+	return p.MergeCommitSHA, nil
 }
 
 func (f *fakeGitHub) UpdateBranch(_ context.Context, r api.RepoRef, _ int, _ string) error {

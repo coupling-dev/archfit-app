@@ -23,9 +23,10 @@ type storyGitHub interface {
 }
 
 // storyReader reads the facts of a request for the story line of a pull request's check: the request's state, whether
-// it waits on the first approval, the App's policy pull request that carries its answer, and the person who answers. The policy declares owners for the
-// whole repository only, so that person is its first owner who is a person: a login GitHub says is a User, never an
-// organization; "" when it names none, or when GitHub cannot say.
+// it waits on the first approval, the App's policy pull request that carries its answer (and whether that waits for an
+// owner), and the person who answers. The policy declares owners for the whole repository only, so that person is its
+// first owner who is a person: a login GitHub says is a User, never an organization; "" when it names none, or when
+// GitHub cannot say.
 func storyReader(files storyGitHub, s store.Store) feedback.StoryReader {
 	return func(ctx context.Context, r api.Repo, request int) (feedback.StoryFacts, error) {
 		t := store.Tenant(r.InstallationID)
@@ -54,6 +55,8 @@ func storyReader(files storyGitHub, s store.Store) feedback.StoryReader {
 					return facts, err
 				}
 				facts.PolicyPull, facts.PolicyMerged = p.PullRequest, p.State == records.StateMerged
+				// Advance merges only a proposal whose last answer asked to merge now; a voided approval clears it.
+				facts.PolicyHeld = !p.MergeNow
 			}
 		}
 		raw, _, err := files.File(ctx, r.RepoRef, r.DefaultBranch, policyPath)
