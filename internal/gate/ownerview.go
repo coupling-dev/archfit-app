@@ -192,6 +192,17 @@ func (g *Gate) OwnerView(ctx context.Context, t Target, a OwnerAction) (OwnerVie
 		if baseErr != nil {
 			return OwnerView{}, baseErr
 		}
+		if a.Kind == OwnerWorkflow && (base == nil || policy3.Digest(base) != c.Policy) {
+			// The head changes the policy. base.sha is the base branch's tip when the pull request was last synchronized,
+			// not where the branch started, so a diff from it shows the target's later changes as this pull request's.
+			// The change is from the merge base, the base the approval binds (c.Base).
+			// Limit: this is the merge base of base.sha and the head, so target commits that the head contains and base.sha
+			// does not know are not covered; the binding has the same limit.
+			var err error
+			if v.Base, base, err = g.mergeBasePolicy(ctx, t.Repo.RepoRef, a.Pull, v.Head, c.Base, fetch); err != nil {
+				return OwnerView{}, err
+			}
+		}
 		if err := add("base", v.Base, approvals.PolicyPath, base); err != nil {
 			return OwnerView{}, err
 		}
@@ -298,6 +309,36 @@ func (g *Gate) pullRead(ctx context.Context, r api.RepoRef, number int) (api.Pul
 	return inputs.Memo(ctx, inputs.PullRead{Repo: r, Number: number}, func() (api.Pull, error) {
 		return g.pulls.PullSummary(ctx, r, number)
 	})
+}
+
+// mergeBasePolicy reads the policy at the merge base of the open pull request, whose head is head, and checks it is the
+// policy digest the approval binds as the base (bound, "" when the merge base has no policy). A merge base that is
+// missing, or a pull request or a base that differs from the one the binding read, means the change moved, never a
+// diff from another base.
+func (g *Gate) mergeBasePolicy(ctx context.Context, r api.RepoRef, number int, head, bound string,
+	fetch func(role, ref, path string, optional bool) ([]byte, error),
+) (string, []byte, error) {
+	full, err := inputs.Memo(ctx, inputs.FullPullRead{Repo: r, Number: number}, func() (api.Pull, error) {
+		return g.pulls.Pull(ctx, r, number)
+	})
+	if err != nil {
+		return "", nil, fmt.Errorf("gate: read the merge base of pull request #%d: %w", number, err)
+	}
+	if full.HeadSHA != head || full.MergeBaseSHA == "" {
+		return "", nil, ErrOwnerMoved
+	}
+	raw, err := fetch("base", full.MergeBaseSHA, approvals.PolicyPath, true)
+	if err != nil {
+		return "", nil, err
+	}
+	digest := ""
+	if raw != nil {
+		digest = policy3.Digest(raw)
+	}
+	if digest != bound {
+		return "", nil, ErrOwnerMoved
+	}
+	return full.MergeBaseSHA, raw, nil
 }
 
 func (g *Gate) headRead(ctx context.Context, r api.RepoRef, branch string) (string, error) {
