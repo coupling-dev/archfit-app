@@ -35,7 +35,7 @@ The GitHub issue number identifies the request in Archfit.
 
 ## Install and set up
 
-For CLI installation, setup files, and your first feature pull request, use [Try it on your pull request](https://github.com/coupling-dev/archfit/blob/main/docs/try-it-on-your-pull-request.md).
+For CLI installation, setup files, and your first feature pull request, use [Check pull requests on GitHub](https://github.com/coupling-dev/archfit/blob/main/docs/user-guide.md#check-pull-requests-on-github) in the Engine user guide.
 Archfit CLI v0.10.1 adds `archfit setup --publish`. Run bare setup to prepare local files or read progress.
 For workflow inputs, token permissions, and upload configuration, use the [Action workflow reference](https://github.com/coupling-dev/archfit-action#workflow).
 
