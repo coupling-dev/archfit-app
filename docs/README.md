@@ -2,7 +2,7 @@
 
 ## Start
 
-- [Try Archfit on a first GitHub pull request](https://github.com/coupling-dev/archfit/blob/main/docs/try-it-on-your-pull-request.md).
+- [Try Archfit on a first GitHub pull request](https://github.com/coupling-dev/archfit/blob/main/docs/user-guide.md#check-pull-requests-on-github).
 - [Install the App and request admission](user-guide.md#install-and-set-up).
 - [Register a passkey](user-guide.md#register-a-passkey).
 

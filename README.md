@@ -16,7 +16,7 @@ The App puts an approved change in a separate policy pull request. After it merg
 
 ## Try the App
 
-Start with the [first pull request walkthrough](https://github.com/coupling-dev/archfit/blob/main/docs/try-it-on-your-pull-request.md).
+Start with the [first pull request walkthrough](https://github.com/coupling-dev/archfit/blob/main/docs/user-guide.md#check-pull-requests-on-github).
 The hosted App requires [admission](docs/user-guide.md#who-the-app-serves).
 You can use the [CLI](https://github.com/coupling-dev/archfit) or the [standalone Action](https://github.com/coupling-dev/archfit-action#workflow) without the App.
 
