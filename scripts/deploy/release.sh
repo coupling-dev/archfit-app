@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Releases one image to both services, as operations.md "Release" requires:
+# Releases one image to both services, as docs/operator-guide.md "Release" requires:
 #
 #  1. Deploy the worker, then the public service as a tagged canary. Both new revisions get no traffic.
 #  2. Check that each new revision is the one this release created, with this image.

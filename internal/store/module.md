@@ -35,7 +35,7 @@ no transaction inside the store: it reads with `Get` and only its swap is atomic
 ## Subdomain Classification
 
 Generic. Key-value storage is a solved problem; the module only fixes the smallest interface the App needs.
-Functional volatility is low: the operations follow from decisions.md §2 "Own state", plus one compare-and-swap
+Functional volatility is low: the operations follow from the App owning its state, plus one compare-and-swap
 for leases that serialize work across instances, and its multi-key form for state that must change together. Implementation
 volatility is moderate: the platform is Firestore (docs/development.md), and its driver is a child package. The
 interface absorbs that choice; consumers never see it.

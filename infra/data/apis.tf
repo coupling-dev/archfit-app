@@ -1,5 +1,5 @@
 locals {
-  # The APIs that were enabled on the project before Terraform: the runtime set from operations.md, the platform APIs
+  # The APIs that were enabled on the project before Terraform: the runtime set that the services use, the platform APIs
   # they need, and the defaults that stayed after the guardrail cleanup. Terraform imports them and enables nothing new.
   services = toset([
     "artifactregistry.googleapis.com",
