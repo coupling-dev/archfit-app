@@ -324,6 +324,9 @@
             >
               <rect x={node.x} y={node.y} width={node.width} height={node.height} rx="6" />
               <text x={node.x + 12} y={node.y + 25}>{node.name}</text>
+              <!-- SVG draws no text here. The space keeps the visible text "name Volatility: N" as words of the label
+                   (WCAG 2.5.3). Svelte strips a plain space between SVG elements, but keeps &nbsp;. -->
+              &nbsp;
               <text class="volatility" x={node.x + 12} y={node.y + 47}>Volatility: {node.volatility}</text>
             </g>
           {/each}

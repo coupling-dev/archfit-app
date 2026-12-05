@@ -171,7 +171,7 @@
                       tabindex="-1"
                       data-row={row}
                       data-col={col}
-                      aria-label={source.name + ' to ' + target.name + ': ' + (lines.length ? lines.map(statusLabel).join('; ') : 'no rule')}
+                      aria-label={source.name + ' to ' + target.name + ': ' + (lines.length > 1 ? `${lines.length} statuses: ` : '') + (lines.length ? lines.map(statusLabel).join('; ') : 'no rule')}
                       aria-haspopup="dialog"
                     >
                       {#if view}
