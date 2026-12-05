@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 476" width="1000" height="476" role="img" aria-labelledby="t d">
-<title id="t">The hosted App: two Cloud Run services, two queues, and shared state</title><desc id="d">The components of the hosted App. GitHub sends signed webhooks and report uploads to the public service, and browsers reach the UI there. The public service puts each webhook into the webhook queue as two tasks, and the queue calls the worker. An operator adds grants through the operator queue, and Cloud Scheduler calls the hourly sweep on the worker. Both services call the GitHub API, and share Firestore, Secret Manager, and Cloud Logging. Only the public service calls Anthropic, and only after consent.</desc>
+<title id="t">The hosted App, and how each caller proves who it is</title><desc id="d">The components of the hosted App, and how each caller proves who it is. GitHub sends webhooks with the webhook signature, and report uploads with an Actions OIDC token, to the public service. Browsers reach the UI there after OAuth sign-in, and an owner approval needs a passkey. The public service puts each webhook into the webhook queue as two tasks. An operator adds grants through the operator queue, and Cloud Scheduler calls the hourly sweep. The worker has internal ingress only, and each call to it carries an OIDC token of the invoker account. Both services call the GitHub API with an installation token. Each service reaches Firestore, Secret Manager, and Cloud Logging with its own service account, and no keys. The state holds no source code and no reports.</desc>
 <style>
 .fig{--stage:#f6f8fa;--card:#ffffff;--well:#eaeef2;--ink:#1f2328;--muted:#59636e;--faint:#66707b;--line:#d1d9e0;--strong:#8c959f;--engine-soft:#ddf4ff;--engine-line:#54aeff;--engine-solid:#0969da;--engine-ink:#0550ae;--app-soft:#fbefff;--app-line:#c297ff;--app-solid:#8250df;--app-ink:#6639ba;--ok-soft:#dafbe1;--ok-line:#4ac26b;--ok-solid:#1a7f37;--ok-ink:#116329;--bad-soft:#ffebe9;--bad-line:#ff8182;--bad-solid:#cf222e;--bad-ink:#a40e26;--warn-soft:#fff8c5;--warn-line:#d4a72c;--warn-solid:#9a6700;--warn-ink:#7d4e00;--mute-soft:#eaeef2;--mute-line:#d1d9e0;--mute-solid:#59636e;--mute-ink:#59636e;--y1:#f8fbfe;--y1e:#c9def7;--y2:#eef4fc;--y2e:#b0cff3;--y3:#e1edfb;--y3e:#93bdef;--y4:#d0e3f8;--y4e:#70a8ea;--y5:#bad5f5;--y5e:#4e93e4;--y6:#0969da;--y6e:#0969da}
 .fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
@@ -106,11 +106,12 @@
 <path d="M198 344L224 344" class="l-n" marker-end="url(#architecture-context-mk-n)"/>
 <path d="M402 344L446 344" class="l-n" marker-end="url(#architecture-context-mk-n)"/>
 <path d="M402 424L446 424" class="l-n" marker-end="url(#architecture-context-mk-n)"/>
-<path d="M666 78L716 78" class="l-n dash" marker-end="url(#architecture-context-mk-n)"/>
 <path d="M666 170L716 170" class="l-n" marker-end="url(#architecture-context-mk-n)"/>
 <path d="M666 340L716 340" class="l-n" marker-end="url(#architecture-context-mk-n)"/>
 <g><rect x="259" y="66" width="126" height="24" rx="12" class="s-engine"/><text x="322" y="82.2" class="t3 k-engine" text-anchor="middle">webhooks, uploads</text></g>
-<g><rect x="270" y="168" width="104" height="24" rx="12" class="card"/><text x="322" y="184.2" class="t3" text-anchor="middle">UI, after sign-in</text></g>
+<g><rect x="306" y="168" width="32" height="24" rx="12" class="card"/><text x="322" y="184.2" class="t3" text-anchor="middle">UI</text></g>
+<text x="322" y="108" class="t3 mu" text-anchor="middle">webhook signature, Actions OIDC</text>
+<text x="322" y="210" class="t3 mu" text-anchor="middle">OAuth sign-in, passkey</text>
 <rect x="28" y="40" width="170" height="76" rx="12" class="card"/><rect x="40" y="60" width="36" height="36" rx="9" class="well"/><g class="ico c-n" transform="translate(48 68) scale(0.83)"><circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M6 8.2v7.6M18 15.8V9.5a3 3 0 00-3-3h-3.5M13.8 3.8l-2.6 2.7 2.6 2.7"/></g><text x="86" y="76" class="t2 b">GitHub</text><text x="86" y="93" class="t3 mu">Actions OIDC, API</text>
 <rect x="28" y="150" width="170" height="60" rx="12" class="card"/><rect x="40" y="162" width="36" height="36" rx="9" class="well"/><g class="ico c-n" transform="translate(48 170) scale(0.83)"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></g><text x="86" y="178" class="t2 b">Browser</text><text x="86" y="195" class="t3 mu">owners, admins</text>
 <rect x="28" y="318" width="170" height="52" rx="12" class="card"/><rect x="40" y="326" width="36" height="36" rx="9" class="well"/><g class="ico c-n" transform="translate(48 334) scale(0.83)"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></g><text x="86" y="342" class="t2 b">Operator</text><text x="86" y="359" class="t3 mu">grants</text>
@@ -121,22 +122,22 @@
 <rect x="460" y="62" width="36" height="36" rx="9" class="card"/>
 <g class="ico c-app" transform="translate(468 70) scale(0.83)"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></g>
 <text x="508" y="78" class="t2 b m">archfit-public</text>
-<text x="508" y="95" class="t3 mu">public service</text>
+<text x="508" y="95" class="t3 mu">internet-facing</text>
 <text x="460" y="128" class="t3"><tspan x="460" dy="0">Verifies webhooks.</tspan><tspan x="460" dy="17">Admits report uploads.</tspan><tspan x="460" dy="17">Serves the UI.</tspan></text>
-<g><rect x="460" y="172" width="129" height="24" rx="12" class="s-app"/><text x="524.5" y="188.2" class="t3 k-app" text-anchor="middle">calls the GitHub API</text></g>
+<g><rect x="460" y="172" width="180" height="24" rx="12" class="s-app"/><text x="550" y="188.2" class="t3 k-app" text-anchor="middle">GitHub API: installation token</text></g>
 <rect x="446" y="300" width="220" height="150" rx="14" class="s-app"/>
 <rect x="460" y="314" width="36" height="36" rx="9" class="card"/>
 <g class="ico c-app" transform="translate(468 322) scale(0.83)"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></g>
 <text x="508" y="330" class="t2 b m">archfit-worker</text>
-<text x="508" y="347" class="t3 mu">worker service</text>
+<text x="508" y="347" class="t3 mu">internal, OIDC only</text>
 <text x="460" y="380" class="t3"><tspan x="460" dy="0">Gate and control work.</tspan><tspan x="460" dy="17">Grants. The hourly sweep.</tspan></text>
-<g><rect x="460" y="414" width="129" height="24" rx="12" class="s-app"/><text x="524.5" y="430.2" class="t3 k-app" text-anchor="middle">calls the GitHub API</text></g>
-<rect x="716" y="48" width="256" height="60" rx="12" class="card"/><rect x="728" y="60" width="36" height="36" rx="9" class="well"/><g class="ico c-n" transform="translate(736 68) scale(0.83)"><path d="M7 18.5a4.2 4.2 0 010-8.4 5.6 5.6 0 0110.7 1.4A3.5 3.5 0 0117 18.5H7z"/></g><text x="774" y="76" class="t2 b">Anthropic</text><text x="774" y="93" class="t3 mu">optional, after consent</text>
-<rect x="716" y="132" width="256" height="266" rx="14" class="well"/>
-<text x="732" y="156" class="cap">SHARED BY BOTH SERVICES</text>
-<rect x="730" y="170" width="228" height="60" rx="12" class="card"/><rect x="742" y="182" width="36" height="36" rx="9" class="well"/><g class="ico c-n" transform="translate(750 190) scale(0.83)"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></g><text x="788" y="198" class="t2 b">Firestore</text><text x="788" y="215" class="t3 mu">the state of each installation</text>
-<rect x="730" y="244" width="228" height="60" rx="12" class="card"/><rect x="742" y="256" width="36" height="36" rx="9" class="well"/><g class="ico c-n" transform="translate(750 264) scale(0.83)"><rect x="5" y="11" width="14" height="10" rx="2.2"/><path d="M8 11V8a4 4 0 018 0v3"/></g><text x="788" y="272" class="t2 b">Secret Manager</text><text x="788" y="289" class="t3 mu">the secrets of each role</text>
-<rect x="730" y="318" width="228" height="60" rx="12" class="card"/><rect x="742" y="330" width="36" height="36" rx="9" class="well"/><g class="ico c-n" transform="translate(750 338) scale(0.83)"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></g><text x="788" y="346" class="t2 b">Cloud Logging</text><text x="788" y="363" class="t3 mu">JSON lines, no content</text>
+<g><rect x="460" y="414" width="180" height="24" rx="12" class="s-app"/><text x="550" y="430.2" class="t3 k-app" text-anchor="middle">GitHub API: installation token</text></g>
+<rect x="716" y="48" width="256" height="402" rx="14" class="well"/>
+<text x="732" y="74" class="cap">SHARED BY BOTH SERVICES</text>
+<rect x="730" y="96" width="228" height="60" rx="12" class="card"/><rect x="742" y="108" width="36" height="36" rx="9" class="well"/><g class="ico c-n" transform="translate(750 116) scale(0.83)"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></g><text x="788" y="124" class="t2 b">Firestore</text><text x="788" y="141" class="t3 mu">the state of each installation</text>
+<rect x="730" y="196" width="228" height="60" rx="12" class="card"/><rect x="742" y="208" width="36" height="36" rx="9" class="well"/><g class="ico c-n" transform="translate(750 216) scale(0.83)"><rect x="5" y="11" width="14" height="10" rx="2.2"/><path d="M8 11V8a4 4 0 018 0v3"/></g><text x="788" y="224" class="t2 b">Secret Manager</text><text x="788" y="241" class="t3 mu">the secrets of each role</text>
+<rect x="730" y="296" width="228" height="60" rx="12" class="card"/><rect x="742" y="308" width="36" height="36" rx="9" class="well"/><g class="ico c-n" transform="translate(750 316) scale(0.83)"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></g><text x="788" y="324" class="t2 b">Cloud Logging</text><text x="788" y="341" class="t3 mu">JSON lines, no content</text>
+<text x="744" y="398" class="t3 mu"><tspan x="744" dy="0">Own service accounts, no keys.</tspan><tspan x="744" dy="17">No source code and no reports.</tspan></text>
 <g class="an architecture-context-a1" opacity="0" style="transform:translate(198px,78px)"><circle r="9.2" class="f-app" opacity=".2"/><circle r="4.6" class="f-app"/></g>
 <g class="an architecture-context-a2" opacity="0"><rect x="442" y="296" width="228" height="158" rx="17" class="ring-app"/></g>
 <g class="an architecture-context-a3" opacity="0" style="transform:translate(198px,78px)"><circle r="9.2" class="f-engine" opacity=".2"/><circle r="4.6" class="f-engine"/></g>

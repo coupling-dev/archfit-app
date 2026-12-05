@@ -13,11 +13,11 @@ In production, each secret is a file at `/secrets/<secret>/value`. A missing or 
 
 Both Cloud Run services run the same image. `ARCHFIT_ROLE` selects the routes and the secrets of a process:
 
-| Role            | Routes                                                                                                             | Secrets                                                          |
-| --------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| `public`        | `/health`, `/ready`, `POST /webhooks/github`, `POST /v1/reports`, OAuth, the UI and its APIs. Never `/internal/*`. | App key, webhook secret, OAuth secret, cookie key, Anthropic key |
-| `worker`        | `POST /internal/webhooks`, `POST /internal/grants`, `POST /internal/sweep`. Never the UI or the upload.            | App key, webhook secret, operator token                          |
-| `all` (default) | Every route in one process, with inline webhook work. Local runs and tests only.                                   | All                                                              |
+| Role            | Routes                                                                                                             | Secrets                                           |
+| --------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `public`        | `/health`, `/ready`, `POST /webhooks/github`, `POST /v1/reports`, OAuth, the UI and its APIs. Never `/internal/*`. | App key, webhook secret, OAuth secret, cookie key |
+| `worker`        | `POST /internal/webhooks`, `POST /internal/grants`, `POST /internal/sweep`. Never the UI or the upload.            | App key, webhook secret, operator token           |
+| `all` (default) | Every route in one process, with inline webhook work. Local runs and tests only.                                   | All                                               |
 
 A role never reads a secret outside its row, even when the variable is set. A missing secret of its own row stops the startup.
 

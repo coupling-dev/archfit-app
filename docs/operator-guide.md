@@ -11,7 +11,7 @@ The [architecture](architecture.md#system-context) shows the services, queues, a
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | Production  | One Google Cloud project, `coupling-dev-510710` (display name `coupling-dev`), region `europe-west1`. Commands need the project ID.   |
 | Local       | One process with every route, the memory store or the Firestore emulator, and inline webhook work. See [Development](development.md). |
-| Staging     | None for the beta. See the trigger in [Options](architecture.md#options).                                                             |
+| Staging     | None for the beta. See the trigger in [Add later](../infra/README.md#add-later).                                                      |
 
 ## Admit an account
 

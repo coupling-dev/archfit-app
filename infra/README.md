@@ -73,6 +73,38 @@ Neither service sets `ARCHFIT_APPROVED_ACCOUNTS` or `ARCHFIT_OPERATORS`, so the 
 
 The runtime stack defines the alerts. The [operator guide](../docs/operator-guide.md#alerts) lists each one with its condition and first action. All of them email the owner through the `Owner email` channel.
 
+## Service choices
+
+The App uses managed services that cost nothing at beta scale: about 10 repositories, a few thousand requests a month, and kilobytes of state. That is about $0–1 a month.
+
+- **Compute: Cloud Run, two services from one image.** One service cannot retry work after the 10 s webhook limit of GitHub. GKE or VMs have a fixed cost, and need patching.
+- **Webhook hand-off: Cloud Tasks.** Pub/Sub has no named deduplication, and no rate limit for each queue. Synchronous work is lost when GitHub disconnects.
+- **State: Firestore over REST.** The Firestore SDK adds many dependencies. Cloud Storage has no free tier in the EU. Memorystore and Cloud SQL have a fixed cost.
+- **Region: `europe-west1`.** `us-central1` has the same price. The Firestore location cannot change.
+- **Custom domain: Cloud Run domain mapping.** A load balancer has a fixed monthly cost. Firebase Hosting has a 60 s limit, and strips cookies. Domain mapping is in Preview, with no SLA.
+- **Analytics: Log Analytics on the kept logs.** BigQuery tables and a pipeline add parts for the same questions.
+- **Platform: Google Cloud.** Cloudflare Containers needs a TypeScript wrapper, takes secrets only as environment variables, has weaker alerts, and costs more.
+
+### Add later
+
+A paid service comes only when its trigger fires:
+
+- **Staging services and a second App:** the first installation outside the owner and friends, or a release that breaks production.
+- **Load balancer and Cloud Armor:** the end of the beta, a need for edge rate limits or a WAF, or domain mapping problems.
+- **Cloud KMS signing for the App key:** before paying customers.
+- **Memorystore:** GitHub rate limits bite, and conditional requests are not enough.
+- **Cloud SQL:** the App stores reports, or needs relational queries.
+- **Cloud Run jobs or a sandbox:** managed discovery is turned on.
+
+### Open decisions
+
+Each decision has a default. The App uses the default until the owner changes it.
+
+- **Create the pending gate check on webhooks:** no. Yes leaves only a late write of a stalled lease holder. See [State and races](../docs/architecture.md#state-and-races).
+- **Warm public instance:** no. Yes costs about $5–10 a month, and removes cold starts.
+- **Google Cloud Organization:** none for the beta. Create one before a second admin joins, or before paying customers.
+- **Staging environment:** none for the beta. See its trigger in [Add later](#add-later).
+
 ## Decisions
 
 The design leaves these choices to the implementation. Each one is the simplest option that meets the design.
@@ -85,6 +117,7 @@ The design leaves these choices to the implementation. Each one is the simplest 
 - **Sizing.** 2 services × 2 instances × 1 vCPU. A release runs a new revision of each service beside the live one. So the Cloud Run CPU quota is 8 vCPU, and memory is 8 × 512 MiB = 4 GiB. Raise the quota before you raise the instance count. See [Project guardrails](../docs/operator-guide.md#project-guardrails).
 - **Timeouts.** The public service has 330 s, above the 300 s deadline of the managed assist route. Uploads and the other routes stop at 55 s in the App. The worker has 600 s, for the sweep.
 - **The uptime check calls the `run.app` URL**, so it works before DNS. `/health` does not depend on the host.
+- **The public service turns its invoker check off**, with no `allUsers` grant. This also works under the "domain restricted sharing" policy of an organization.
 - **The public account can act as the invoker.** A webhook task names the invoker in its own `oidcToken`, and Cloud Tasks requires that. The enforced queue route still sends the token only to `/internal/webhooks`.
 - **Services keep deletion protection on.** A replacement needs a reviewed real App image digest and an owner decision. See [Roll back](#roll-back).
 - **The revision name is not ignored.** Cloud Run refuses a kept revision name with a changed template, so Terraform lets Cloud Run name each revision that it creates.
@@ -366,6 +399,7 @@ tflint --chdir=infra --recursive --config="$PWD/infra/.tflint.hcl"
 
 ## Known gaps
 
+- Without a Google Cloud Organization, no central policy prevents service account key creation. The [project guardrails](../docs/operator-guide.md#project-guardrails) and their alert make up for it.
 - The billing budget is on the billing account, outside this code.
 - Disabled APIs and the removed default Editor grant cannot be expressed as resources. The guardrail alert reports a change to either.
 - Cloud Logging reads severity only from its own key name. Until the App writes that key, the error-line alert matches only platform lines.
