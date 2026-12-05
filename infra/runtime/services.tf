@@ -33,7 +33,7 @@ locals {
   # compares it byte for byte.
   worker_url = "https://archfit-worker-${local.data.project_number}.${var.region}.run.app"
 
-  # The settings from operations.md "Roles and routing" and "Firestore".
+  # The settings of docs/architecture.md "Configuration".
   common_env = merge({
     ARCHFIT_BASE_URL               = local.base_url
     ARCHFIT_GITHUB_APP_ID          = var.github_app_id

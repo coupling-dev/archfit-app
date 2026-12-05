@@ -1,13 +1,11 @@
 #!/bin/sh
 # Reject old project homes, not personal logins.
-# docs/archive, docs/plans and docs/reviews record history.
 # This script contains the rule itself.
 # Listed vendored paths come from the pinned engine/Action. Tests that prove the
 # old Action home is refused name it. Workflow parser tests retain the v4 Action contract.
 set -eu
 pattern='alexei-led/(archfit|homebrew-tap|tap/archfit)|ghcr\.io/alexei-led|archfit(-app)?/v[0-9]+\b'
 if git grep -n -I -E "$pattern" -- \
-  ':!docs/archive/**' ':!docs/plans/**' ':!docs/reviews/**' ':!scripts/check-names.sh' \
   ':!internal/wire/workflow/workflow_test.go' \
   ':!internal/gate/upload_result_test.go' \
   ':!internal/control/onboarding/setup_test.go' \
@@ -41,6 +39,6 @@ if git grep -n -I -E "$pattern" -- \
   ':!internal/wire/testdata/envelope-v2/rerun.json' \
   ':!internal/wire/testdata/envelope-v2/stand-in.payload' \
   ':!scripts/check-names.sh'; then
-  echo 'check-names: replace old home with beta plan section 3 names' >&2
+  echo 'check-names: replace the old home with github.com/coupling-dev/archfit, archfit-app, archfit-action, or ghcr.io/coupling-dev/archfit' >&2
   exit 1
 fi

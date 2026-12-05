@@ -1,5 +1,5 @@
-# The project guardrails from operations.md. They were applied with gcloud before Terraform existed, so each one has
-# an import block. An import block is a no-op once the resource is in state.
+# The project guardrails of docs/operator-guide.md "Project guardrails". They were applied with gcloud before
+# Terraform existed, so each one has an import block. An import block is a no-op once the resource is in state.
 #
 # The billing budget lives on the owner's billing account, not in the project. Terraform does not manage it.
 
@@ -103,7 +103,7 @@ resource "google_monitoring_alert_policy" "guardrail" {
 
   # Copied from the live policy, so the import does not drop the text of the alert email.
   documentation {
-    content   = "Admin Activity audit log shows a change to a cost or security guardrail of project ${var.project_id}: IAM policy, enabled APIs, quota preferences, a service account key, or a Cloud Run service outside ${var.region}. If you did not make this change, follow the incident response in archfit-app docs/design/cloud/security.md."
+    content   = "Admin Activity audit log shows a change to a cost or security guardrail of project ${var.project_id}: IAM policy, enabled APIs, quota preferences, a service account key, or a Cloud Run service outside ${var.region}. If you did not make this change, follow Incident response in archfit-app docs/operator-guide.md."
     mime_type = "text/markdown"
   }
 

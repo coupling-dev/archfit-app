@@ -25,7 +25,7 @@ trial.
 ## Subdomain Classification
 
 Supporting. Needed, not differentiating. Volatility **moderate**: trial length, grace, warning schedule
-are **[default]** values (decisions.md §9, §7) expected to change before launch; a billing
+are **[default]** values expected to change before launch; a billing
 provider may replace manual grants. The `Entitlement` record shape is stable: it is the gate's contract.
 
 ## Encapsulated Knowledge

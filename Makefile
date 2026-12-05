@@ -53,7 +53,14 @@ web-check: ## type-check, test, build, size-check and smoke-test the web app (ne
 
 .PHONY: web-if-node
 web-if-node:
-	@if command -v node >/dev/null 2>&1; then $(MAKE) web-check; else echo 'node not found: web checks skipped' >&2; fi
+	@if command -v node >/dev/null 2>&1; then $(MAKE) web-check docs; else echo 'node not found: web and docs checks skipped' >&2; fi
+
+# The figures in docs/assets are generated: npm --prefix scripts/docs run figures rebuilds them.
+.PHONY: docs
+docs: ## check doc links, anchors, Markdown style, and that the figures are current (needs Node)
+	npm ci --prefix scripts/docs --no-audit --no-fund
+	npm --prefix scripts/docs test
+	npm --prefix scripts/docs run check
 
 .PHONY: names
 names: ## check for old project homes

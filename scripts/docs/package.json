@@ -1,0 +1,16 @@
+{
+  "name": "archfit-app-docs-check",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node check.mjs",
+    "figures": "node figures/build.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "github-slugger": "2.0.0",
+    "markdown-it": "15.0.3",
+    "markdownlint": "0.42.2",
+    "yaml": "2.9.1"
+  }
+}

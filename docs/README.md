@@ -1,32 +1,40 @@
 # Archfit App documentation
 
-## Start
+Start with the path for your role. Each page owns its facts, and the other pages link to it.
 
-- [Try Archfit on a first GitHub pull request](https://github.com/coupling-dev/archfit/blob/main/docs/user-guide.md#check-pull-requests-on-github).
-- [Install the App and request admission](user-guide.md#install-and-set-up).
-- [Register a passkey](user-guide.md#register-a-passkey).
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/docs-map-dark.svg">
+    <img src="assets/docs-map-light.svg" alt="Three readers each follow a path through the pages. An admin, owner, or author who uses the App reads Install and set up, Answer a request, and Troubleshooting in the user guide. An operator reads the operator guide, then the infrastructure runbook. A contributor reads the architecture, then development, then the module contracts. The engine user guide owns the CLI, the policy file, and the statuses. The Action README owns the workflow inputs." width="900">
+  </picture>
+</p>
 
 ## Use the App
 
-- [Answer a request](user-guide.md#answer-a-request) and [read the current check](user-guide.md#pull-request-and-comment).
-- [Edit policy YAML](user-guide.md#edit-the-policy-yaml) or [review an owner action](user-guide.md#owner-actions).
-- [Require the App check](user-guide.md#configure-the-ruleset) or [remove the App](user-guide.md#remove-the-app-from-a-repository).
-- [Use the merge queue](design/merge-queue.md).
+| Page                                                               | Read it to                                                                               |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| [Install and set up](user-guide.md#install-and-set-up)             | Get beta access, install the App, approve the first policy, and make the check required. |
+| [Register a passkey](user-guide.md#register-a-passkey)             | Get the operator token for your first passkey, and manage your passkeys.                 |
+| [Answer a request](user-guide.md#answer-a-request)                 | Review a request, choose an answer, and follow the policy pull request.                  |
+| [Pull request and comment](user-guide.md#pull-request-and-comment) | Read the `archfit/gate` check and the comment, and ask an owner.                         |
+| [Owner actions](user-guide.md#owner-actions)                       | Confirm or revert a policy that changed outside the App, and approve a workflow change.  |
+| [Troubleshooting](user-guide.md#troubleshooting)                   | Find a missing result, recover a setup check, or unblock a policy pull request.          |
 
-## Reference and recovery
-
-- [Troubleshoot the App](troubleshooting.md). Find a missing result, recover an owner action, or find out why a merge cannot proceed.
-- [Configure the GitHub Actions workflow](https://github.com/coupling-dev/archfit-action#workflow).
-- [Read the release manifest](../internal/wire/manifest/manifest4.json). This source file lists the producers that this revision accepts. Open **About** in the App for the serving revision.
+The [Engine user guide](https://github.com/coupling-dev/archfit/blob/main/docs/user-guide.md) owns the CLI, the policy file, and the statuses.
+The [Action workflow reference](https://github.com/coupling-dev/archfit-action#workflow) owns the workflow inputs.
 
 ## Operate the App
 
-- [Admit an installation, confirm a first passkey, and manage permissions](operator-guide.md).
-- [Release, observe, and roll back the App](design/cloud/operations.md).
-- [Manage production infrastructure](../infra/README.md) or [respond to a security incident](design/cloud/security.md#incident-response).
+| Page                                 | Read it to                                                                                             |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| [Operator guide](operator-guide.md)  | Admit accounts, confirm a first passkey, release, roll back, watch alerts, and respond to an incident. |
+| [Infrastructure](../infra/README.md) | Plan and apply the OpenTofu stacks, and do the first deployment.                                       |
 
-## Contribute
+## Change the App
 
-- [App architecture](architecture.md), [module contracts](../internal/module.md), and [cloud architecture](design/cloud/architecture.md).
-- [Run the App locally](tech-stack.md#run-the-app-locally) and [inspect UI test states](ui-state-fixtures.md).
-- [Contributor instructions](../AGENTS.md) and [historical material](archive/README.md).
+| Page                                      | Read it to                                                                           |
+| ----------------------------------------- | ------------------------------------------------------------------------------------ |
+| [Architecture](architecture.md)           | Learn the components, the flows, the trust rules, the state, and the security model. |
+| [Development](development.md)             | Build, run, and test the App locally. Capture the UI states. Check the docs.         |
+| [Module contracts](../internal/module.md) | Read the contract of each package under `internal/`.                                 |
+| [Contributor instructions](../AGENTS.md)  | Follow the repository rules for changes.                                             |

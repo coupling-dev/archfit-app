@@ -1,4 +1,4 @@
-# Alerts from operations.md. All go to the owner email channel of the data stack.
+# The alerts of docs/operator-guide.md "Alerts". All go to the owner email channel of the data stack.
 # The budget alerts live on the billing account and are not managed here.
 locals {
   channels         = [local.data.notification_channel]

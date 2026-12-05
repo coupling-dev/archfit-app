@@ -174,7 +174,7 @@ func NewIssues(issues issueCreator, triage api.IssueTriage) Issues // api.Issues
 
 ### github.com/go-webauthn/webauthn (third party, M2 D9)
 
-- Only this package imports it (`internal/imports_test.go`). Version and reason: `docs/tech-stack.md`.
+- Only this package imports it (`internal/imports_test.go`). Version and reason: `docs/development.md` (Dependencies).
 
 ## Change Vectors
 

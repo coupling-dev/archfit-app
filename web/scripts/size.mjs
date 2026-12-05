@@ -1,4 +1,4 @@
-// Fails the build when a load is over budget (docs/archive/design/ui-redesign.md, Bundle budget). First load is every
+// Fails the build when a load is over budget. First load is every
 // script and stylesheet index.html references; the Home map's layout worker has its own budget
 // (layout.worker-*), which holds ELK. Each is held in gzip and in brotli: the server sends the .br sibling the build
 // wrote, so its size is the wire size, and a missing sibling means the file would go out uncompressed.

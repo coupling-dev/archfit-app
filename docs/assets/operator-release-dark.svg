@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 352" width="1000" height="352" role="img" aria-labelledby="t d">
+<title id="t">One release of the App, from the source commit to traffic</title><desc id="d">Five release steps in a row. 1 The full CI workflow runs on the exact source commit. 2 The build makes one image for each commit, deployed by its digest. 3 The worker deploys first, so that its new routes exist. 4 The public service deploys with the tag canary and no traffic, and GET /ready must answer 200. If it does not, the release stops and removes the canary tag. 5 Traffic moves to the exact revisions, never to latest. Then the post-release checks compare the worker exposure and the queue routing. The release record release.json holds the commit, the image digest, the new revisions, and the revisions that had traffic before.</desc>
+<style>
+.fig{--stage:#0f141b;--card:#161b22;--well:#1c232c;--ink:#e6edf3;--muted:#9198a1;--faint:#8b949e;--line:#30363d;--strong:#6e7681;--engine-soft:#122033;--engine-line:#20487f;--engine-solid:#1f6feb;--engine-ink:#79c0ff;--app-soft:#1f1d32;--app-line:#513c7c;--app-solid:#8957e5;--app-ink:#d2a8ff;--ok-soft:#13251e;--ok-line:#22582f;--ok-solid:#238636;--ok-ink:#7ee787;--bad-soft:#29191d;--bad-line:#772e2e;--bad-solid:#da3633;--bad-ink:#ff7b72;--warn-soft:#272318;--warn-line:#70551d;--warn-solid:#9e6a03;--warn-ink:#e3b341;--mute-soft:#1c232c;--mute-line:#30363d;--mute-solid:#6e7681;--mute-ink:#9198a1;--y1:#111a26;--y1e:#1a355a;--y2:#132032;--y2e:#1f4171;--y3:#16273f;--y3e:#24508c;--y4:#193151;--y4e:#285ea7;--y5:#1d3c68;--y5e:#2f71cb;--y6:#1f6feb;--y6e:#1f6feb}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+@keyframes operator-release-a1{0%{opacity:0}2.31%{opacity:1}13.08%{opacity:1}15.38%{opacity:0}100%{opacity:0}}
+.fig .operator-release-a1{animation:operator-release-a1 13s linear infinite}
+@keyframes operator-release-a2{0%{opacity:0}15.38%{opacity:0}17.69%{opacity:1}28.46%{opacity:1}30.77%{opacity:0}100%{opacity:0}}
+.fig .operator-release-a2{animation:operator-release-a2 13s linear infinite}
+@keyframes operator-release-a3{0%{opacity:0}30.77%{opacity:0}33.08%{opacity:1}43.85%{opacity:1}46.15%{opacity:0}100%{opacity:0}}
+.fig .operator-release-a3{animation:operator-release-a3 13s linear infinite}
+@keyframes operator-release-a4{0%{opacity:0}46.15%{opacity:0}48.46%{opacity:1}59.23%{opacity:1}61.54%{opacity:0}100%{opacity:0}}
+.fig .operator-release-a4{animation:operator-release-a4 13s linear infinite}
+@keyframes operator-release-a5{0%{opacity:0}61.54%{opacity:0}63.85%{opacity:1}74.62%{opacity:1}76.92%{opacity:0}100%{opacity:0}}
+.fig .operator-release-a5{animation:operator-release-a5 13s linear infinite}
+@keyframes operator-release-a6{0%{transform:translate(198px,120px);opacity:0}12.3%{transform:translate(198px,120px);opacity:0}13.38%{transform:translate(198px,120px);opacity:1}15.85%{transform:translate(221.5px,120px);opacity:1}16.93%{transform:translate(221.5px,120px);opacity:0}27.68%{transform:translate(391.5px,120px);opacity:0}28.77%{transform:translate(391.5px,120px);opacity:1}31.23%{transform:translate(415px,120px);opacity:1}32.32%{transform:translate(415px,120px);opacity:0}43.07%{transform:translate(585px,120px);opacity:0}44.15%{transform:translate(585px,120px);opacity:1}46.62%{transform:translate(608.5px,120px);opacity:1}47.7%{transform:translate(608.5px,120px);opacity:0}58.45%{transform:translate(778.5px,120px);opacity:0}59.54%{transform:translate(778.5px,120px);opacity:1}62%{transform:translate(802px,120px);opacity:1}63.08%{transform:translate(802px,120px);opacity:0}100%{transform:translate(802px,120px);opacity:0}}
+.fig .operator-release-a6{animation:operator-release-a6 13s linear infinite}
+@keyframes operator-release-a7{0%{transform:translate(887px,184px);opacity:0}76.15%{transform:translate(887px,184px);opacity:0}77.23%{transform:translate(887px,184px);opacity:1}79.69%{transform:translate(887px,220px);opacity:1}80.78%{transform:translate(887px,220px);opacity:0}100%{transform:translate(887px,220px);opacity:0}}
+.fig .operator-release-a7{animation:operator-release-a7 13s linear infinite}
+@keyframes operator-release-a8{0%{opacity:0}78.46%{opacity:0}80.77%{opacity:1}91.54%{opacity:1}93.85%{opacity:0}100%{opacity:0}}
+.fig .operator-release-a8{animation:operator-release-a8 13s linear infinite}
+</style>
+<defs><pattern id="operator-release-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="operator-release-mk-app" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-app" d="M2 1.8L8 5L2 8.2"/></marker><marker id="operator-release-mk-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-bad" d="M2 1.8L8 5L2 8.2"/></marker><marker id="operator-release-mk-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-ok" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="351" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="350" rx="15.5" fill="url(#operator-release-dots)"/>
+<text x="28" y="36" class="cap">ONE RUN OF deploy.yaml ON main</text>
+<rect x="28" y="56" width="170" height="128" rx="12" class="card"/>
+<g><circle cx="52" cy="82" r="11" class="f-app"/><text x="52" y="86.4" class="t3 b wh" text-anchor="middle">1</text></g>
+<text x="72" y="87" class="t1">CI checks</text>
+<text x="42" y="116" class="t3 mu"><tspan x="42" dy="0">The full CI workflow runs</tspan><tspan x="42" dy="16">on the exact source</tspan><tspan x="42" dy="16">commit.</tspan></text>
+<rect x="221.5" y="56" width="170" height="128" rx="12" class="card"/>
+<g><circle cx="245.5" cy="82" r="11" class="f-app"/><text x="245.5" y="86.4" class="t3 b wh" text-anchor="middle">2</text></g>
+<text x="265.5" y="87" class="t1">Build</text>
+<text x="235.5" y="116" class="t3 mu"><tspan x="235.5" dy="0">One image for each</tspan><tspan x="235.5" dy="16">commit, deployed by its</tspan><tspan x="235.5" dy="16">digest.</tspan></text>
+<path d="M198 120L221.5 120" class="l-app" marker-end="url(#operator-release-mk-app)"/>
+<rect x="415" y="56" width="170" height="128" rx="12" class="card"/>
+<g><circle cx="439" cy="82" r="11" class="f-app"/><text x="439" y="86.4" class="t3 b wh" text-anchor="middle">3</text></g>
+<text x="459" y="87" class="t1">Worker</text>
+<text x="429" y="116" class="t3 mu"><tspan x="429" dy="0">Deploys first, so that its</tspan><tspan x="429" dy="16">new routes exist.</tspan></text>
+<path d="M391.5 120L415 120" class="l-app" marker-end="url(#operator-release-mk-app)"/>
+<rect x="608.5" y="56" width="170" height="128" rx="12" class="card"/>
+<g><circle cx="632.5" cy="82" r="11" class="f-app"/><text x="632.5" y="86.4" class="t3 b wh" text-anchor="middle">4</text></g>
+<text x="652.5" y="87" class="t1">Public canary</text>
+<text x="622.5" y="116" class="t3 mu"><tspan x="622.5" dy="0">Tag canary, no traffic.</tspan><tspan x="622.5" dy="16">GET /ready must answer</tspan><tspan x="622.5" dy="16">200.</tspan></text>
+<path d="M585 120L608.5 120" class="l-app" marker-end="url(#operator-release-mk-app)"/>
+<rect x="802" y="56" width="170" height="128" rx="12" class="card"/>
+<g><circle cx="826" cy="82" r="11" class="f-app"/><text x="826" y="86.4" class="t3 b wh" text-anchor="middle">5</text></g>
+<text x="846" y="87" class="t1">Promote</text>
+<text x="816" y="116" class="t3 mu"><tspan x="816" dy="0">Traffic moves to the</tspan><tspan x="816" dy="16">exact revisions, never to</tspan><tspan x="816" dy="16">latest.</tspan></text>
+<path d="M778.5 120L802 120" class="l-app" marker-end="url(#operator-release-mk-app)"/>
+<rect x="28" y="220" width="557" height="86" rx="12" class="well"/>
+<text x="44" y="244" class="cap">RELEASE RECORD</text>
+<text x="44" y="266" class="t3"><tspan class="m">release.json</tspan>: the commit, the image digest, the new revisions,</text>
+<text x="44" y="284" class="t3">and the revisions that had traffic before. A rollback uses them.</text>
+<path d="M693.5 184L693.5 220" class="l-bad dash" marker-end="url(#operator-release-mk-bad)"/>
+<rect x="608.5" y="220" width="170" height="86" rx="12" class="s-bad"/>
+<text x="622.5" y="244" class="t2 b k-bad">Not ready</text>
+<text x="622.5" y="264" class="t3"><tspan x="622.5" dy="0">The release stops, and</tspan><tspan x="622.5" dy="16">removes the canary tag.</tspan></text>
+<path d="M887 184L887 220" class="l-ok" marker-end="url(#operator-release-mk-ok)"/>
+<rect x="802" y="220" width="170" height="86" rx="12" class="s-ok"/>
+<text x="816" y="244" class="t2 b k-ok">Post-release checks</text>
+<text x="816" y="264" class="t3"><tspan x="816" dy="0">The worker exposure,</tspan><tspan x="816" dy="16">and the queue routing.</tspan></text>
+<text x="500" y="334" class="t3 fa" text-anchor="middle">A good release ends with Release: released and Post-release checks: passed in the job summary.</text>
+<g class="an operator-release-a1" opacity="0"><rect x="24" y="52" width="178" height="136" rx="15" class="ring-app"/></g>
+<g class="an operator-release-a2" opacity="0"><rect x="217.5" y="52" width="178" height="136" rx="15" class="ring-app"/></g>
+<g class="an operator-release-a3" opacity="0"><rect x="411" y="52" width="178" height="136" rx="15" class="ring-app"/></g>
+<g class="an operator-release-a4" opacity="0"><rect x="604.5" y="52" width="178" height="136" rx="15" class="ring-app"/></g>
+<g class="an operator-release-a5" opacity="0"><rect x="798" y="52" width="178" height="136" rx="15" class="ring-app"/></g>
+<g class="an operator-release-a6" opacity="0" style="transform:translate(198px,120px)"><circle r="9.2" class="f-app" opacity=".2"/><circle r="4.6" class="f-app"/></g>
+<g class="an operator-release-a7" opacity="0" style="transform:translate(887px,184px)"><circle r="9.2" class="f-ok" opacity=".2"/><circle r="4.6" class="f-ok"/></g>
+<g class="an operator-release-a8" opacity="0"><rect x="798" y="216" width="178" height="94" rx="15" class="ring-ok"/></g>
+</svg>

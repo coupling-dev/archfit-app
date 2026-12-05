@@ -222,7 +222,7 @@ func TestOnlyPlatformSeamsTouchPlatformSDKs(t *testing.T) {
 	}
 	for pkg := range g.thirdParty {
 		if !strings.HasPrefix(pkg, yamlModule) && !passkeyDeps[pkg] {
-			t.Errorf("third-party package %s is in the build; docs/tech-stack.md allows one YAML parser, and go-webauthn "+
+			t.Errorf("third-party package %s is in the build; docs/development.md allows one YAML parser, and go-webauthn "+
 				"with its own imports through control/passkey only", pkg)
 		}
 	}
