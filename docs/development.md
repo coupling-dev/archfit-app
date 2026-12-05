@@ -7,27 +7,18 @@ The repository rules are in [`AGENTS.md`](../AGENTS.md). The [module contracts](
 
 The rule is simple, reliable, and predictable code, with the standard library first.
 
-| Item            | Choice                                                                                                         |
-| --------------- | -------------------------------------------------------------------------------------------------------------- |
-| Language        | Go, at the version in `go.mod`. Module path `github.com/coupling-dev/archfit-app`.                             |
-| Packages        | One Go package for each module folder under `internal/`.                                                       |
-| Entry point     | `cmd/reporter` calls the logger, `app.Load`, and `app.Run`.                                                    |
-| Build           | A static binary with `CGO_ENABLED=0`. The `Dockerfile` builds a distroless image that runs as a non-root user. |
-| Format and lint | `gofmt -s`, `goimports -local github.com/coupling-dev/archfit-app`, and `golangci-lint` with its defaults.     |
-| HTTP            | `net/http` with `ServeMux` patterns.                                                                           |
-| Logging         | `log/slog`, JSON to stdout. Logs hold IDs, digests, outcomes, and timings.                                     |
-| Crypto          | The standard library for RS256 JWTs, JWKS, HMAC-SHA256, AES-GCM cookies, and SHA-256 digests.                  |
-| Embedded data   | `go:embed` holds the schemas, the locked manifest, the templates, and the web app.                             |
-| Infrastructure  | OpenTofu 1.8 or later. See [`infra/`](../infra/README.md).                                                     |
+- Go, at the version in `go.mod`. One package for each module folder under `internal/`.
+- A static binary, built with `CGO_ENABLED=0`, in a distroless image that runs as a non-root user.
+- The standard library first: `net/http` with `ServeMux` patterns, `log/slog` JSON lines on stdout, and the standard crypto for JWTs, JWKS, HMAC, AES-GCM cookies, and digests.
+- `go:embed` holds the schemas, the locked manifest, the templates, and the web app.
+- Format and lint: `gofmt -s`, `goimports -local github.com/coupling-dev/archfit-app`, and `golangci-lint` with its defaults.
 
 ### Dependencies
 
 The App imports two third-party modules:
 
-| Module                                    | Used in                         | Job                                                                                |
-| ----------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------- |
-| `go.yaml.in/yaml/v3` v3.0.x               | `wire/policy3`, `wire/workflow` | Strict policy decoding, policy edits by node position, and Action call extraction. |
-| `github.com/go-webauthn/webauthn` v0.18.2 | `control/passkey` only          | WebAuthn registration and assertion for passkeys.                                  |
+- `go.yaml.in/yaml/v3`: strict policy decoding, policy edits by node position, and Action call extraction.
+- `github.com/go-webauthn/webauthn`: passkey registration and assertion, in `control/passkey` only.
 
 A hand-written WebAuthn, CBOR, and COSE verifier would be security code that the App owns forever, so the App uses go-webauthn.
 Its own imports enter the build only through `control/passkey`, and `internal/imports_test.go` fails if any other package imports them.
@@ -68,18 +59,13 @@ To use the Firestore emulator, set `ARCHFIT_STORE=firestore` and `FIRESTORE_EMUL
 
 The tests use the standard `testing` package, with table-driven cases and `t.Run`.
 
-| Area            | Choice                                                                                                  |
-| --------------- | ------------------------------------------------------------------------------------------------------- |
-| Assertions      | Plain `if` statements with `t.Errorf` or `t.Fatalf`. Small local helpers compare structs.               |
-| One module      | `go test -race ./internal/<path>/...` and `golangci-lint run ./internal/<path>/`.                       |
-| GitHub and OIDC | `net/http/httptest` servers behind the real clients. Consumers use hand-written role fakes.             |
-| Clock           | An injected `func() time.Time`. Tests do not sleep.                                                     |
-| Store           | `store.NewMemory()`. Failure cases use a failing wrapper. Each driver runs `store/storetest`.           |
-| Firestore       | An `httptest` fake of the REST subset. CI also runs the driver and `gate/records` against the emulator. |
-| Fixtures        | `internal/wire/testdata/` with `.expect.json` files.                                                    |
-| Import rules    | Root tests run `go list -deps` against the allowed import matrix.                                       |
-| Passkeys        | A software authenticator and the W3C WebAuthn level 3 test vectors. Never a real key.                   |
-| Fuzzing         | `testing.F` covers envelope 2 and the request line.                                                     |
+- Plain `if` statements with `t.Errorf` or `t.Fatalf`. No assertion library.
+- One module: `go test -race ./internal/<path>/...` and `golangci-lint run ./internal/<path>/`.
+- GitHub and OIDC: `httptest` servers behind the real clients. Firestore: an `httptest` fake of the REST subset, and the emulator in CI.
+- The clock is an injected `func() time.Time`. Tests do not sleep.
+- The store is `store.NewMemory()`. Each driver runs `store/storetest`.
+- Passkeys: a software authenticator and the W3C WebAuthn level 3 test vectors. Never a real key.
+- Fuzz tests cover envelope 2 and the request line. Root tests check the allowed imports with `go list -deps`.
 
 ## Conventions
 
@@ -93,13 +79,11 @@ The tests use the standard `testing` package, with table-driven cases and `t.Run
 
 ## Web app
 
-| Item      | Choice                                                                                                                               |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Rendering | Svelte 5 and TypeScript, built by Vite into `internal/control/ui/spa` and embedded in the binary. An error page uses the same shell. |
-| Styles    | One stylesheet with light and dark themes: `web/src/app.css`.                                                                        |
-| Home map  | An HTML status matrix by default. An optional SVG diagram with ELK layout (`elkjs`, EPL-2.0) in a worker.                            |
-| Licences  | The build writes the licence of each bundled npm package to `assets/licenses-<hash>.txt`, served as `/licenses.txt`.                 |
-| Tests     | `svelte-check`, ESLint, Vitest, a bundle budget, and a Playwright smoke test with axe under the production CSP.                      |
+- Svelte 5 and TypeScript, built by Vite into `internal/control/ui/spa`, and embedded in the binary.
+- One stylesheet with light and dark themes: `web/src/app.css`.
+- The Home map is an HTML status matrix, with an optional SVG diagram laid out by ELK (`elkjs`, EPL-2.0) in a worker.
+- The build writes the licence of each bundled npm package to `/licenses.txt`.
+- Checks: `svelte-check`, ESLint, Vitest, a bundle budget, and a Playwright smoke test with axe under the production CSP.
 
 Node builds and checks the web app only. Go builds and tests run without it: without a web build, the App embeds a notice page.
 The versions are pinned in `web/package-lock.json`. The smoke test serves the build on `E2E_PORT`, or on a free port, so two worktrees can run checks at once.
@@ -107,23 +91,8 @@ The CSP allows no inline style, no inline script, no eval, no other origin, and 
 
 ### UI routes
 
-The shell serves these routes. Repository pages need sign-in. Each page reads its data from an authorized API, not from the shell.
-The repository prefix is `/r/{owner}/{repo}`, and its API prefix is `/api/repos/{owner}/{repo}`. `/repos` is an unknown page, not an alias.
-
-| Page route                    | Data and actions                                                                                                                                              |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                           | The owner queue from `GET /api/owner-actions`, and the first-run state from `GET /api/repos`. Sign-in or admission state when needed.                         |
-| `/repositories`               | The repository list from `GET /api/repos` and its settings probe.                                                                                             |
-| `/admin`                      | Installation administration and first-passkey confirmations, for operators only.                                                                              |
-| Prefix                        | Home reads `/home`. Before the first approval, the state is `advisory` when an advisory policy and the workflow are on the default branch, else `not_set_up`. |
-| Prefix + `/policy`            | Reads `/policy`. `?edit=1` opens the YAML editor, which previews and submits through the `/policy/edit` endpoints.                                            |
-| Prefix + `/requests/{number}` | Reads `/requests/{number}` and its previews. Owner answers use its answer endpoints.                                                                          |
-| Prefix + `/pull/{number}`     | Reads `/pulls/{number}`. The page and the GitHub comment use the same feedback model.                                                                         |
-| Prefix + `/passkeys`          | Reads and manages the passkeys of the user through the `/passkeys` endpoints.                                                                                 |
-| Prefix + `/owner/{action}`    | Reads `/owner/{action}/view`, and submits the first-policy, workflow, confirm, or revert action.                                                              |
-
-A page route does not prove that its API is available. A fresh upload, not a page load, gives a new result.
-The [UI contract](../internal/control/ui/module.md) has the API details.
+The repository pages are under `/r/{owner}/{repo}`, and each reads its data from an authorized API, not from the shell. A page route does not prove that its API is available.
+The [UI contract](../internal/control/ui/module.md#page-routes) lists each route and its API.
 
 ### UI state fixtures
 
@@ -138,17 +107,7 @@ The cases in [`state-fixtures.ts`](../web/e2e/state-fixtures.ts) reuse the API f
 Each case uses the production build and CSP, a fixed browser clock, axe checks in both themes, body-width checks, and text goldens.
 The read-only helper aborts each method other than GET, HEAD, and OPTIONS before dispatch, and each case asserts that it wrote nothing. No passkey ceremony runs.
 
-| State                | Source                                                                               | What the browser checks                                              |
-| -------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| Waiting installation | The `fixtures.ts` 403 with `waiting: octo`                                           | The account name, no repository tabs, no sign-in action.             |
-| Empty list           | `internal/control/ui/testdata/repos/no-repositories.json`                            | The empty message, no invented repository.                           |
-| Missing report       | `internal/control/ui/testdata/pull/no-result.json`                                   | A pull request with no result: not a pass, not a missing repository. |
-| Expired session      | The session 401, also from the parallel pull read                                    | The sign-in link keeps the pull request URL. No repository tabs.     |
-| Closed request       | `request/open.json` with `state: closed`                                             | A read-only request with no answer buttons.                          |
-| Denied role          | `pull/unknown-workflow-viewer.json`                                                  | The owner role named, with no owner action link.                     |
-| Unknown ruleset      | `home/not-set-up.json` with the `home.spec.ts` rule matrix                           | Unknown still needs an admin check. Progress stays at 2 of 4.        |
-| Stale owner action   | The 409 `owner_not_due` sentence of `internal/control/ui/wording.go`                 | The action title, one reason, one **Open the repository** button.    |
-| Long names           | `policy/pumba.json` with the long module and layer names of `policy-reading.spec.ts` | Module details wrap at both widths.                                  |
+The [UI contract](../internal/control/ui/module.md#ui-state-fixtures) lists each captured state and what the browser checks.
 
 The screenshots go to `docs/images/<area>/<state>-<width>.png`. The light and dark colour goldens in [`token-colours.spec.ts`](../web/e2e/token-colours.spec.ts) cover the body, header, brand, primary action, flow cards, verdict colours, and footer.
 To capture one fixture, give the spec and the test name, for example `npm --prefix web run docs:shots -- e2e/request.spec.ts -g 'request: decision approve at 390'`.
