@@ -23,7 +23,7 @@ Your passkeys work in every repository of this account where the policy names yo
 
 Confirm it is you
 
-Before you register your first passkey, ask an Archfit operator to confirm that you are alice. Use the private channel you used to join the beta. The operator sends a one-time token in that channel. It is valid for 10 minutes.
+Before you register your first passkey, ask an Archfit operator to confirm that you are alice. Request confirmation, then email the attempt to archfit@coupling.dev. The operator replies with a one-time token. It is valid for 10 minutes.
 
 Request confirmation
 

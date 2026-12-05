@@ -497,9 +497,8 @@ test('home: without a passkey, step 3 says the first one needs an operator token
   await expect(step.getByText('Approving needs a passkey. Your first passkey needs a one-time token from an Archfit operator: request it now.', { exact: true })).toBeVisible();
   await expect(step.getByRole('link', { name: 'Register your passkey' })).toHaveAttribute('href', path + '/passkeys?return=%2Fr%2Facme%2Fapp%2Fowner%2Ffirst');
   await step.getByRole('button', { name: 'Request the token' }).click();
-  await expect(step.getByRole('status')).toHaveText(
-    'Send the operator this attempt through the private channel you used to join the beta: installation 7, attempt attempt-one.',
-  );
+  await expect(step.getByRole('status')).toHaveText('Email this attempt to archfit@coupling.dev: installation 7, attempt attempt-one.');
+  await expect(step.getByRole('status').getByRole('link', { name: 'archfit@coupling.dev' })).toHaveAttribute('href', 'mailto:archfit@coupling.dev');
   expect(requests).toEqual([{}]);
   await expectPageText(page, 'home-advisory-no-passkey');
   await expectClean(page);
