@@ -42,6 +42,7 @@ For the workflow inputs and token permissions, see the [Action workflow referenc
 
 The App does work only for an admitted account. Admission is for the whole account, not for one repository.
 To ask for it, [request beta access](https://github.com/coupling-dev/archfit/issues/new?template=beta-access.yml) for the account that owns the repository.
+The issue is public, so do not put an email address in it. Email [archfit@coupling.dev](mailto:archfit@coupling.dev) with a link to the issue. The operator uses this email to confirm your first passkey.
 
 > **CAUTION:** The form makes a public issue. Do not write an email address, a token, a password, or the name of a private repository in it.
 
@@ -63,7 +64,7 @@ To see the serving App build, open **About this App** at the bottom of an App pa
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/user-guide-passkey-dark.svg">
-    <img src="assets/user-guide-passkey-light.svg" alt="Six steps across three lanes: owner, App, and operator. 1 The owner selects Request confirmation on the Passkeys page. 2 The App shows the installation ID and the attempt ID. 3 The owner sends both IDs to the operator through the private channel. 4 The operator checks the owner, then issues a token that works once. 5 The owner enters the token and completes the passkey prompt. 6 The App registers the passkey, and an issue tells the owners. The attempt expires after 30 minutes. After 5 wrong tokens, it locks for 15 minutes, and the token is revoked." width="900">
+    <img src="assets/user-guide-passkey-light.svg" alt="Six steps across three lanes: owner, App, and operator. 1 The owner selects Request confirmation on the Passkeys page. 2 The App shows the installation ID and the attempt ID. 3 The owner emails both IDs to archfit@coupling.dev. 4 The operator checks the owner through a contact known before the request, such as the admission email, then replies with a token that works once. 5 The owner enters the token and completes the passkey prompt. 6 The App registers the passkey, and an issue tells the owners. The attempt expires after 30 minutes. After 5 wrong tokens, it locks for 15 minutes, and the token is revoked." width="900">
   </picture>
 </p>
 
@@ -73,8 +74,8 @@ A passkey confirms one action, such as an answer or an approval. The policy deci
 Your first passkey needs a one-time token from an operator:
 
 1. Open **Passkeys** in the repository. Select **Request confirmation**. On an owner action page, select **Request the token** instead.
-2. The App shows the installation ID and the attempt ID. Send both to the operator through the private channel of your beta admission.
-3. The operator checks who you are and sends you a token through the same channel.
+2. The App shows the installation ID and the attempt ID. Email both to [archfit@coupling.dev](mailto:archfit@coupling.dev).
+3. The operator checks who you are through a contact from before your request, such as your admission email. Then the operator replies with a token.
 4. Enter the token in **Token from the operator**. Select **Confirm and register a passkey**. Complete the browser prompt.
 5. The App shows **Passkey registered. An issue tells you and the owners.** Go back to the request or owner action, and review it before you confirm.
 

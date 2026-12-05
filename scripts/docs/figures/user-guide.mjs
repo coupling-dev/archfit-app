@@ -101,8 +101,8 @@ const PASSKEY_ACTORS = [
 const PASSKEY_STEPS = [
   { lane: 0, title: 'Request confirmation', sub: 'on the Passkeys page', role: 'app' },
   { lane: 1, title: 'Shows two IDs', sub: 'installation and attempt', role: 'app' },
-  { lane: 0, title: 'Sends both IDs', sub: 'private channel', role: 'app' },
-  { lane: 2, title: 'Issues a token', sub: 'checks the owner first' },
+  { lane: 0, title: 'Emails both IDs', sub: 'to archfit@coupling.dev', role: 'app' },
+  { lane: 2, title: 'Replies with a token', sub: 'checks a known contact' },
   { lane: 0, title: 'Enters the token', sub: 'then the passkey prompt', role: 'app' },
   { lane: 1, title: 'Passkey registered', sub: 'an issue tells the owners', role: 'app' },
 ];
@@ -111,7 +111,7 @@ function passkey() {
   const f = new Fig({
     file: 'user-guide-passkey',
     title: 'The first passkey of an owner needs a token from an operator',
-    desc: 'Six steps across three lanes: owner, App, and operator. 1 The owner selects Request confirmation on the Passkeys page. 2 The App shows the installation ID and the attempt ID. 3 The owner sends both IDs to the operator through the private channel. 4 The operator checks the owner, then issues a token that works once. 5 The owner enters the token and completes the passkey prompt. 6 The App registers the passkey, and an issue tells the owners. The attempt expires after 30 minutes. After 5 wrong tokens, it locks for 15 minutes, and the token is revoked.',
+    desc: 'Six steps across three lanes: owner, App, and operator. 1 The owner selects Request confirmation on the Passkeys page. 2 The App shows the installation ID and the attempt ID. 3 The owner emails both IDs to archfit@coupling.dev. 4 The operator checks the owner through a contact known before the request, such as the admission email, then replies with a token that works once. 5 The owner enters the token and completes the passkey prompt. 6 The App registers the passkey, and an issue tells the owners. The attempt expires after 30 minutes. After 5 wrong tokens, it locks for 15 minutes, and the token is revoked.',
     h: 336,
     loop: lanesLoop(PASSKEY_STEPS.length),
   });

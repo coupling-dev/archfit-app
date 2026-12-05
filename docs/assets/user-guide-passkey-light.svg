@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 336" width="1000" height="336" role="img" aria-labelledby="t d">
-<title id="t">The first passkey of an owner needs a token from an operator</title><desc id="d">Six steps across three lanes: owner, App, and operator. 1 The owner selects Request confirmation on the Passkeys page. 2 The App shows the installation ID and the attempt ID. 3 The owner sends both IDs to the operator through the private channel. 4 The operator checks the owner, then issues a token that works once. 5 The owner enters the token and completes the passkey prompt. 6 The App registers the passkey, and an issue tells the owners. The attempt expires after 30 minutes. After 5 wrong tokens, it locks for 15 minutes, and the token is revoked.</desc>
+<title id="t">The first passkey of an owner needs a token from an operator</title><desc id="d">Six steps across three lanes: owner, App, and operator. 1 The owner selects Request confirmation on the Passkeys page. 2 The App shows the installation ID and the attempt ID. 3 The owner emails both IDs to archfit@coupling.dev. 4 The operator checks the owner through a contact known before the request, such as the admission email, then replies with a token that works once. 5 The owner enters the token and completes the passkey prompt. 6 The App registers the passkey, and an issue tells the owners. The attempt expires after 30 minutes. After 5 wrong tokens, it locks for 15 minutes, and the token is revoked.</desc>
 <style>
 .fig{--stage:#f6f8fa;--card:#ffffff;--well:#eaeef2;--ink:#1f2328;--muted:#59636e;--faint:#66707b;--line:#d1d9e0;--strong:#8c959f;--engine-soft:#ddf4ff;--engine-line:#54aeff;--engine-solid:#0969da;--engine-ink:#0550ae;--app-soft:#fbefff;--app-line:#c297ff;--app-solid:#8250df;--app-ink:#6639ba;--ok-soft:#dafbe1;--ok-line:#4ac26b;--ok-solid:#1a7f37;--ok-ink:#116329;--bad-soft:#ffebe9;--bad-line:#ff8182;--bad-solid:#cf222e;--bad-ink:#a40e26;--warn-soft:#fff8c5;--warn-line:#d4a72c;--warn-solid:#9a6700;--warn-ink:#7d4e00;--mute-soft:#eaeef2;--mute-line:#d1d9e0;--mute-solid:#59636e;--mute-ink:#59636e;--y1:#f8fbfe;--y1e:#c9def7;--y2:#eef4fc;--y2e:#b0cff3;--y3:#e1edfb;--y3e:#93bdef;--y4:#d0e3f8;--y4e:#70a8ea;--y5:#bad5f5;--y5e:#4e93e4;--y6:#0969da;--y6e:#0969da}
 .fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
@@ -132,12 +132,12 @@
 <text x="337.6" y="174" class="t3 mu">installation and attempt</text>
 <g><circle cx="323.6" cy="130" r="11" class="f-app"/><text x="323.6" y="134.4" class="t3 b wh" text-anchor="middle">2</text></g>
 <rect x="437.2" y="36" width="176" height="60" rx="12" class="s-app"/>
-<text x="453.2" y="63" class="t2 b">Sends both IDs</text>
-<text x="453.2" y="82" class="t3 mu">private channel</text>
+<text x="453.2" y="63" class="t2 b">Emails both IDs</text>
+<text x="453.2" y="82" class="t3 mu">to archfit@coupling.dev</text>
 <g><circle cx="439.2" cy="38" r="11" class="f-app"/><text x="439.2" y="42.4" class="t3 b wh" text-anchor="middle">3</text></g>
 <rect x="552.8" y="220" width="176" height="60" rx="12" class="card"/>
-<text x="568.8" y="247" class="t2 b">Issues a token</text>
-<text x="568.8" y="266" class="t3 mu">checks the owner first</text>
+<text x="568.8" y="247" class="t2 b">Replies with a token</text>
+<text x="568.8" y="266" class="t3 mu">checks a known contact</text>
 <g><circle cx="554.8" cy="222" r="11" class="f-engine"/><text x="554.8" y="226.4" class="t3 b wh" text-anchor="middle">4</text></g>
 <rect x="668.4" y="36" width="176" height="60" rx="12" class="s-app"/>
 <text x="684.4" y="63" class="t2 b">Enters the token</text>

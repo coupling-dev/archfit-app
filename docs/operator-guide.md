@@ -20,6 +20,9 @@ An account gets checks in one of two ways:
 - **Configuration.** `ARCHFIT_APPROVED_ACCOUNTS` lists logins that need no operator. The default is `alexei-led`, `vladikk`, and `coupling-dev`. Logins are case-insensitive. **Installations** shows these accounts as **Managed by configuration**.
 - **Admission.** An operator admits an installation on the **Installations** page at `/admin`.
 
+The person who asks opens a public beta access issue, and emails [archfit@coupling.dev](mailto:archfit@coupling.dev) with a link to it. Keep that email thread.
+It is the known contact for the [first-passkey confirmation](#first-passkey-confirmation).
+
 To admit an installation:
 
 1. Open **Installations** at `/admin`. Under **Waiting**, find the row of the account that asked for beta access.
@@ -35,15 +38,15 @@ Existing checks stay visible on GitHub. Admission and revocation do not change t
 
 An owner's first passkey needs a token from an operator. The owner's side and a figure of the whole exchange are in [Register a passkey](user-guide.md#register-a-passkey).
 
-1. The owner selects **Request confirmation** on **Passkeys**, and sends you the installation ID and the attempt ID through the private channel of the beta admission.
+1. The owner selects **Request confirmation** on **Passkeys**, and emails the installation ID and the attempt ID to [archfit@coupling.dev](mailto:archfit@coupling.dev).
 2. Open **Installations**. Under **First-passkey confirmations**, enter both IDs. Select **Find confirmation**.
-3. Check the numeric GitHub user ID and repository ID with the known owner, through that channel.
-4. Tick **I verified this owner through the trusted private channel.** Select **Issue token**.
-5. Send the token to the owner through the same channel. Then select **Hide token**.
+3. Check the numeric GitHub user ID and repository ID with the owner, through a contact you knew before this request. An example is the email thread of the beta admission.
+4. Tick **I verified this owner through a contact I knew before this request.** Select **Issue token**.
+5. Send the token only to that contact. Then select **Hide token**.
 
-> **CAUTION:** If you are not sure of the identity or of the channel, stop. An address that comes with the request does not prove who the owner is.
+> **CAUTION:** If you are not sure of the identity or of the contact, stop. An address that comes with the request does not prove who the owner is.
 
-The App shows the token once: "Shown once. Send only through the verified private channel. Single use; expires in 10 minutes. Do not log or screenshot it."
+The App shows the token once: "Shown once. Send it only to the verified contact. Single use; expires in 10 minutes. Do not log or screenshot it."
 The App stores only the SHA-256 digest of the token. Audit records name the confirmation and the registration, without the token.
 
 | Condition                                    | Operator action                                                                                                                                |
