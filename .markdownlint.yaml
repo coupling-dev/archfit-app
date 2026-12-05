@@ -1,2 +1,9 @@
 # No line-length limit: prose is one sentence per line, tables are as wide as they need.
 MD013: false
+# Figures are a light and a dark SVG in a <picture>, as in the engine docs. No other HTML.
+MD033:
+  allowed_elements:
+    - p
+    - picture
+    - source
+    - img

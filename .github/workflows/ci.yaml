@@ -49,6 +49,22 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run ci
 
+  # The docs: links and anchors, Markdown style, and figures that match their code (scripts/docs).
+  docs:
+    name: Docs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: scripts/docs/package-lock.json
+      - run: make docs
+
   # The Test job skips the emulator cases. This job runs store/storetest, the cross-client races and the gate/records
   # races (consume, join, index) against the official Firestore emulator, so the driver and its callers are checked
   # against real Firestore semantics, not only the fake.
