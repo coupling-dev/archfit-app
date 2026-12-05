@@ -1,4 +1,5 @@
-// Checks the documentation: relative links and #anchors, YAML and JSON examples, Markdown style, and no Mermaid.
+// Checks the documentation: relative links and #anchors, the anchors that other repositories link to, YAML and JSON
+// examples, Markdown style, no Mermaid, and figures that match their code and their alt texts.
 //
 //   node check.mjs
 //
@@ -12,6 +13,7 @@ import GithubSlugger from 'github-slugger';
 import MarkdownIt from 'markdown-it';
 import { lint as lintMarkdown } from 'markdownlint/promise';
 import YAML from 'yaml';
+import { FIGURES, render } from './figures/index.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '../..');
@@ -99,14 +101,14 @@ function isExternal(href) {
   return /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(href);
 }
 
-export async function walk(dir, predicate, { recursive = true, readDirectory = readdir } = {}) {
-  const entries = await readDirectory(dir, { withFileTypes: true });
+async function walk(dir, predicate) {
+  const entries = await readdir(dir, { withFileTypes: true });
   const files = [];
   for (const entry of entries) {
     const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory() && recursive) {
+    if (entry.isDirectory()) {
       if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
-      files.push(...(await walk(fullPath, predicate, { recursive, readDirectory })));
+      files.push(...(await walk(fullPath, predicate)));
     } else if (entry.isFile() && predicate(fullPath)) {
       files.push(fullPath);
     }
@@ -179,6 +181,42 @@ export function missingInboundAnchors(sources, inbound = INBOUND_ANCHORS) {
   return errors;
 }
 
+const REBUILD = 'run: npm --prefix scripts/docs run figures';
+const FIGURE_EMBED = /<img src="(?:\.\.\/)*(?:docs\/)?assets\/([a-z0-9-]+)-light\.svg" alt="([^"]*)"/g;
+const attribute = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+// The files in docs/assets must equal the output of the figure code, and each figure must be on a page with its
+// description as the alt text. So a figure change cannot leave a stale image or a stale alt text behind.
+export async function figureFindings(pages, root = repoRoot) {
+  const errors = [];
+  const assets = path.join(root, 'docs', 'assets');
+  const files = render();
+  for (const [name, svg] of files) {
+    const committed = await readFile(path.join(assets, name), 'utf8').catch(() => undefined);
+    if (committed !== svg)
+      errors.push(`docs/assets/${name}: ${committed === undefined ? 'missing' : 'stale'}; ${REBUILD}`);
+  }
+  for (const name of await readdir(assets)) {
+    if (name.endsWith('.svg') && !files.has(name)) errors.push(`docs/assets/${name}: no figure code writes it`);
+  }
+  const described = new Map(FIGURES.map((make) => make()).map(({ file, desc }) => [file, desc]));
+  const shown = new Set();
+  for (const [page, source] of Object.entries(pages)) {
+    for (const match of source.matchAll(FIGURE_EMBED)) {
+      const [, name, alt] = match;
+      shown.add(name);
+      if (described.has(name) && alt !== attribute(described.get(name))) {
+        const line = source.slice(0, match.index).split('\n').length;
+        errors.push(`${page}:${line}: the alt text of ${name} is not the description of the figure`);
+      }
+    }
+  }
+  for (const name of described.keys()) {
+    if (!shown.has(name)) errors.push(`docs/assets/${name}-light.svg: no page shows this figure`);
+  }
+  return errors;
+}
+
 export async function runCheck(root = repoRoot) {
   const docs = await documentationFiles(root);
   const contracts = await contractFiles(root);
@@ -191,6 +229,7 @@ export async function runCheck(root = repoRoot) {
     errors.push(...(await validateMarkdown(source, relative, root)));
   }
   errors.push(...missingInboundAnchors(strings));
+  errors.push(...(await figureFindings(strings, root)));
 
   const config = YAML.parse(await readFile(path.join(root, '.markdownlint.yaml'), 'utf8'));
   errors.push(...(await markdownFindings(strings, config)));

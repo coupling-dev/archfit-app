@@ -136,13 +136,13 @@ If the store fails after the App opens a request issue, the App reads the reques
 
 The workflow [`.github/workflows/deploy.yaml`](../.github/workflows/deploy.yaml) runs the scripts in [`scripts/deploy/`](../scripts/deploy/). A run on a ref other than `main` gets no cloud credentials.
 
-| Run                                                                       | What it does                                                                    |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Push to `main`, while the repository variable `RELEASE_ON_PUSH` is `true` | Builds the image of the commit, and releases it.                                |
-| `gh workflow run deploy.yaml --ref main -f mode=release`                  | The same release, for the current `main`.                                       |
-| `gh workflow run deploy.yaml --ref main -f mode=build`                    | Builds the image only, and records its digest in `build.json`.                  |
-| `... -f mode=image -f image_digest=sha256:<digest>`                       | Image rollback: releases an earlier image again, with the current secrets.      |
-| `... -f mode=traffic -f public_revision=<r> -f worker_revision=<r>`       | Traffic rollback: moves traffic back to earlier release revisions, one or both. |
+| Run                                                                       | What it does                                                                           |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Push to `main`, while the repository variable `RELEASE_ON_PUSH` is `true` | Builds the image of the commit, and releases it. A push of only docs releases nothing. |
+| `gh workflow run deploy.yaml --ref main -f mode=release`                  | The same release, for the current `main`.                                              |
+| `gh workflow run deploy.yaml --ref main -f mode=build`                    | Builds the image only, and records its digest in `build.json`.                         |
+| `... -f mode=image -f image_digest=sha256:<digest>`                       | Image rollback: releases an earlier image again, with the current secrets.             |
+| `... -f mode=traffic -f public_revision=<r> -f worker_revision=<r>`       | Traffic rollback: moves traffic back to earlier release revisions, one or both.        |
 
 A release obeys these rules:
 

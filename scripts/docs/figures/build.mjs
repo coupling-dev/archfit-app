@@ -2,7 +2,7 @@
 //
 //   node figures/build.mjs [outDir]
 //
-// The default output is docs/assets. A test compares the committed files with
+// The default output is docs/assets. check.mjs compares the committed files with
 // the output of render(), so a figure change needs a rebuild in the same commit.
 // From coupling-dev/archfit at 471d876 (scripts/eval/docs/figures/build.mjs).
 

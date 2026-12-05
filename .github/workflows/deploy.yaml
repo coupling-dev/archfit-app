@@ -11,6 +11,15 @@ on:
   push:
     branches:
       - main
+    # A push that changes only docs releases nothing. ci.yaml uses the same list of doc paths.
+    paths-ignore:
+      - 'docs/**'
+      - 'scripts/docs/**'
+      - '**/README.md'
+      - '**/module.md'
+      - AGENTS.md
+      - CLAUDE.md
+      - .markdownlint.yaml
   workflow_dispatch:
     inputs:
       mode:

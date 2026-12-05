@@ -155,8 +155,12 @@ make docs                               # links, anchors, Markdown style, figure
 - A link or an anchor is broken.
 - A page has a Mermaid block.
 - A committed figure differs from its code.
+- An SVG file in `docs/assets/` has no figure code, or no page shows a figure.
 - The `alt` text of a figure differs from the description of the figure.
 - A page loses an anchor that the App or a sibling repository links to.
+
+In CI, a pull request that changes only docs runs the Docs job, and skips the build and test jobs. A push to `main` that changes only docs runs no CI and no release.
+The doc paths are `docs/`, `scripts/docs/`, each `README.md` and `module.md`, `AGENTS.md`, `CLAUDE.md`, and `.markdownlint.yaml`.
 
 To embed a figure, copy this form, and use the figure's `desc` as the `alt` text:
 
