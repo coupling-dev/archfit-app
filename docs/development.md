@@ -54,7 +54,7 @@ git config core.hooksPath scripts/git-hooks
 | `make deploy-check` | Runs `shellcheck`, `actionlint`, and the release script tests.                                               |
 | `make names`        | Checks for old project names.                                                                                |
 
-Export the variables of [`.env.example`](../.env.example) before `make run`. Each secret variable ends in `_FILE` and names a file. The [configuration table](architecture.md#configuration) gives each variable.
+Export the variables of [`.env.example`](../.env.example) before `make run`. Each secret variable ends in `_FILE` and names a file. [Configuration](configuration.md) gives each variable.
 Then check the service:
 
 ```sh
@@ -104,6 +104,26 @@ The tests use the standard `testing` package, with table-driven cases and `t.Run
 Node builds and checks the web app only. Go builds and tests run without it: without a web build, the App embeds a notice page.
 The versions are pinned in `web/package-lock.json`. The smoke test serves the build on `E2E_PORT`, or on a free port, so two worktrees can run checks at once.
 The CSP allows no inline style, no inline script, no eval, no other origin, and no worker except a same-origin file (`worker-src 'self'`, for the map layout). The one exception is the per-response nonce in `style-src`, for the style element of CodeMirror.
+
+### UI routes
+
+The shell serves these routes. Repository pages need sign-in. Each page reads its data from an authorized API, not from the shell.
+The repository prefix is `/r/{owner}/{repo}`, and its API prefix is `/api/repos/{owner}/{repo}`. `/repos` is an unknown page, not an alias.
+
+| Page route                    | Data and actions                                                                                                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                           | The owner queue from `GET /api/owner-actions`, and the first-run state from `GET /api/repos`. Sign-in or admission state when needed.                         |
+| `/repositories`               | The repository list from `GET /api/repos` and its settings probe.                                                                                             |
+| `/admin`                      | Installation administration and first-passkey confirmations, for operators only.                                                                              |
+| Prefix                        | Home reads `/home`. Before the first approval, the state is `advisory` when an advisory policy and the workflow are on the default branch, else `not_set_up`. |
+| Prefix + `/policy`            | Reads `/policy`. `?edit=1` opens the YAML editor, which previews and submits through the `/policy/edit` endpoints.                                            |
+| Prefix + `/requests/{number}` | Reads `/requests/{number}` and its previews. Owner answers use its answer endpoints.                                                                          |
+| Prefix + `/pull/{number}`     | Reads `/pulls/{number}`. The page and the GitHub comment use the same feedback model.                                                                         |
+| Prefix + `/passkeys`          | Reads and manages the passkeys of the user through the `/passkeys` endpoints.                                                                                 |
+| Prefix + `/owner/{action}`    | Reads `/owner/{action}/view`, and submits the first-policy, workflow, confirm, or revert action.                                                              |
+
+A page route does not prove that its API is available. A fresh upload, not a page load, gives a new result.
+The [UI contract](../internal/control/ui/module.md) has the API details.
 
 ### UI state fixtures
 

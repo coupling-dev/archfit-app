@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 404" width="1000" height="404" role="img" aria-labelledby="t d">
-<title id="t">Where to start in the Archfit App documentation</title><desc id="d">Three readers each follow a path through the pages. An admin, owner, or author who uses the App reads Install and set up, Answer a request, and Troubleshooting in the user guide. An operator reads the operator guide, then the infrastructure runbook. A contributor reads the architecture, then development, then the module contracts. The engine user guide owns the CLI, the policy file, and the statuses. The Action README owns the workflow inputs.</desc>
+<title id="t">Where to start in the Archfit App documentation</title><desc id="d">Three readers each follow a path through the pages. An admin, owner, or author who uses the App reads Install and set up, Answer a request, and Troubleshooting in the user guide. An operator reads the operator guide, then the infrastructure runbook, then the configuration reference. A contributor reads the architecture, then development, then the module contracts. The engine user guide owns the CLI, the policy file, and the statuses. The Action README owns the workflow inputs.</desc>
 <style>
 .fig{--stage:#f6f8fa;--card:#ffffff;--well:#eaeef2;--ink:#1f2328;--muted:#59636e;--faint:#66707b;--line:#d1d9e0;--strong:#8c959f;--engine-soft:#ddf4ff;--engine-line:#54aeff;--engine-solid:#0969da;--engine-ink:#0550ae;--app-soft:#fbefff;--app-line:#c297ff;--app-solid:#8250df;--app-ink:#6639ba;--ok-soft:#dafbe1;--ok-line:#4ac26b;--ok-solid:#1a7f37;--ok-ink:#116329;--bad-soft:#ffebe9;--bad-line:#ff8182;--bad-solid:#cf222e;--bad-ink:#a40e26;--warn-soft:#fff8c5;--warn-line:#d4a72c;--warn-solid:#9a6700;--warn-ink:#7d4e00;--mute-soft:#eaeef2;--mute-line:#d1d9e0;--mute-solid:#59636e;--mute-ink:#59636e;--y1:#f8fbfe;--y1e:#c9def7;--y2:#eef4fc;--y2e:#b0cff3;--y3:#e1edfb;--y3e:#93bdef;--y4:#d0e3f8;--y4e:#70a8ea;--y5:#bad5f5;--y5e:#4e93e4;--y6:#0969da;--y6e:#0969da}
 .fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
@@ -121,6 +121,11 @@
 <g><circle cx="386" cy="186" r="11" class="f-engine"/><text x="386" y="190.4" class="t3 b wh" text-anchor="middle">2</text></g>
 <text x="406" y="183" class="t2 b">Infrastructure</text>
 <text x="406" y="199" class="t3 mu">OpenTofu stacks, first deployment</text>
+<path d="M500 208L500 222" class="l-n" marker-end="url(#docs-map-mk-n)"/>
+<rect x="366" y="222" width="268" height="44" rx="10" class="well"/>
+<g><circle cx="386" cy="244" r="11" class="f-engine"/><text x="386" y="248.4" class="t3 b wh" text-anchor="middle">3</text></g>
+<text x="406" y="241" class="t2 b">Configuration</text>
+<text x="406" y="257" class="t3 mu">roles, variables, worker calls</text>
 <path d="M500 280L500 296" class="l-n dash"/>
 <rect x="676" y="28" width="296" height="252" rx="14" class="card"/>
 <rect x="690" y="42" width="44" height="44" rx="11" class="well"/>

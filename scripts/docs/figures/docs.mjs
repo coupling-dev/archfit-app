@@ -23,6 +23,7 @@ const READERS = [
     pages: [
       ['Operator guide', 'admit, release, roll back, respond'],
       ['Infrastructure', 'OpenTofu stacks, first deployment'],
+      ['Configuration', 'roles, variables, worker calls'],
     ],
   },
   {
@@ -42,7 +43,7 @@ export default function docsMap() {
   const f = new Fig({
     file: 'docs-map',
     title: 'Where to start in the Archfit App documentation',
-    desc: 'Three readers each follow a path through the pages. An admin, owner, or author who uses the App reads Install and set up, Answer a request, and Troubleshooting in the user guide. An operator reads the operator guide, then the infrastructure runbook. A contributor reads the architecture, then development, then the module contracts. The engine user guide owns the CLI, the policy file, and the statuses. The Action README owns the workflow inputs.',
+    desc: 'Three readers each follow a path through the pages. An admin, owner, or author who uses the App reads Install and set up, Answer a request, and Troubleshooting in the user guide. An operator reads the operator guide, then the infrastructure runbook, then the configuration reference. A contributor reads the architecture, then development, then the module contracts. The engine user guide owns the CLI, the policy file, and the statuses. The Action README owns the workflow inputs.',
     h: 404,
   });
   f.stage();
