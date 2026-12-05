@@ -79,11 +79,7 @@ Your first passkey needs a one-time token from an operator:
 4. Enter the token in **Token from the operator**. Select **Confirm and register a passkey**. Complete the browser prompt.
 5. The App shows **Passkey registered. An issue tells you and the owners.** Go back to the request or owner action, and review it before you confirm.
 
-| Limit        | Value                                                                |
-| ------------ | -------------------------------------------------------------------- |
-| Attempt      | Expires 30 minutes after **Request confirmation**.                   |
-| Token        | Works once. Expires after 10 minutes.                                |
-| Wrong tokens | After 5, the attempt locks for 15 minutes, and the token is revoked. |
+The attempt expires 30 minutes after **Request confirmation**. The token works once, for 10 minutes. After 5 wrong tokens, the attempt locks for 15 minutes, and the token is revoked.
 
 > **CAUTION:** Never put the token in an issue, a URL, a ticket, a shared document, or a screenshot. If the token is lost or exposed, ask the operator to revoke it.
 
@@ -106,21 +102,13 @@ Removing your last passkey opens an issue for the owners. You need a passkey to 
 1. Open the request. The request issue has the line **Owner: View request in Archfit**. **Needs you** at `/` lists every open request. The page title is the question, for example **May orders depend on billing?**
 2. Select **Review pull request #N on GitHub**, and read the changed lines. Read **Where**, **The rule**, and **Balance** on the request page. A value marked **as reported** comes from the author's CLI, and no pull request confirms it yet.
 3. If the page shows **Approve the first policy**, do that step first. Then come back to the request by its number.
-4. Under **Your answer**, select one answer. The table below says what each one writes into `.archfit.yaml`.
+4. Under **Your answer**, select one answer. The figure above shows what each one writes into `.archfit.yaml`.
 5. Open **Show the change to the policy and the pull requests**. Read the diff and the effect on each pull request, for example "Pull request #42 passes when the policy is updated."
 6. Select **Answer with passkey**, and complete the browser prompt. A reject needs no passkey: select **Answer**.
 
 [![Example policy diff and its predicted effect on two feature pull requests.](images/readme-policy-decision.png)](images/request-approve-1280.png)
 
-| Answer                                 | Offered for            | Change to the policy                                      | Passkey |
-| -------------------------------------- | ---------------------- | --------------------------------------------------------- | ------- |
-| **Allow**                              | A dependency or a rule | Adds the dependency to `depends_on`, or changes the rule. | Yes     |
-| **Allow until a date**                 | Every request          | Adds an exception that ends on the date. The rule stays.  | Yes     |
-| **Make it public**                     | A use past the surface | Adds the package to `public` of the target module.        | Yes     |
-| **Declare it as shared model**         | A use past the surface | Adds the package to `model` of the target module.         | Yes     |
-| **Reject, and say what to do instead** | Every request          | Adds a deny rule with your text as `instead:`.            | No      |
-
-A use past the surface never gets **Allow**. A use past the surface with no named package offers only **Allow until a date** and a reject.
+A use past the surface gets **Make it public** or **Declare it as shared model**, never **Allow**. With no named package, it gets only **Allow until a date** and a reject.
 If the policy changes while you review, read the new preview before you confirm.
 
 ### After the answer
@@ -165,13 +153,13 @@ If the result is not uploaded yet, the App holds the comment for that commit. If
   </picture>
 </p>
 
-| Status                  | Check title example                           | Conclusion, `gate: advisory` | Conclusion, `gate: required` | What to do                                                               |
-| ----------------------- | --------------------------------------------- | ---------------------------- | ---------------------------- | ------------------------------------------------------------------------ |
-| `pass`                  | `✅ pass`                                     | Success                      | Success                      | Continue the normal review.                                              |
-| `fail`                  | `❌ fail, 1 error`                            | Neutral                      | Failure                      | Fix the code, or ask an owner, as the **Author:** line says.             |
-| `waiting`               | `⏳ waiting, request #431`                    | Not used                     | In progress: blocks a merge  | Wait for the owner to answer the named request.                          |
-| `unknown`               | `⚠️ unknown, no verdict`                      | Action required              | Action required              | Do the step that `next:` names. Unknown is never a pass.                 |
-| An owner step is needed | `⏳ Waiting for an owner: Confirm the policy` | Action required              | Action required              | The owner opens the **Next:** link. See [Owner actions](#owner-actions). |
+What to do for each check title:
+
+- `✅ pass`: continue the normal review.
+- `❌ fail, 1 error`: fix the code, or ask an owner, as the **Author:** line says.
+- `⏳ waiting, request #431`: wait for the owner to answer the named request.
+- `⚠️ unknown, no verdict`: do the step that `next:` names. Unknown is never a pass.
+- `⏳ Waiting for an owner: Confirm the policy`: the owner opens the **Next:** link. See [Owner actions](#owner-actions).
 
 In advisory mode a `fail` stays `fail`, and the comment names the open requests. Only required mode sets `waiting`.
 Two cases of `unknown` are neutral:

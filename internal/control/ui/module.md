@@ -212,3 +212,38 @@ bounds, errors and JSON fixtures consumed by Playwright. `web/src/lib/repos.test
 destination restrictions. `web/e2e/repos.spec.ts` checks both widths, accessibility and CSP. The existing
 `stay.spec.ts` text goldens cover both widths without OS-specific pixel comparisons. Set
 `ARCHFIT_DOCS_SHOTS=1` when running the Repos spec to regenerate the reference images in `docs/images/`.
+
+## Page routes
+
+The shell serves these routes. Repository pages need sign-in. Each page reads its data from an authorized API, not from the shell.
+The repository prefix is `/r/{owner}/{repo}`, and its API prefix is `/api/repos/{owner}/{repo}`. `/repos` is an unknown page, not an alias.
+
+| Page route                    | Data and actions                                                                                                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                           | The owner queue from `GET /api/owner-actions`, and the first-run state from `GET /api/repos`. Sign-in or admission state when needed.                         |
+| `/repositories`               | The repository list from `GET /api/repos` and its settings probe.                                                                                             |
+| `/admin`                      | Installation administration and first-passkey confirmations, for operators only.                                                                              |
+| Prefix                        | Home reads `/home`. Before the first approval, the state is `advisory` when an advisory policy and the workflow are on the default branch, else `not_set_up`. |
+| Prefix + `/policy`            | Reads `/policy`. `?edit=1` opens the YAML editor, which previews and submits through the `/policy/edit` endpoints.                                            |
+| Prefix + `/requests/{number}` | Reads `/requests/{number}` and its previews. Owner answers use its answer endpoints.                                                                          |
+| Prefix + `/pull/{number}`     | Reads `/pulls/{number}`. The page and the GitHub comment use the same feedback model.                                                                         |
+| Prefix + `/passkeys`          | Reads and manages the passkeys of the user through the `/passkeys` endpoints.                                                                                 |
+| Prefix + `/owner/{action}`    | Reads `/owner/{action}/view`, and submits the first-policy, workflow, confirm, or revert action.                                                              |
+
+A page route does not prove that its API is available. A fresh upload, not a page load, gives a new result.
+
+## UI state fixtures
+
+The browser suite (`npm --prefix web run docs:shots`) captures these states from checked-in API fixtures:
+
+| State                | Source                                                                               | What the browser checks                                              |
+| -------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| Waiting installation | The `fixtures.ts` 403 with `waiting: octo`                                           | The account name, no repository tabs, no sign-in action.             |
+| Empty list           | `internal/control/ui/testdata/repos/no-repositories.json`                            | The empty message, no invented repository.                           |
+| Missing report       | `internal/control/ui/testdata/pull/no-result.json`                                   | A pull request with no result: not a pass, not a missing repository. |
+| Expired session      | The session 401, also from the parallel pull read                                    | The sign-in link keeps the pull request URL. No repository tabs.     |
+| Closed request       | `request/open.json` with `state: closed`                                             | A read-only request with no answer buttons.                          |
+| Denied role          | `pull/unknown-workflow-viewer.json`                                                  | The owner role named, with no owner action link.                     |
+| Unknown ruleset      | `home/not-set-up.json` with the `home.spec.ts` rule matrix                           | Unknown still needs an admin check. Progress stays at 2 of 4.        |
+| Stale owner action   | The 409 `owner_not_due` sentence of `internal/control/ui/wording.go`                 | The action title, one reason, one **Open the repository** button.    |
+| Long names           | `policy/pumba.json` with the long module and layer names of `policy-reading.spec.ts` | Module details wrap at both widths.                                  |

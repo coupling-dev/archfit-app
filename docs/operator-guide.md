@@ -147,22 +147,19 @@ The workflow [`.github/workflows/deploy.yaml`](../.github/workflows/deploy.yaml)
 | `... -f mode=image -f image_digest=sha256:<digest>`                       | Image rollback: releases an earlier image again, with the current secrets.             |
 | `... -f mode=traffic -f public_revision=<r> -f worker_revision=<r>`       | Traffic rollback: moves traffic back to earlier release revisions, one or both.        |
 
-A release obeys these rules:
+The figure shows the steps. Three more rules apply:
 
-- The complete CI workflow runs on the exact source commit before the build. Release validation refuses placeholder engine or image approvals. Only the release job gets cloud credentials.
+- Only the release job gets cloud credentials. Release validation refuses placeholder engine or image approvals.
 - Both deployment checkouts compare `HEAD` with `GITHUB_SHA` before any cloud call.
-- One image for each commit on `main`, deployed by digest. Artifact Registry keeps the 10 newest images.
-- The worker deploys first, because a new worker route must exist before anything sends to it.
-- The public service deploys as a `canary` tag with no traffic. Its `GET /ready` must answer `200`: the App key works with GitHub, and the store answers.
-- The release promotes the exact revisions that it deployed, never "latest". A release that stops before the public promotion removes the `canary` tag.
-- After the promotion, the release checks the worker exposure and the queue routing. See [Worker protection](architecture.md#worker-protection).
 - Releases never overlap. An infrastructure change never runs at the same time as a release.
+
+`GET /ready` answers `200` when the App key works with GitHub and the store answers.
 
 Each release names its revisions `archfit-worker-r<run>-<attempt>` and `archfit-public-r<run>-<attempt>`.
 The release record is the artifact `release-<run>-<attempt>` (`release.json`) and the job summary. It holds the commit, the image digest, the new revisions, and the revisions that had traffic before.
 A good release ends with `Release: released` and `Post-release checks: passed` in the job summary.
 
-A release or rollback fails if the worker ingress is not internal, or the worker invoker check is off. It also fails if the worker IAM policy has a binding other than `roles/run.invoker` for `archfit-invoker`, or a queue routes to another target. The new revisions then already have traffic: apply the runtime stack, or roll back.
+The post-release checks guard the [worker protection](architecture.md#worker-protection). A release or rollback fails if the worker ingress is not internal, or the worker invoker check is off. It also fails if the worker IAM policy has a binding other than `roles/run.invoker` for `archfit-invoker`, or a queue routes to another target. The new revisions then already have traffic: apply the runtime stack, or roll back.
 
 Limits of the release checks:
 
@@ -288,6 +285,13 @@ The OpenTofu steps are in [Routine changes](../infra/README.md#routine-changes).
 
 To rotate the webhook secret:
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/operator-rotate-dark.svg">
+    <img src="assets/operator-rotate-light.svg" alt="Four steps of a webhook secret rotation, and the values in use at each step. 1 Deploy both services with the new value as current and the old value as previous: GitHub still signs with the old value, and the App accepts both. 2 Change the secret in the GitHub App settings: GitHub signs with the new value, and the App still accepts both. 3 Wait about 2 hours, while the queue retries tasks signed with the old value. 4 Deploy both services without the previous value, then disable the old version: the App accepts only the new value." width="900">
+  </picture>
+</p>
+
 1. Add the new value as a new secret version. Deploy both services with the new version as current, and the old version in `ARCHFIT_GITHUB_WEBHOOK_SECRET_PREVIOUS_FILE`.
 2. Change the secret in the GitHub App settings.
 3. Wait until the webhook queue holds no task signed with the old value. The queue retries for about 2 hours.
@@ -307,7 +311,7 @@ If you suspect a compromise, contain it first. A new secret written into a compr
 8. **Tell** the owners of each affected installation what happened, and what they must do.
 
 Admin Activity audit logs record IAM changes, deploys, and queue changes. Data-read audit logs record each Secret Manager read with its principal.
-Cloud Tasks records `RunTask` and `DeleteTask`, but not `CreateTask`. So a grant task has no recorded creator. Only the project owner can add tasks to the operator queue.
+Cloud Tasks does not record who created a task. See [Known gaps](../infra/README.md#known-gaps).
 
 ## Project guardrails
 
@@ -325,7 +329,7 @@ The project has no Google Cloud Organization, so no organization policy restrict
 
 - An Owner or Editor credential can undo each control. The controls slow an attacker down, and the alert tells the owner.
 - No budget action stops spending. A billing kill switch can delete resources, so the beta has none.
-- A release runs a new revision of each service beside the live one: 2 services × 2 instances × 2 revisions × 1 vCPU = 8 vCPU. Memory: 8 × 512 MiB = 4 GiB.
+- The quotas fit a release, which runs a new revision of each service beside the live one. See **Sizing** in [Decisions](../infra/README.md#decisions).
 
 Raise a Cloud Run quota before you raise the instance count. This also trips the guardrail alert:
 
