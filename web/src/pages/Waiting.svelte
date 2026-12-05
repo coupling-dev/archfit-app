@@ -16,7 +16,7 @@
   {#snippet status()}
     <Banner tone="attention" role="status">
       <p>Your installation on {account} is waiting to be admitted.</p>
-      <p>Archfit is in a closed beta. Ask for access: <a href="https://github.com/coupling-dev/archfit/issues/new?template=beta-access.yml">https://github.com/coupling-dev/archfit/issues/new?template=beta-access.yml</a></p>
+      <p>Archfit is in beta. Ask for access: <a href="https://github.com/coupling-dev/archfit/issues/new?template=beta-access.yml">https://github.com/coupling-dev/archfit/issues/new?template=beta-access.yml</a></p>
       <p>Until you are admitted, nothing runs and nothing is posted on your pull requests.</p>
       <p><a href="{guideURL}#who-the-app-serves" rel="noreferrer">How admission works</a></p>
     </Banner>

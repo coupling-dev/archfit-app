@@ -1,7 +1,7 @@
 <script lang="ts">
   import { explain, postJSON, type ApiError, type Session } from '../lib/api';
   import type { RepoAPI } from '../lib/passkey';
-  import { repoPage } from '../lib/route';
+  import { operatorEmail, repoPage } from '../lib/route';
 
   // The first passkey needs a token from an Archfit operator. This says so where an owner is first sent to approve,
   // and starts the request there. A request from the same session returns the same attempt, so the Passkeys page
@@ -27,7 +27,7 @@
   <!-- The button stays, so focus is not lost, and asking again returns the same attempt. The live region is always
        there, so its new text is announced. -->
   <button class="btn" type="button" disabled={busy} onclick={request}>{busy ? 'Requesting…' : 'Request the token'}</button>
-  <p role="status">{#if attempt}Send the operator this attempt through the private channel you used to join the beta: installation {installation}, attempt <code>{attempt}</code>.{/if}</p>
+  <p role="status">{#if attempt}Email this attempt to <a href={`mailto:${operatorEmail}`}>{operatorEmail}</a>: installation {installation}, attempt <code>{attempt}</code>.{/if}</p>
   <p><a href={repoPage(repo, '/passkeys?return=' + encodeURIComponent(returnTo))}>Register your passkey</a> when the token arrives. It is valid for 10 minutes. You can read the review without a passkey.</p>
   {#if error}<p class="flash error" role="alert">{error}</p>{/if}
 </div>
