@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 404" width="1000" height="404" role="img" aria-labelledby="t d">
+<title id="t">Where to start in the Archfit App documentation</title><desc id="d">Three readers each follow a path through the pages. An admin, owner, or author who uses the App reads Install and set up, Answer a request, and Troubleshooting in the user guide. An operator reads the operator guide, then the infrastructure runbook. A contributor reads the architecture, then development, then the module contracts. The engine user guide owns the CLI, the policy file, and the statuses. The Action README owns the workflow inputs.</desc>
+<style>
+.fig{--stage:#f6f8fa;--card:#ffffff;--well:#eaeef2;--ink:#1f2328;--muted:#59636e;--faint:#66707b;--line:#d1d9e0;--strong:#8c959f;--engine-soft:#ddf4ff;--engine-line:#54aeff;--engine-solid:#0969da;--engine-ink:#0550ae;--app-soft:#fbefff;--app-line:#c297ff;--app-solid:#8250df;--app-ink:#6639ba;--ok-soft:#dafbe1;--ok-line:#4ac26b;--ok-solid:#1a7f37;--ok-ink:#116329;--bad-soft:#ffebe9;--bad-line:#ff8182;--bad-solid:#cf222e;--bad-ink:#a40e26;--warn-soft:#fff8c5;--warn-line:#d4a72c;--warn-solid:#9a6700;--warn-ink:#7d4e00;--mute-soft:#eaeef2;--mute-line:#d1d9e0;--mute-solid:#59636e;--mute-ink:#59636e;--y1:#f8fbfe;--y1e:#c9def7;--y2:#eef4fc;--y2e:#b0cff3;--y3:#e1edfb;--y3e:#93bdef;--y4:#d0e3f8;--y4e:#70a8ea;--y5:#bad5f5;--y5e:#4e93e4;--y6:#0969da;--y6e:#0969da}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+
+</style>
+<defs><pattern id="docs-map-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="docs-map-mk-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-n" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="403" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="402" rx="15.5" fill="url(#docs-map-dots)"/>
+<rect x="28" y="28" width="296" height="252" rx="14" class="card"/>
+<rect x="42" y="42" width="44" height="44" rx="11" class="s-app"/>
+<g class="ico c-app" transform="translate(54 54) scale(0.83)"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></g>
+<text x="98" y="61" class="t1">Use the App</text>
+<text x="98" y="79" class="t3 mu">Admin, owner, or author</text>
+<rect x="42" y="106" width="268" height="44" rx="10" class="well"/>
+<g><circle cx="62" cy="128" r="11" class="f-app"/><text x="62" y="132.4" class="t3 b wh" text-anchor="middle">1</text></g>
+<text x="82" y="125" class="t2 b">Install and set up</text>
+<text x="82" y="141" class="t3 mu">from beta access to a required check</text>
+<path d="M176 150L176 164" class="l-n" marker-end="url(#docs-map-mk-n)"/>
+<rect x="42" y="164" width="268" height="44" rx="10" class="well"/>
+<g><circle cx="62" cy="186" r="11" class="f-app"/><text x="62" y="190.4" class="t3 b wh" text-anchor="middle">2</text></g>
+<text x="82" y="183" class="t2 b">Answer a request</text>
+<text x="82" y="199" class="t3 mu">passkey, answer, policy pull request</text>
+<path d="M176 208L176 222" class="l-n" marker-end="url(#docs-map-mk-n)"/>
+<rect x="42" y="222" width="268" height="44" rx="10" class="well"/>
+<g><circle cx="62" cy="244" r="11" class="f-app"/><text x="62" y="248.4" class="t3 b wh" text-anchor="middle">3</text></g>
+<text x="82" y="241" class="t2 b">Troubleshooting</text>
+<text x="82" y="257" class="t3 mu">what you see, and what to do</text>
+<path d="M176 280L176 296" class="l-n dash"/>
+<rect x="352" y="28" width="296" height="252" rx="14" class="card"/>
+<rect x="366" y="42" width="44" height="44" rx="11" class="s-engine"/>
+<g class="ico c-engine" transform="translate(378 54) scale(0.83)"><path d="M7 18.5a4.2 4.2 0 010-8.4 5.6 5.6 0 0110.7 1.4A3.5 3.5 0 0117 18.5H7z"/></g>
+<text x="422" y="61" class="t1">Operate the App</text>
+<text x="422" y="79" class="t3 mu">Operator</text>
+<rect x="366" y="106" width="268" height="44" rx="10" class="well"/>
+<g><circle cx="386" cy="128" r="11" class="f-engine"/><text x="386" y="132.4" class="t3 b wh" text-anchor="middle">1</text></g>
+<text x="406" y="125" class="t2 b">Operator guide</text>
+<text x="406" y="141" class="t3 mu">admit, release, roll back, respond</text>
+<path d="M500 150L500 164" class="l-n" marker-end="url(#docs-map-mk-n)"/>
+<rect x="366" y="164" width="268" height="44" rx="10" class="well"/>
+<g><circle cx="386" cy="186" r="11" class="f-engine"/><text x="386" y="190.4" class="t3 b wh" text-anchor="middle">2</text></g>
+<text x="406" y="183" class="t2 b">Infrastructure</text>
+<text x="406" y="199" class="t3 mu">OpenTofu stacks, first deployment</text>
+<path d="M500 280L500 296" class="l-n dash"/>
+<rect x="676" y="28" width="296" height="252" rx="14" class="card"/>
+<rect x="690" y="42" width="44" height="44" rx="11" class="well"/>
+<g class="ico c-n" transform="translate(702 54) scale(0.83)"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></g>
+<text x="746" y="61" class="t1">Change the App</text>
+<text x="746" y="79" class="t3 mu">Contributor</text>
+<rect x="690" y="106" width="268" height="44" rx="10" class="well"/>
+<g><circle cx="710" cy="128" r="11" class="f-engine"/><text x="710" y="132.4" class="t3 b wh" text-anchor="middle">1</text></g>
+<text x="730" y="125" class="t2 b">Architecture</text>
+<text x="730" y="141" class="t3 mu">flows, trust rules, state, security</text>
+<path d="M824 150L824 164" class="l-n" marker-end="url(#docs-map-mk-n)"/>
+<rect x="690" y="164" width="268" height="44" rx="10" class="well"/>
+<g><circle cx="710" cy="186" r="11" class="f-engine"/><text x="710" y="190.4" class="t3 b wh" text-anchor="middle">2</text></g>
+<text x="730" y="183" class="t2 b">Development</text>
+<text x="730" y="199" class="t3 mu">build, test, fixtures, docs checks</text>
+<path d="M824 208L824 222" class="l-n" marker-end="url(#docs-map-mk-n)"/>
+<rect x="690" y="222" width="268" height="44" rx="10" class="well"/>
+<g><circle cx="710" cy="244" r="11" class="f-engine"/><text x="710" y="248.4" class="t3 b wh" text-anchor="middle">3</text></g>
+<text x="730" y="241" class="t2 b">Module contracts</text>
+<text x="730" y="257" class="t3 mu">one for each package</text>
+<path d="M824 280L824 296" class="l-n dash"/>
+<rect x="28" y="296" width="944" height="52" rx="14" class="card"/>
+<g class="ico c-engine" transform="translate(46 310) scale(1)"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></g>
+<text x="86" y="318" class="t2"><tspan class="b">Engine user guide</tspan><tspan class="mu">  in the engine repository</tspan></text>
+<text x="86" y="336" class="t3 mu">The CLI, the policy file, and the statuses.</text>
+<path d="M560 306V338" class="hair"/>
+<g class="ico c-engine" transform="translate(580 310) scale(1)"><circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M6 8.2v7.6M18 15.8V9.5a3 3 0 00-3-3h-3.5M13.8 3.8l-2.6 2.7 2.6 2.7"/></g>
+<text x="620" y="318" class="t2"><tspan class="b">Action README</tspan><tspan class="mu">  in the Action repository</tspan></text>
+<text x="620" y="336" class="t3 mu">The workflow inputs and token permissions.</text>
+<text x="28" y="376" class="t3 fa">The other repositories own these facts. The App pages link to them.</text>
+</svg>
