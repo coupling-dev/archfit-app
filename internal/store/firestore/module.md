@@ -146,7 +146,7 @@ func New(c Config, tokens TokenSource, hc *http.Client) (store.Store, error)
 - **Balanced?**: yes. Only this package knows the API.
 - **Shared knowledge**: the document layout and REST subset above. Firestore keeps automatic single-field indexes
   on `tenant`; `DeleteTenant` and `Tenants` need them. No composite index and no TTL policy is needed. See
-  [Architecture](../../../docs/architecture.md#state).
+  [Architecture](../../../docs/architecture.md#state-and-races).
 
 ## Change Vectors
 
