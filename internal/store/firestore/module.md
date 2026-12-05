@@ -9,7 +9,7 @@
 This module is the persistent driver of the `Store` seam: Cloud Firestore in Native mode over the REST API v1.
 It keeps entitlements, admission records and publication leases across restarts and
 across all Cloud Run instances. Without it, the App runs only on `memory`, and a restart drops every lease and
-trial. The design rejects the Firestore SDK because of its dependencies (docs/tech-stack.md), so the driver uses
+trial. The design rejects the Firestore SDK because of its dependencies (docs/development.md), so the driver uses
 `net/http`.
 
 ## Functional Responsibilities
@@ -146,7 +146,7 @@ func New(c Config, tokens TokenSource, hc *http.Client) (store.Store, error)
 - **Balanced?**: yes. Only this package knows the API.
 - **Shared knowledge**: the document layout and REST subset above. Firestore keeps automatic single-field indexes
   on `tenant`; `DeleteTenant` and `Tenants` need them. No composite index and no TTL policy is needed. See
-  [Operations](../../../docs/design/cloud/operations.md#firestore).
+  [Architecture](../../../docs/architecture.md#state).
 
 ## Change Vectors
 

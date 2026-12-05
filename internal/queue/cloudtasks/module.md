@@ -8,7 +8,7 @@
 
 `cloudtasks` implements `queue.Queue` on Google Cloud Tasks: one `tasks.create` call with an HTTP target per
 `Enqueue`. It speaks the REST API over `net/http`, in line with the no-SDK rule of
-[tech stack](../../../docs/tech-stack.md). Without it, intake could only process webhooks inline, and a failed
+[development](../../../docs/development.md#dependencies). Without it, intake could only process webhooks inline, and a failed
 webhook would wait for the hourly sweep.
 
 ## Functional Responsibilities
