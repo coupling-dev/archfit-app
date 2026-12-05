@@ -36,10 +36,10 @@ The GitHub issue number identifies the request in Archfit.
 ## Install and set up
 
 For CLI installation, setup files, and your first feature pull request, use [Check pull requests on GitHub](https://github.com/coupling-dev/archfit/blob/main/docs/user-guide.md#check-pull-requests-on-github) in the Engine user guide.
-Archfit CLI v0.10.1 adds `archfit setup --publish`. Run bare setup to prepare local files or read progress.
+`archfit setup --publish` needs Archfit CLI 0.10.1 or later. Run bare setup to prepare local files or read progress.
 For workflow inputs, token permissions, and upload configuration, use the [Action workflow reference](https://github.com/coupling-dev/archfit-action#workflow).
 
-Install [Archfit Review](https://github.com/apps/archfit-review/installations/new) on the selected repository.
+Install the Archfit App (listed on GitHub as [Archfit Review](https://github.com/apps/archfit-review/installations/new)) on the selected repository. This guide calls it the App.
 If GitHub needs organization approval, send the installation request to an organization administrator.
 Review the policy and workflow in the setup pull request. Read the App comment for its current commit.
 If the App has no result, use [setup recovery](troubleshooting.md#recover-a-setup-result).
@@ -53,7 +53,7 @@ A different Action commit or image digest needs a matching manifest release. For
 
 ### Who the App serves
 
-The installation needs admission before the App can process events. An operator can admit the installed account to the beta. Until admission, the App shows a waiting page and does no checks.
+The installation needs admission before the App can process events. An operator can admit the installed account to the beta. Until admission, the App shows a page titled **Waiting to be admitted** and does no checks. This is not the `waiting` check status.
 Admission is per account. [Request beta access](https://github.com/coupling-dev/archfit/issues/new?template=beta-access.yml) for the account that owns the repository.
 The form creates a public issue. Do not write an email address, a token, or a password in it. Do not write the name of a private repository. The repository name is optional.
 Admission grants neither repository access nor policy ownership.
@@ -113,7 +113,7 @@ If a new push supersedes it, read the new result before requesting again.
 | --- | --- |
 | Pass | Continue normal review on the checked commit. |
 | Fail | Fix the error or request an owner decision where the record permits it. Advisory failures report a neutral check. |
-| Waiting | Open the named request. Required mode can wait when requests cover all errors. |
+| Waiting | Open the named request. Only required mode sets `waiting`, when open requests cover all errors. The `archfit/gate` check shows in progress, which blocks the merge, and the title names who to wait for. Advisory mode keeps the neutral fail and names the requests. For the general meaning, see [Statuses](https://github.com/coupling-dev/archfit/blob/main/docs/user-guide.md#statuses). |
 | Unknown | Read the reason and restore the named input or authority. Only a verified advisory report without a verdict can be neutral outside unguarded setup. |
 | Unverifiable upload | Resolve the identity, digest, workflow, or target mismatch. The check requires action in either mode. |
 
