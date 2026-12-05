@@ -64,4 +64,4 @@ Then the App checks each pull request. To block a merge on a failing check, [mak
 The hosted App is at [app.coupling.dev](https://app.coupling.dev). It runs on Google Cloud in `europe-west1`.
 The [operator guide](docs/operator-guide.md) covers admission, releases, and incidents. The [architecture](docs/architecture.md) explains how the App works inside.
 
-[User guide](docs/user-guide.md) · [Operator guide](docs/operator-guide.md) · [Architecture](docs/architecture.md) · [Development](docs/development.md) · [Infrastructure](infra/README.md) · [License](LICENSE)
+[User guide](docs/user-guide.md) · [Operator guide](docs/operator-guide.md) · [Architecture](docs/architecture.md) · [Development](docs/development.md) · [Configuration](docs/configuration.md) · [Infrastructure](infra/README.md) · [License](LICENSE)

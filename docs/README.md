@@ -5,7 +5,7 @@ Start with the path for your role. Each page owns its facts, and the other pages
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/docs-map-dark.svg">
-    <img src="assets/docs-map-light.svg" alt="Three readers each follow a path through the pages. An admin, owner, or author who uses the App reads Install and set up, Answer a request, and Troubleshooting in the user guide. An operator reads the operator guide, then the infrastructure runbook. A contributor reads the architecture, then development, then the module contracts. The engine user guide owns the CLI, the policy file, and the statuses. The Action README owns the workflow inputs." width="900">
+    <img src="assets/docs-map-light.svg" alt="Three readers each follow a path through the pages. An admin, owner, or author who uses the App reads Install and set up, Answer a request, and Troubleshooting in the user guide. An operator reads the operator guide, then the infrastructure runbook, then the configuration reference. A contributor reads the architecture, then development, then the module contracts. The engine user guide owns the CLI, the policy file, and the statuses. The Action README owns the workflow inputs." width="900">
   </picture>
 </p>
 
@@ -29,6 +29,7 @@ The [Action workflow reference](https://github.com/coupling-dev/archfit-action#w
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | [Operator guide](operator-guide.md)  | Admit accounts, confirm a first passkey, release, roll back, watch alerts, and respond to an incident. |
 | [Infrastructure](../infra/README.md) | Plan and apply the OpenTofu stacks, and do the first deployment.                                       |
+| [Configuration](configuration.md)    | Look up the roles, the environment variables, and the settings of a worker call.                       |
 
 ## Change the App
 

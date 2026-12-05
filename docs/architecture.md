@@ -3,7 +3,7 @@
 The Archfit App is a GitHub App. It receives engine results, publishes pull request feedback, and controls changes to the repository policy.
 The engine runs in the customer's GitHub Actions workflow. The App uses GitHub and its own store as authorities. An uploaded result stays a claim of the workflow that sent it.
 
-This page is for contributors. Owners use the [user guide](user-guide.md), and operators use the [operator guide](operator-guide.md).
+This page explains how the parts fit, and why. It is for contributors. Owners use the [user guide](user-guide.md), and operators use the [operator guide](operator-guide.md). [Configuration](configuration.md) gives each setting.
 The [module contracts](../internal/module.md) define the behavior of each package. The [Archfit 4 design](https://github.com/coupling-dev/archfit/blob/60fc669966efa08c288fe40d0ad0007bd0e9a5fd/docs/plans/20261110-archfit-4-architecture-change-control.md) gives the design intent.
 
 ## System context
@@ -36,16 +36,13 @@ Secret Manager and Cloud Logging serve both services.
 | `internal/store`   | Gives transactional state, in memory or in Firestore.                                   |
 | `internal/queue`   | Hands webhook work to the worker: inline in one process, or through Cloud Tasks.        |
 
-Both Cloud Run services run the same image. `ARCHFIT_ROLE` selects the routes and the secrets:
+Both Cloud Run services run the same image. The role of a process selects its routes and its secrets:
 
-| Role     | Routes                                                                                                             | Secrets                                                          |
-| -------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| `public` | `/health`, `/ready`, `POST /webhooks/github`, `POST /v1/reports`, OAuth, the UI and its APIs. Never `/internal/*`. | App key, webhook secret, OAuth secret, cookie key, Anthropic key |
-| `worker` | `POST /internal/webhooks`, `POST /internal/grants`, `POST /internal/sweep`. Never the UI or the upload.            | App key, webhook secret, operator token                          |
-| `all`    | Every route in one process, with inline webhook work. Local runs and tests only.                                   | All                                                              |
+- **`public`** serves GitHub, the browser, and the uploads. It never serves `/internal/*`.
+- **`worker`** does the webhook work, the grants, and the sweep. It never serves the UI or the upload.
+- **`all`** serves every route in one process, with inline webhook work. It is for local runs and tests only.
 
-A role never reads a secret outside its row, even when the variable is set. A missing secret of its own row stops the startup.
-The removed onboarding, discovery, overview, findings, graph, and pull-graph APIs return HTTP 404 with no repository access.
+Each role reads only its own secrets. [Roles](configuration.md#roles) lists the routes and the secrets of each role. The page routes of the web app are in [Development](development.md#ui-routes).
 
 ## Flows
 
@@ -62,12 +59,8 @@ The upload is synchronous on the public service, because the Action waits for th
 6. It publishes `archfit/gate` on the commit, under a publication lease.
 
 The envelope and the result are claims. The App compares them with GitHub, the locked manifest, and the protected inputs. It does not prove that the analysis is correct.
-Invalid payloads, mismatches, unsupported events, and forks become `unknown`, never neutral or skipped. Stale attempts and moved heads are refused.
-A balance names its inputs, and a coupling error past the surface names that surface. A result of engine v4.0.0, whose balance has no inputs, is refused. See the [result contract](../internal/wire/result/module.md).
-An HTTP 200 answer means that the App accepted the upload, not that the check passed.
-
-For a merge group upload, the App reads the queue of the default branch through GitHub and looks for the group commit. The name of the queue branch proves nothing.
-If GitHub no longer lists the commit in the queue, the upload gets `409 stale_group`. See the [ingest binding](../internal/gate/ingest/bind.go).
+Invalid payloads, mismatches, unsupported events, and forks become `unknown`, never neutral or skipped. Stale attempts and moved heads are refused. An HTTP 200 answer means that the App accepted the upload, not that the check passed.
+The [ingest contract](../internal/gate/ingest/module.md) gives the binding of merge groups and stale attempts. The [result contract](../internal/wire/result/module.md) gives the results that the App reads.
 
 ### Webhook
 
@@ -81,41 +74,33 @@ If GitHub no longer lists the commit in the queue, the upload gets `409 stale_gr
 GitHub closes a webhook connection after 10 s and does not redeliver by itself. So intake only verifies and queues, and the worker does the work.
 
 - A task carries GitHub's own body and headers. The worker checks the signature again, so the queue is not trusted, and the two services share no App-defined contract.
-- The gate half and the control half are separate tasks, selected by the header `X-Archfit-Half`. A control failure never blocks or repeats gate work.
-- Task names are `<delivery ID>_gate` and `<delivery ID>_control`. Cloud Tasks refuses a name for up to 24 hours after the task ran, so a redelivery inside that window is a duplicate.
-- Intake answers `202` only when both tasks are in the queue. If an enqueue fails, intake answers `503` and logs an error. No inline fallback runs.
-- The adapter caps a body at 900 KiB, below the Cloud Tasks task-size limit.
+- The gate half and the control half are separate tasks. A control failure never blocks or repeats gate work.
+- A task name is the delivery ID and the half. Cloud Tasks refuses a name for up to 24 hours after the task ran, so a redelivery inside that window is a duplicate.
+- Intake answers `202` only when both tasks are in the queue. If an enqueue fails, intake answers `503`. No inline fallback runs.
 - A transient error answers 5xx, and the queue retries for about 2 hours. A permanent error answers success and is logged.
-- Setup rechecks hold a 10-minute lease for each pull request. A busy lease returns a retryable error.
+
+The [Cloud Tasks contract](../internal/queue/cloudtasks/module.md) gives the task format and its limits.
 
 ### Requests and answers
 
-An author or a collaborator with write or admin permission can comment `/archfit request <reason>`.
-Only the App whose base URL is the `endpoint` input of the Action, in `.github/workflows/archfit.yaml` on the default branch, answers. Another App on the same repository stays silent and logs why.
-A workflow without an `endpoint` sends nothing, so no App answers. An `endpoint` written as an expression cannot be compared, and the App answers.
-
-The App uses the current pull record and the `archfit-result` artifact that matches its recorded digest. It creates or joins a request for each eligible error. A matching deny rule answers instead.
-A request that the CLI files as an issue can also become a request. Its measurements are marked **as reported**.
+An author or a collaborator with write or admin permission comments `/archfit request <reason>`.
+The App reads the current pull record, and the `archfit-result` artifact that matches its recorded digest. It creates or joins a request for each eligible error. A matching deny rule answers instead.
 In required mode, a failed result becomes `waiting` only when open requests cover all its errors.
 
-An owner previews and answers an open request. Each answer changes the policy as [policy3](../internal/wire/policy3/answer.go) defines:
+Only the App whose base URL is the `endpoint` input of the workflow on the default branch answers. So two Apps on one repository never both answer.
+A workflow without an `endpoint` gets no answer. An `endpoint` written as an expression cannot be compared, and the App answers.
 
-- Approve adds the dependency to `depends_on`, or changes the rule. Approve-until adds a dated exception.
-- Declare-public and declare-model add the requested package to `public` or `model` of the target. They answer a use past the surface, which is never approved as such.
-- Reject adds a deny rule with `instead`. It answers later requests for the same change.
-
-Each answer that loosens the policy needs a passkey assertion bound to the request, the answer, and the digest of the change. Reject needs none.
-A recorded answer joins the other answers on `archfit/policy`. The App checks the head, the files, and the digest of the proposal before it sets its check and tries the merge.
-Merge-later leaves the proposal open. A recorded answer does not prove that GitHub merged the proposal.
+Each answer that loosens the policy needs a passkey assertion, bound to the request, the answer, and the digest of the change. Reject needs none.
+The answers join on the `archfit/policy` pull request. The App checks its head, its files, and its digest before it sets the check and tries the merge. A recorded answer does not prove that GitHub merged the proposal.
+[Answer a request](user-guide.md#answer-a-request) gives each answer and its policy change, as [policy3](../internal/wire/policy3/answer.go) defines it.
 
 ### Approvals and re-check
 
 An administrator's first approval starts change control. Later owner approvals are recorded for one change, and used once when the matching proposal merges.
-A policy push outside this flow puts the repository outside the flow and opens an issue. Checks are `unknown` until an owner confirms or reverts the policy.
-A changed workflow also needs an owner action, except a change of only an approved Action ref.
-A combined approval of a pull request that changes the policy and the workflow passes the check on that head only. Its merge uses the workflow approval, not the policy change. The repository is outside the flow until an owner confirms the policy.
+A policy push outside this flow puts the repository outside the flow, and opens an issue. Checks are `unknown` until an owner confirms or reverts the policy.
+A workflow change also needs an owner approval, except a change of only the Action ref to an accepted release. See [Owner actions](user-guide.md#owner-actions).
 
-After a proposal merges, the App refreshes the affected pull requests. It asks for a re-run only of the latest completed run of the live head when all these are true:
+After a proposal merges, the App refreshes the affected pull requests. It asks for a re-run of the latest completed run of the live head only when both these are true:
 
 - The run is younger than 30 days, and it read the tip of the target.
 - The target changed only in `.archfit.yaml` since the base of the event.
@@ -124,32 +109,16 @@ A run in progress is left alone. Otherwise the App tries an expected-head branch
 
 ### Sweep
 
-Cloud Scheduler calls `POST /internal/sweep` on the worker at minute 0 of each hour (UTC).
-The sweep is the recovery path for lost webhooks, changed protected refs, missed uninstalls, and work that a bad release dropped. It reconciles from GitHub state. It does not replay events.
-It reconciles policy pushes and proposals, withdraws stale results, handles missing uploads and re-checks, and warns about or enforces expired exceptions. It never turns unreadable evidence into a pass.
+Cloud Scheduler calls `POST /internal/sweep` on the worker each hour. The sweep is the recovery path for lost webhooks, changed protected refs, missed uninstalls, and work that a bad release dropped.
+It reconciles from GitHub state, and does not replay events. It never turns unreadable evidence into a pass.
+It reconciles policy pushes and proposals, withdraws stale results, handles missing uploads and re-checks, and enforces expired exceptions. It also opens and closes the expiry and drift issues. See [Expiry and drift](user-guide.md#expiry-and-drift).
 
-An exception holds through its date, in UTC calendar days. The App opens an `archfit-expiry` issue from seven days before the date.
-After the date, the sweep withdraws an old result and asks for a fresh run when it can. Otherwise it publishes the expired-exception failure.
-An accepted default-branch result can also keep an `archfit-drift` issue. Unread evidence is not clean.
+### Grants and worker calls
 
-### Grant
+An operator grants access through the operator queue, never through the public service. The worker checks the operator token, then writes the account record and its entitlement in one transaction.
+[Routine work](operator-guide.md#routine-work) gives the grant task.
 
-An operator adds a task to the operator queue. The worker checks the operator token, then writes the account record and its entitlement in one transaction.
-The task body is JSON `{"installation_id": <id>, "until": "<RFC 3339>"}`, with the header `X-Archfit-Operator: Bearer <operator token>`.
-
-### Worker routing
-
-Each caller of the worker has one route. Terraform pins it at the queue level (`uriOverride`, enforced):
-
-| Caller          | Worker route              | Rate and retries                                               |
-| --------------- | ------------------------- | -------------------------------------------------------------- |
-| Webhook queue   | `POST /internal/webhooks` | 5/s, 10 at a time. Retries for 2 hours, backoff 10 s to 600 s. |
-| Operator queue  | `POST /internal/grants`   | 1/s, 1 at a time. 5 attempts in 1 hour.                        |
-| Cloud Scheduler | `POST /internal/sweep`    | Hourly. No body and no secret.                                 |
-
-Each caller sends an OIDC token of the invoker service account, with the worker URL as its audience.
-`ARCHFIT_WORKER_URL` is that URL with no trailing `/`. `ARCHFIT_INVOKER` is the e-mail of the invoker. The App refuses a worker request whose token has another audience or another e-mail.
-A webhook task names the invoker in its own `oidcToken`, so the public service account needs `roles/iam.serviceAccountUser` on the invoker account.
+Each caller of the worker has one route, and Terraform pins it at the queue. [Worker protection](#worker-protection) gives the guards, and [Worker calls](configuration.md#worker-calls) gives the identity settings.
 
 ## Trust rules
 
@@ -161,26 +130,6 @@ A webhook task names the invoker in its own `oidcToken`, so the public service a
 
 The check conclusion of each status is in [Pull request and comment](user-guide.md#pull-request-and-comment). `AGENTS.md` names the two cases of `unknown` that are neutral.
 
-## UI routes
-
-The shell serves these routes. Repository pages need sign-in. Each page reads its data from an authorized API, not from the shell.
-The repository prefix is `/r/{owner}/{repo}`, and its API prefix is `/api/repos/{owner}/{repo}`. `/repos` is an unknown page, not an alias.
-
-| Page route                    | Data and actions                                                                                                                                              |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                           | The owner queue from `GET /api/owner-actions`, and the first-run state from `GET /api/repos`. Sign-in or admission state when needed.                         |
-| `/repositories`               | The repository list from `GET /api/repos` and its settings probe.                                                                                             |
-| `/admin`                      | Installation administration and first-passkey confirmations, for operators only.                                                                              |
-| Prefix                        | Home reads `/home`. Before the first approval, the state is `advisory` when an advisory policy and the workflow are on the default branch, else `not_set_up`. |
-| Prefix + `/policy`            | Reads `/policy`. `?edit=1` opens the YAML editor, which previews and submits through the `/policy/edit` endpoints.                                            |
-| Prefix + `/requests/{number}` | Reads `/requests/{number}` and its previews. Owner answers use its answer endpoints.                                                                          |
-| Prefix + `/pull/{number}`     | Reads `/pulls/{number}`. The page and the GitHub comment use the same feedback model.                                                                         |
-| Prefix + `/passkeys`          | Reads and manages the passkeys of the user through the `/passkeys` endpoints.                                                                                 |
-| Prefix + `/owner/{action}`    | Reads `/owner/{action}/view`, and submits the first-policy, workflow, confirm, or revert action.                                                              |
-
-A page route does not prove that its API is available. A fresh upload, not a page load, gives a new result.
-The [UI contract](../internal/control/ui/module.md) has the API details.
-
 ## State
 
 - One Firestore database in Native mode holds all state, behind the `Store` seam. The store is partitioned by installation, and every key carries its tenant.
@@ -189,13 +138,7 @@ The [UI contract](../internal/control/ui/module.md) has the API details.
 - `CompareAndSwapAll` writes several keys of one tenant in one commit, each under a precondition on what it read. Related records and indexes change together.
 - `CompareAndSwap` on one key commits under the document's `updateTime` precondition, or with `exists=false`. It holds across all instances.
 
-The Firestore driver ([`store/firestore`](../internal/store/firestore/module.md)) uses the REST API over `net/http`, with the service account token from the metadata server.
-Its layout is one collection, `kv`, with one document for each key. A document has `tenant` (integer) and `value` (bytes). The document ID is the tenant and the hex form of the key.
-
-- The driver needs only the automatic single-field indexes on `tenant`. The uninstall and the sweep query it, so never exempt it.
-- `value` is exempt from single-field indexes. No query reads it, and writes cost less.
-- No TTL policy: the App stores no timestamp field. An expired publication lease stays as one small document for each head, until the next lease on that head or the uninstall.
-- Daily backups keep 7 days. A restore makes a new database and never overwrites the live one.
+The Firestore driver uses the REST API over `net/http`, with the service account token from the metadata server. The [driver contract](../internal/store/firestore/module.md) gives its document layout and its indexes.
 
 During a rollout, two revisions run at the same time. Each change of a stored format must stay readable by the previous revision.
 A rollback does not undo stored data or GitHub policy changes. The `v4/` key space keeps the older gate and the Archfit 4 gate apart.
@@ -207,6 +150,7 @@ Retries, duplicates, and two services make races more likely than in one process
 - **Account state.** Account writes its record and the entitlement together, with one `CompareAndSwapAll` from the bytes it read. A concurrent writer makes the swap fail. Account reads again and applies its change on top, so a grant is never lost.
 - **Publications of one head.** Each write to GitHub for one head (an upload, a sweep repair, the pending check, and the waiver notice) holds a lease in the store, keyed by installation and head SHA. The holder reads the check, compares the receipts, and writes. An older publication cannot overwrite a newer one, and a late pending check cannot replace a verdict. A store error writes nothing.
 - **Lease timing.** A lease lasts 60 seconds. The holder stops its own work 10 seconds before that. A call that fails after it sent a request to GitHub keeps the lease until it expires. An upload reads its inputs again inside the lease, and writes nothing when they changed.
+- **Setup rechecks.** A setup recheck holds a 10-minute lease for each pull request. A busy lease returns a retryable error, and the queue retries.
 
 **Remaining limit.** A request that GitHub applies more than 10 seconds after the holder's deadline can land after another instance took over. The last write wins until the next sweep.
 For this reason the pending gate check on webhooks is not created ([open decision 1](#open-decisions)). Branch protection already blocks a merge while a required check is missing, and GitHub shows it as "Expected".
@@ -271,7 +215,7 @@ The public service turns its invoker check off and has no `allUsers` invoker gra
 - Secret Manager holds every secret. Each service mounts only the secrets of its role, as files, and each revision pins its versions.
 - Values never enter Terraform state, environment variables, images, logs, or task payloads. The exception is the operator token in a grant task, until the task runs.
 - For the beta, the App private key is in Secret Manager and in App memory. The move to Cloud KMS signing is local to `internal/github/auth`, which signs JWTs without a library.
-- State and backups stay in `europe-west1`. An uninstall deletes the state of the tenant, and the sweep catches a missed uninstall. Backups keep deleted data for up to 7 days.
+- State and backups stay in `europe-west1`. An uninstall deletes the state of the tenant, and the sweep catches a missed uninstall. Daily backups keep deleted data for up to 7 days.
 - Google-managed encryption at rest protects the state. Reports, checks, and comments stay on GitHub. Assist prompts go to Anthropic only after consent.
 
 ### Supply chain
@@ -286,38 +230,6 @@ Known gaps:
 - The App private key is in memory until KMS signing exists.
 - Without a Google Cloud Organization, no central policy prevents service account key creation. The [project guardrails](operator-guide.md#project-guardrails) and the alert make up for it.
 - The `Dockerfile` pins its base images by tag, not by digest. CI runs no vulnerability scan.
-
-## Configuration
-
-The App reads environment variables, not a `.env` file. Secret variables name files: they never hold the value. See [`.env.example`](../.env.example).
-
-| Variable                                      | Meaning                                                                                                  |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `ARCHFIT_ADDR`                                | Listen address. Default `:8080`.                                                                         |
-| `ARCHFIT_BASE_URL`                            | Public URL and OIDC audience, with no trailing `/`. Production: `https://app.coupling.dev`.              |
-| `ARCHFIT_GITHUB_APP_ID`                       | GitHub App ID.                                                                                           |
-| `ARCHFIT_GITHUB_PRIVATE_KEY_FILE`             | File of the GitHub App private key.                                                                      |
-| `ARCHFIT_GITHUB_WEBHOOK_SECRET_FILE`          | File of the webhook secret.                                                                              |
-| `ARCHFIT_GITHUB_WEBHOOK_SECRET_PREVIOUS_FILE` | Optional. File of the previous webhook secret, only during a rotation. Both secrets are accepted.        |
-| `ARCHFIT_GITHUB_OAUTH_CLIENT_ID`              | OAuth client ID. The `worker` role does not use it.                                                      |
-| `ARCHFIT_GITHUB_OAUTH_SECRET_FILE`            | File of the OAuth client secret. The `worker` role does not read it.                                     |
-| `ARCHFIT_COOKIE_KEY_FILE`                     | File of the 32-byte session cookie key. The `worker` role does not read it.                              |
-| `ARCHFIT_OPERATOR_TOKEN_FILE`                 | File of the bearer token of the operator routes. The `public` role does not read it.                     |
-| `ARCHFIT_STORE`                               | `memory` (default) or `firestore`.                                                                       |
-| `ARCHFIT_FIRESTORE_PROJECT`                   | Google Cloud project ID. Required with `firestore`. A missing or invalid value stops the startup.        |
-| `ARCHFIT_FIRESTORE_DATABASE`                  | Firestore database ID. Empty selects `(default)`, the only database in the free quota.                   |
-| `FIRESTORE_EMULATOR_HOST`                     | Emulator `host:port`. Plain HTTP, no credentials, and one warning at startup. Never set it on Cloud Run. |
-| `ARCHFIT_ROLE`                                | `all` (default), `public`, or `worker`.                                                                  |
-| `ARCHFIT_QUEUE`                               | `inline` for the local `all` role (default). `public` needs `cloudtasks`. `worker` never queues.         |
-| `ARCHFIT_TASKS_QUEUE`                         | `projects/<p>/locations/<l>/queues/<q>`, for `cloudtasks`.                                               |
-| `ARCHFIT_WORKER_URL`                          | Worker service URL and token audience, with no trailing `/`. For `cloudtasks` and the `worker` role.     |
-| `ARCHFIT_INVOKER`                             | Service account e-mail of the queue and Scheduler calls. For `cloudtasks` and the `worker` role.         |
-| `ARCHFIT_APPROVED_ACCOUNTS`                   | Comma-separated logins served without operator admission. Default `alexei-led,vladikk,coupling-dev`.     |
-| `ARCHFIT_OPERATORS`                           | Comma-separated GitHub user IDs of the operators. Default `1898375,1788671`.                             |
-| `GOOGLE_CLOUD_PROJECT`                        | Optional. Project ID of the log trace field. Empty: log lines name no trace.                             |
-| `K_REVISION`                                  | Set by Cloud Run. Written as `revision` on every log line.                                               |
-
-The runtime stack sets these values for production. See [Settings](../infra/README.md#settings).
 
 ## Design choices
 

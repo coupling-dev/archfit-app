@@ -58,7 +58,7 @@ Each service mounts only the secrets that its account can read. The data stack s
 Both services also get `ARCHFIT_BASE_URL=https://app.coupling.dev`, `ARCHFIT_GITHUB_APP_ID`, `ARCHFIT_GITHUB_OAUTH_CLIENT_ID`, `ARCHFIT_STORE=firestore`, `ARCHFIT_FIRESTORE_PROJECT=coupling-dev-510710`, `ARCHFIT_WORKER_URL`, `ARCHFIT_INVOKER`, and `GOOGLE_CLOUD_PROJECT`.
 `ARCHFIT_WORKER_URL` is the deterministic URL `https://archfit-worker-335297348272.europe-west1.run.app`. The queues and the Scheduler use it as the target and the token audience, so all of them name one string.
 The worker does not get the Anthropic key: only the public service calls the LLM. Each service runs 0 to 2 instances with 1 vCPU and 512 MiB, and CPU only during requests.
-The [configuration table](../docs/architecture.md#configuration) gives the meaning of each variable.
+[Configuration](../docs/configuration.md) gives the meaning of each variable.
 
 When you narrow secret access in an existing deployment, remove the unused mounts from the serving worker revisions before you revoke their IAM grants.
 Old revisions and rollback targets can still reference those secrets and fail to start after access is revoked. Review this as a staged data and runtime change. Do not apply the data stack alone first.

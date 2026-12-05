@@ -260,10 +260,12 @@ The budget alerts are on the billing account. A metric-absence condition fires o
 | Stop all intake       | Turn off the App webhook, and close the ingress of the public service. The sweep repairs the gap later.                                                                        |
 | Run the sweep now     | `gcloud scheduler jobs run archfit-sweep --location=europe-west1 --project=coupling-dev-510710`                                                                                |
 | Replay webhook work   | Run the sweep. Cloud Tasks refuses a GitHub redelivery for 24 hours, because the task name repeats.                                                                            |
-| Grant or clear access | Through the operator queue only. The token never appears on a command line.                                                                                                    |
+| Grant or clear access | Add a task to the `archfit-operator` queue only. The token never appears on a command line.                                                                                    |
 | Rotate a secret       | See [Rotate a secret](#rotate-a-secret).                                                                                                                                       |
 | Restore Firestore     | Restore a backup into a new database. Fix single keys, or point the services at the new database.                                                                              |
 | Change scale or cost  | Change the warm instances, the instance cap, the queue rate, or the log exclusions.                                                                                            |
+
+A grant task has the body `{"installation_id": <id>, "until": "<RFC 3339>"}` and the header `X-Archfit-Operator: Bearer <operator token>`.
 
 GitHub does not redeliver a failed webhook by itself. Read the failed delivery before you redeliver it, or run the sweep. An oversized payload needs investigation, not a new delivery.
 
