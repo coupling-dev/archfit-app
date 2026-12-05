@@ -11,7 +11,7 @@ dist/
 # Local agent, editor, and OS state.
 .pi/
 .claude/
-# revmux review archive (agent transcripts); .revmux/profile.md stays tracked.
+# revmux review archive (agent transcripts).
 .revmux/tasks/
 .idea/
 .vscode/
