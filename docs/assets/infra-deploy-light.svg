@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 420" width="1000" height="420" role="img" aria-labelledby="t d">
+<title id="t">The first deployment, in six phases</title><desc id="d">The first deployment in six phases, in order. Steps 0 to 2: sign in as the owner, compare the APIs, quotas, and alerts with the code, and create the state bucket. Step 3: plan and apply the data stack, with 41 to import, 34 to add, and 0 to destroy. Steps 4 to 6: verify the domain, register the GitHub App with its webhook inactive, and add each secret value. Steps 6b to 8: build the App image, apply the runtime stack with 19 to add, and add the DNS records. Step 9: compare the Workload Identity outputs, and run the first release. Steps 10 and 11: resume processing, turn on the webhook, and verify. Stop at any destroy, or at a change to a real setting.</desc>
+<style>
+.fig{--stage:#f6f8fa;--card:#ffffff;--well:#eaeef2;--ink:#1f2328;--muted:#59636e;--faint:#66707b;--line:#d1d9e0;--strong:#8c959f;--engine-soft:#ddf4ff;--engine-line:#54aeff;--engine-solid:#0969da;--engine-ink:#0550ae;--app-soft:#fbefff;--app-line:#c297ff;--app-solid:#8250df;--app-ink:#6639ba;--ok-soft:#dafbe1;--ok-line:#4ac26b;--ok-solid:#1a7f37;--ok-ink:#116329;--bad-soft:#ffebe9;--bad-line:#ff8182;--bad-solid:#cf222e;--bad-ink:#a40e26;--warn-soft:#fff8c5;--warn-line:#d4a72c;--warn-solid:#9a6700;--warn-ink:#7d4e00;--mute-soft:#eaeef2;--mute-line:#d1d9e0;--mute-solid:#59636e;--mute-ink:#59636e;--y1:#f8fbfe;--y1e:#c9def7;--y2:#eef4fc;--y2e:#b0cff3;--y3:#e1edfb;--y3e:#93bdef;--y4:#d0e3f8;--y4e:#70a8ea;--y5:#bad5f5;--y5e:#4e93e4;--y6:#0969da;--y6e:#0969da}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+@keyframes infra-deploy-a1{0%{opacity:0}2.31%{opacity:1}13.85%{opacity:1}16.15%{opacity:0}100%{opacity:0}}
+.fig .infra-deploy-a1{animation:infra-deploy-a1 13s linear infinite}
+@keyframes infra-deploy-a2{0%{opacity:0}15.38%{opacity:0}17.69%{opacity:1}29.23%{opacity:1}31.54%{opacity:0}100%{opacity:0}}
+.fig .infra-deploy-a2{animation:infra-deploy-a2 13s linear infinite}
+@keyframes infra-deploy-a3{0%{opacity:0}30.77%{opacity:0}33.08%{opacity:1}44.62%{opacity:1}46.92%{opacity:0}100%{opacity:0}}
+.fig .infra-deploy-a3{animation:infra-deploy-a3 13s linear infinite}
+@keyframes infra-deploy-a4{0%{opacity:0}46.15%{opacity:0}48.46%{opacity:1}60%{opacity:1}62.31%{opacity:0}100%{opacity:0}}
+.fig .infra-deploy-a4{animation:infra-deploy-a4 13s linear infinite}
+@keyframes infra-deploy-a5{0%{opacity:0}61.54%{opacity:0}63.85%{opacity:1}75.38%{opacity:1}77.69%{opacity:0}100%{opacity:0}}
+.fig .infra-deploy-a5{animation:infra-deploy-a5 13s linear infinite}
+@keyframes infra-deploy-a6{0%{opacity:0}76.92%{opacity:0}79.23%{opacity:1}90.77%{opacity:1}93.08%{opacity:0}100%{opacity:0}}
+.fig .infra-deploy-a6{animation:infra-deploy-a6 13s linear infinite}
+@keyframes infra-deploy-a7{0%{transform:translate(324px,110px);opacity:0}12.3%{transform:translate(324px,110px);opacity:0}13.38%{transform:translate(324px,110px);opacity:1}16.23%{transform:translate(352px,110px);opacity:1}17.32%{transform:translate(352px,110px);opacity:0}27.68%{transform:translate(648px,110px);opacity:0}28.77%{transform:translate(648px,110px);opacity:1}31.62%{transform:translate(676px,110px);opacity:1}32.7%{transform:translate(676px,110px);opacity:0}43.07%{transform:translate(824px,172px);opacity:0}44.15%{transform:translate(824px,172px);opacity:1}44.21%{transform:translate(824px,185px);opacity:1}44.22%{transform:translate(823.5px,188.5px);opacity:1}44.23%{transform:translate(822px,191px);opacity:1}44.25%{transform:translate(819.5px,192.5px);opacity:1}44.26%{transform:translate(816px,193px);opacity:1}46.89%{transform:translate(184px,193px);opacity:1}46.91%{transform:translate(180.5px,193.5px);opacity:1}46.92%{transform:translate(178px,195px);opacity:1}46.93%{transform:translate(176.5px,197.5px);opacity:1}46.95%{transform:translate(176px,201px);opacity:1}47%{transform:translate(176px,214px);opacity:1}48.08%{transform:translate(176px,214px);opacity:0}58.45%{transform:translate(324px,276px);opacity:0}59.54%{transform:translate(324px,276px);opacity:1}62.38%{transform:translate(352px,276px);opacity:1}63.47%{transform:translate(352px,276px);opacity:0}73.84%{transform:translate(648px,276px);opacity:0}74.92%{transform:translate(648px,276px);opacity:1}77.77%{transform:translate(676px,276px);opacity:1}78.85%{transform:translate(676px,276px);opacity:0}100%{transform:translate(676px,276px);opacity:0}}
+.fig .infra-deploy-a7{animation:infra-deploy-a7 13s linear infinite}
+</style>
+<defs><pattern id="infra-deploy-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="infra-deploy-mk-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-n" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="419" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="418" rx="15.5" fill="url(#infra-deploy-dots)"/>
+<rect x="28" y="48" width="296" height="124" rx="14" class="card"/>
+<g><circle cx="52" cy="74" r="11" class="f-engine"/><text x="52" y="78.4" class="t3 b wh" text-anchor="middle">1</text></g>
+<text x="72" y="79" class="t1">Prepare</text>
+<g transform="translate(223 62)"><g><rect x="0" y="0" width="87" height="24" rx="12" class="card"/><text x="43.5" y="16.2" class="t3 m" text-anchor="middle">steps 0–2</text></g></g>
+<text x="44" y="106" class="t3 mu"><tspan x="44" dy="0">Sign in as the owner. Compare the APIs,</tspan><tspan x="44" dy="16">quotas, and alerts with the code. Create the</tspan><tspan x="44" dy="16">state bucket.</tspan></text>
+<path d="M324 110L352 110" class="l-n" marker-end="url(#infra-deploy-mk-n)"/>
+<rect x="352" y="48" width="296" height="124" rx="14" class="card"/>
+<g><circle cx="376" cy="74" r="11" class="f-engine"/><text x="376" y="78.4" class="t3 b wh" text-anchor="middle">2</text></g>
+<text x="396" y="79" class="t1">Data stack</text>
+<g transform="translate(569 62)"><g><rect x="0" y="0" width="65" height="24" rx="12" class="card"/><text x="32.5" y="16.2" class="t3 m" text-anchor="middle">step 3</text></g></g>
+<text x="368" y="106" class="t3 mu"><tspan x="368" dy="0">Plan: 41 to import, 34 to add, 0 to destroy.</tspan><tspan x="368" dy="16">Apply the saved plan. Plan again: No changes.</tspan></text>
+<path d="M648 110L676 110" class="l-n" marker-end="url(#infra-deploy-mk-n)"/>
+<rect x="676" y="48" width="296" height="124" rx="14" class="card"/>
+<g><circle cx="700" cy="74" r="11" class="f-engine"/><text x="700" y="78.4" class="t3 b wh" text-anchor="middle">3</text></g>
+<text x="720" y="79" class="t1">GitHub, secrets</text>
+<g transform="translate(871 62)"><g><rect x="0" y="0" width="87" height="24" rx="12" class="card"/><text x="43.5" y="16.2" class="t3 m" text-anchor="middle">steps 4–6</text></g></g>
+<text x="692" y="106" class="t3 mu"><tspan x="692" dy="0">Verify coupling.dev. Register the GitHub App,</tspan><tspan x="692" dy="16">with its webhook inactive. Add each secret</tspan><tspan x="692" dy="16">value.</tspan></text>
+<path d="M824 172L824 184Q824 193 815 193L185 193Q176 193 176 202L176 214" class="l-n" marker-end="url(#infra-deploy-mk-n)"/>
+<rect x="28" y="214" width="296" height="124" rx="14" class="card"/>
+<g><circle cx="52" cy="240" r="11" class="f-engine"/><text x="52" y="244.4" class="t3 b wh" text-anchor="middle">4</text></g>
+<text x="72" y="245" class="t1">Runtime stack</text>
+<g transform="translate(215 228)"><g><rect x="0" y="0" width="95" height="24" rx="12" class="card"/><text x="47.5" y="16.2" class="t3 m" text-anchor="middle">steps 6b–8</text></g></g>
+<text x="44" y="272" class="t3 mu"><tspan x="44" dy="0">Build the App image. Plan and apply runtime: 19</tspan><tspan x="44" dy="16">to add. Add the DNS records.</tspan></text>
+<path d="M324 276L352 276" class="l-n" marker-end="url(#infra-deploy-mk-n)"/>
+<rect x="352" y="214" width="296" height="124" rx="14" class="card"/>
+<g><circle cx="376" cy="240" r="11" class="f-engine"/><text x="376" y="244.4" class="t3 b wh" text-anchor="middle">5</text></g>
+<text x="396" y="245" class="t1">First release</text>
+<g transform="translate(569 228)"><g><rect x="0" y="0" width="65" height="24" rx="12" class="card"/><text x="32.5" y="16.2" class="t3 m" text-anchor="middle">step 9</text></g></g>
+<text x="368" y="272" class="t3 mu"><tspan x="368" dy="0">Compare the Workload Identity outputs. Run the</tspan><tspan x="368" dy="16">first release. Turn on RELEASE_ON_PUSH.</tspan></text>
+<path d="M648 276L676 276" class="l-n" marker-end="url(#infra-deploy-mk-n)"/>
+<rect x="676" y="214" width="296" height="124" rx="14" class="card"/>
+<g><circle cx="700" cy="240" r="11" class="f-engine"/><text x="700" y="244.4" class="t3 b wh" text-anchor="middle">6</text></g>
+<text x="720" y="245" class="t1">Resume, verify</text>
+<g transform="translate(856 228)"><g><rect x="0" y="0" width="102" height="24" rx="12" class="card"/><text x="51" y="16.2" class="t3 m" text-anchor="middle">steps 10–11</text></g></g>
+<text x="692" y="272" class="t3 mu"><tspan x="692" dy="0">Set paused to false. Turn on the webhook.</tspan><tspan x="692" dy="16">Verify health, ingress, and the sweep.</tspan></text>
+<g class="an infra-deploy-a1" opacity="0"><rect x="24" y="44" width="304" height="132" rx="17" class="ring-engine"/></g>
+<g class="an infra-deploy-a2" opacity="0"><rect x="348" y="44" width="304" height="132" rx="17" class="ring-engine"/></g>
+<g class="an infra-deploy-a3" opacity="0"><rect x="672" y="44" width="304" height="132" rx="17" class="ring-engine"/></g>
+<g class="an infra-deploy-a4" opacity="0"><rect x="24" y="210" width="304" height="132" rx="17" class="ring-engine"/></g>
+<g class="an infra-deploy-a5" opacity="0"><rect x="348" y="210" width="304" height="132" rx="17" class="ring-engine"/></g>
+<g class="an infra-deploy-a6" opacity="0"><rect x="672" y="210" width="304" height="132" rx="17" class="ring-engine"/></g>
+<g class="an infra-deploy-a7" opacity="0" style="transform:translate(324px,110px)"><circle r="9.2" class="f-engine" opacity=".2"/><circle r="4.6" class="f-engine"/></g>
+<rect x="28" y="360" width="944" height="40" rx="10" class="s-warn"/>
+<g class="ico c-warn" transform="translate(42 370) scale(0.83)"><path d="M12 3.5l9.5 16.5h-19L12 3.5z"/><path d="M12 10v4.5M12 17.4v.1"/></g>
+<text x="74" y="385" class="t2 k-warn">Stop at any destroy, or at a change to a real setting. Fix the code in a pull request, and plan again.</text>
+</svg>

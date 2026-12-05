@@ -33,7 +33,7 @@ Approving needs a passkey. Your first passkey needs a one-time token from an Arc
 
 Request the token
 
-Send the operator this attempt through the private channel you used to join the beta: installation 7, attempt attempt-one.
+Email this attempt to archfit@coupling.dev: installation 7, attempt attempt-one.
 
 Register your passkey when the token arrives. It is valid for 10 minutes. You can read the review without a passkey.
 

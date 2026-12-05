@@ -50,5 +50,5 @@
 - balance: 9/10 (min 7): contract, pkg_util is low
 - next: wait for an owner: #442
 
-**Author:** nothing to do. This check runs again when #431, #432, #433, #434, #435, #436, #437, #438, #439, #440 and 2 more are answered.
+**Author:** nothing to do now; an owner answers #431, #432, #433, #434, #435, #436, #437, #438, #439, #440 and 2 more.
 **Owner:** answer #431, #432, #433, #434, #435, #436, #437, #438, #439, #440 and 2 more.

@@ -35,9 +35,9 @@ no transaction inside the store: it reads with `Get` and only its swap is atomic
 ## Subdomain Classification
 
 Generic. Key-value storage is a solved problem; the module only fixes the smallest interface the App needs.
-Functional volatility is low: the operations follow from decisions.md §2 "Own state", plus one compare-and-swap
+Functional volatility is low: the operations follow from the App owning its state, plus one compare-and-swap
 for leases that serialize work across instances, and its multi-key form for state that must change together. Implementation
-volatility is moderate: the platform is Firestore (docs/tech-stack.md), and its driver is a child package. The
+volatility is moderate: the platform is Firestore (docs/development.md), and its driver is a child package. The
 interface absorbs that choice; consumers never see it.
 
 ## Encapsulated Knowledge
@@ -282,7 +282,7 @@ knowledge of every entry below; nothing is restated because this file is the nor
   transaction on one key) cannot host this interface, and one that cannot commit writes to several keys atomically
   under per-key conditions cannot host `CompareAndSwapAll`. `CompareAndSwap` and `CompareAndSwapAll` must be atomic
   across every App instance, not only within one process: Cloud Run may run several instances at once
-  (docs/design/cloud). The Firestore driver commits under the document's `updateTime` precondition, or
+  (docs/architecture.md, Concurrency). The Firestore driver commits under the document's `updateTime` precondition, or
   `currentDocument.exists=false` for a `nil` `old`, with every write of one `CompareAndSwapAll` in one commit; a
   client-side lock does not qualify. Its tests race several independent clients of one database, on a fake and on
   the Firestore emulator. Any later driver is a sibling package `store/<driver>` under the same rules.

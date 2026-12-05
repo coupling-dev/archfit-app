@@ -50,6 +50,26 @@
       "action_commits": [
         "8c1c2724cb3b455b1944daa529bc4733dcb8d680"
       ]
+    },
+    {
+      "engine_version": "v0.10.4",
+      "images": {
+        "linux/amd64": "sha256:36508310a23dbe2d18b4fcac83e11f00fd60b92f26c827cc8a520af69dbc13d8",
+        "linux/arm64": "sha256:765a183b07fcc53eb9416664d73086eb77a686fe6acaaf700a88c1c5f0be13f1"
+      },
+      "action_commits": [
+        "bf86a5c5e02eba4dc2052251f401c5855ba25c07"
+      ]
+    },
+    {
+      "engine_version": "v0.10.5",
+      "images": {
+        "linux/amd64": "sha256:8232dc73a1608e03a5cc2925b9403c9e786269b68cbe230f9202beed1385651c",
+        "linux/arm64": "sha256:b5a193a11b8219b4461f2f5dfe2682797aa5f2fbfb4b4c3289d45566e5975797"
+      },
+      "action_commits": [
+        "ed536f20bfa52b91be7a2441b276b5f682e2bd6e"
+      ]
     }
   ]
 }

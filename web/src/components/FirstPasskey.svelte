@@ -1,6 +1,7 @@
 <script lang="ts">
  import { postJSON, explain, type ApiError, type Session } from '../lib/api';
  import { addPasskey, type RepoAPI } from '../lib/passkey';
+ import { operatorEmail } from '../lib/route';
  import { passkeyFailure } from '../lib/webauthn';
  let { api, session, done }: {api: RepoAPI; session: Session; done: () => void} = $props();
  let attempt = $state('');
@@ -29,11 +30,11 @@
 <section class="box" aria-labelledby="confirm-owner">
  <div class="box-body stack">
  <h2 id="confirm-owner">Confirm it is you</h2>
- <p>Before you register your first passkey, ask an Archfit operator to confirm that you are <strong>{session.login}</strong>. Use the private channel you used to join the beta. The operator sends a one-time token in that channel. It is valid for 10 minutes.</p>
+ <p>Before you register your first passkey, ask an Archfit operator to confirm that you are <strong>{session.login}</strong>. Request confirmation, then email the attempt to <a href={`mailto:${operatorEmail}`}>{operatorEmail}</a>. The operator replies with a one-time token. It is valid for 10 minutes.</p>
  {#if !attempt}<button class="btn primary" disabled={busy} onclick={request}>Request confirmation</button>
  {:else}
  <p>Waiting for an operator</p>
- <p>Share this attempt in your trusted private channel: installation {installation}, attempt <code>{attempt}</code>.</p>
+ <p>Email this attempt to <a href={`mailto:${operatorEmail}`}>{operatorEmail}</a>: installation {installation}, attempt <code>{attempt}</code>.</p>
  <label>Token from the operator <input type="password" autocomplete="off" bind:value={token} disabled={busy} /></label>
  <button class="btn primary" disabled={busy || !token} onclick={register}>Confirm and register a passkey</button>
  {/if}

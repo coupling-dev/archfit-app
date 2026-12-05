@@ -4,3 +4,6 @@ internal/**/module.md
 
 # Test fixtures and golden files are compared byte for byte; never reformat them.
 **/testdata/**
+
+# The figure kit is a vendored copy of the engine's kit. Keep its bytes, so a new copy diffs cleanly.
+scripts/docs/figures/kit.mjs

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Traffic rollback from operations.md "Roll back": moves all traffic of a service back to a named earlier revision.
-# Take the names from the "traffic before" of the bad release's record.
+# Traffic rollback from docs/operator-guide.md "Roll back a release": moves all traffic of a service back to a named
+# earlier revision. Take the names from the "traffic before" of the bad release's record.
 #
 # It accepts only a revision that an earlier release created: the name has the release pattern
 # <service>-r<run>-<attempt>, the revision belongs to the service, runs an image of this repository by digest, and is

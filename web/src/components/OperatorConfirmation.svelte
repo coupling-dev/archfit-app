@@ -28,17 +28,17 @@
 <section class="box">
  <div class="box-body stack">
  <h2>First-passkey confirmations</h2>
- <p>Verify the owner through the existing trusted private channel used for beta admission. Never send a token through a GitHub issue, pull request, shared document, or a contact supplied by the request.</p>
+ <p>Verify the owner through a contact you knew before this request, such as the email thread of the beta admission. Send the token only to that contact. Never send a token through a GitHub issue, pull request, shared document, or a contact supplied by the request.</p>
  <label>Installation ID <input type="text" inputmode="numeric" bind:value={installation} oninput={changed} /></label>
  <label>Attempt ID <input type="text" bind:value={attempt} oninput={changed} /></label>
  <button class="btn" disabled={busy || !installation || !attempt} onclick={() => act('lookup')}>Find confirmation</button>
  {#if metadata}
  <p>GitHub user ID {metadata.UserID}, repository ID {metadata.RepositoryID}.</p>
- <label><input type="checkbox" bind:checked={verified} /> I verified this owner through the trusted private channel.</label>
+ <label><input type="checkbox" bind:checked={verified} /> I verified this owner through a contact I knew before this request.</label>
  <button class="btn primary" disabled={busy || !verified} onclick={() => act('issue')}>Issue token</button>
  <button class="btn danger" disabled={busy} onclick={() => act('revoke')}>Revoke token</button>
  {/if}
- {#if token}<div role="status"><p>Shown once. Send only through the verified private channel. Single use; expires in 10 minutes. Do not log or screenshot it.</p><code>{token}</code><button class="btn" onclick={() => token=''}>Hide token</button></div>{/if}
+ {#if token}<div role="status"><p>Shown once. Send it only to the verified contact. Single use; expires in 10 minutes. Do not log or screenshot it.</p><code>{token}</code><button class="btn" onclick={() => token=''}>Hide token</button></div>{/if}
  {#if error}<p class="flash error" role="alert">{error}</p>{/if}
  </div>
 </section>

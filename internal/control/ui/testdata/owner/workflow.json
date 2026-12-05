@@ -2,7 +2,7 @@
   "kind": "workflow",
   "pull_request": 7,
   "status": "unknown — no verdict until this workflow change is approved.",
-  "note": "This approves the policy and workflow at this pull request's head.",
+  "note": "This approves the policy and workflow at this pull request's head. When the merge changes the policy on the default branch, a second passkey confirmation follows: checks are unknown until an owner confirms or reverts the policy there.",
   "main_action": "Approve the workflow change",
   "passkey": true,
   "action_digest": "sha256:a49056135eb339d7bc6e720eb737f2d526eae8c89145c1f6edf791c165c79d32",

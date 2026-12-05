@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 336" width="1000" height="336" role="img" aria-labelledby="t d">
+<title id="t">The first passkey of an owner needs a token from an operator</title><desc id="d">Six steps across three lanes: owner, App, and operator. 1 The owner selects Request confirmation on the Passkeys page. 2 The App shows the installation ID and the attempt ID. 3 The owner emails both IDs to archfit@coupling.dev. 4 The operator checks the owner through a contact known before the request, such as the admission email, then replies with a token that works once. 5 The owner enters the token and completes the passkey prompt. 6 The App registers the passkey, and an issue tells the owners. The attempt expires after 30 minutes. After 5 wrong tokens, it locks for 15 minutes, and the token is revoked.</desc>
+<style>
+.fig{--stage:#f6f8fa;--card:#ffffff;--well:#eaeef2;--ink:#1f2328;--muted:#59636e;--faint:#66707b;--line:#d1d9e0;--strong:#8c959f;--engine-soft:#ddf4ff;--engine-line:#54aeff;--engine-solid:#0969da;--engine-ink:#0550ae;--app-soft:#fbefff;--app-line:#c297ff;--app-solid:#8250df;--app-ink:#6639ba;--ok-soft:#dafbe1;--ok-line:#4ac26b;--ok-solid:#1a7f37;--ok-ink:#116329;--bad-soft:#ffebe9;--bad-line:#ff8182;--bad-solid:#cf222e;--bad-ink:#a40e26;--warn-soft:#fff8c5;--warn-line:#d4a72c;--warn-solid:#9a6700;--warn-ink:#7d4e00;--mute-soft:#eaeef2;--mute-line:#d1d9e0;--mute-solid:#59636e;--mute-ink:#59636e;--y1:#f8fbfe;--y1e:#c9def7;--y2:#eef4fc;--y2e:#b0cff3;--y3:#e1edfb;--y3e:#93bdef;--y4:#d0e3f8;--y4e:#70a8ea;--y5:#bad5f5;--y5e:#4e93e4;--y6:#0969da;--y6e:#0969da}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+@keyframes user-guide-passkey-a1{0%{opacity:0}0.63%{opacity:0}2.5%{opacity:1}14.5%{opacity:1}16.37%{opacity:0}100%{opacity:0}}
+.fig .user-guide-passkey-a1{animation:user-guide-passkey-a1 16s linear infinite}
+@keyframes user-guide-passkey-a2{0%{opacity:0}15.63%{opacity:0}17.5%{opacity:1}29.5%{opacity:1}31.37%{opacity:0}100%{opacity:0}}
+.fig .user-guide-passkey-a2{animation:user-guide-passkey-a2 16s linear infinite}
+@keyframes user-guide-passkey-a3{0%{opacity:0}30.63%{opacity:0}32.5%{opacity:1}44.5%{opacity:1}46.38%{opacity:0}100%{opacity:0}}
+.fig .user-guide-passkey-a3{animation:user-guide-passkey-a3 16s linear infinite}
+@keyframes user-guide-passkey-a4{0%{opacity:0}45.63%{opacity:0}47.5%{opacity:1}59.5%{opacity:1}61.38%{opacity:0}100%{opacity:0}}
+.fig .user-guide-passkey-a4{animation:user-guide-passkey-a4 16s linear infinite}
+@keyframes user-guide-passkey-a5{0%{opacity:0}60.62%{opacity:0}62.5%{opacity:1}74.5%{opacity:1}76.38%{opacity:0}100%{opacity:0}}
+.fig .user-guide-passkey-a5{animation:user-guide-passkey-a5 16s linear infinite}
+@keyframes user-guide-passkey-a6{0%{opacity:0}75.63%{opacity:0}77.5%{opacity:1}89.5%{opacity:1}91.38%{opacity:0}100%{opacity:0}}
+.fig .user-guide-passkey-a6{animation:user-guide-passkey-a6 16s linear infinite}
+@keyframes user-guide-passkey-a7{0%{transform:translate(382px,66px);opacity:0}8.79%{transform:translate(382px,66px);opacity:0}9.68%{transform:translate(382px,66px);opacity:1}10.86%{transform:translate(399.6px,66px);opacity:1}11.15%{transform:translate(403.98px,66.63px);opacity:1}11.4%{transform:translate(407.1px,68.5px);opacity:1}11.64%{transform:translate(408.98px,71.63px);opacity:1}11.94%{transform:translate(409.6px,76px);opacity:1}15.43%{transform:translate(409.6px,128px);opacity:1}16.31%{transform:translate(409.6px,128px);opacity:0}23.79%{transform:translate(497.6px,158px);opacity:0}24.68%{transform:translate(497.6px,158px);opacity:1}25.86%{transform:translate(515.2px,158px);opacity:1}26.15%{transform:translate(519.58px,157.38px);opacity:1}26.4%{transform:translate(522.7px,155.5px);opacity:1}26.64%{transform:translate(524.58px,152.38px);opacity:1}26.94%{transform:translate(525.2px,148px);opacity:1}30.43%{transform:translate(525.2px,96px);opacity:1}31.31%{transform:translate(525.2px,96px);opacity:0}38.79%{transform:translate(613.2px,66px);opacity:0}39.67%{transform:translate(613.2px,66px);opacity:1}40.24%{transform:translate(630.8px,66px);opacity:1}40.39%{transform:translate(635.17px,66.63px);opacity:1}40.51%{transform:translate(638.3px,68.5px);opacity:1}40.62%{transform:translate(640.17px,71.63px);opacity:1}40.77%{transform:translate(640.8px,76px);opacity:1}45.42%{transform:translate(640.8px,220px);opacity:1}46.31%{transform:translate(640.8px,220px);opacity:0}53.79%{transform:translate(728.8px,250px);opacity:0}54.68%{transform:translate(728.8px,250px);opacity:1}55.24%{transform:translate(746.4px,250px);opacity:1}55.39%{transform:translate(750.77px,249.38px);opacity:1}55.51%{transform:translate(753.9px,247.5px);opacity:1}55.62%{transform:translate(755.77px,244.38px);opacity:1}55.77%{transform:translate(756.4px,240px);opacity:1}60.43%{transform:translate(756.4px,96px);opacity:1}61.31%{transform:translate(756.4px,96px);opacity:0}68.79%{transform:translate(844.4px,66px);opacity:0}69.67%{transform:translate(844.4px,66px);opacity:1}70.86%{transform:translate(862px,66px);opacity:1}71.15%{transform:translate(866.38px,66.63px);opacity:1}71.4%{transform:translate(869.5px,68.5px);opacity:1}71.64%{transform:translate(871.38px,71.63px);opacity:1}71.94%{transform:translate(872px,76px);opacity:1}75.43%{transform:translate(872px,128px);opacity:1}76.31%{transform:translate(872px,128px);opacity:0}100%{transform:translate(872px,128px);opacity:0}}
+.fig .user-guide-passkey-a7{animation:user-guide-passkey-a7 16s linear infinite}
+</style>
+<defs><pattern id="user-guide-passkey-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="user-guide-passkey-mk-app" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-app" d="M2 1.8L8 5L2 8.2"/></marker><marker id="user-guide-passkey-mk-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-n" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="335" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="334" rx="15.5" fill="url(#user-guide-passkey-dots)"/>
+<rect x="28" y="24" width="944" height="84" rx="14" class="card"/>
+<path d="M192 36V96" class="hair"/>
+<rect x="44" y="48" width="36" height="36" rx="9" class="s-app"/>
+<g class="ico c-app" transform="translate(52 56) scale(0.83)"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></g>
+<text x="92" y="64" class="t2 b">Owner</text>
+<text x="92" y="81" class="t3 mu">in the App</text>
+<rect x="28" y="116" width="944" height="84" rx="14" class="card"/>
+<path d="M192 128V188" class="hair"/>
+<rect x="44" y="140" width="36" height="36" rx="9" class="s-app"/>
+<g class="ico c-app" transform="translate(52 148) scale(0.83)"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></g>
+<text x="92" y="156" class="t2 b">Archfit App</text>
+<text x="92" y="173" class="t3 mu">Passkeys page</text>
+<rect x="28" y="208" width="944" height="84" rx="14" class="card"/>
+<path d="M192 220V280" class="hair"/>
+<rect x="44" y="232" width="36" height="36" rx="9" class="well"/>
+<g class="ico c-n" transform="translate(52 240) scale(0.83)"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></g>
+<text x="92" y="248" class="t2 b">Operator</text>
+<text x="92" y="265" class="t3 mu">Archfit team</text>
+<path d="M382 66L399.6 66Q409.6 66 409.6 76L409.6 128" class="l-app" marker-end="url(#user-guide-passkey-mk-app)"/>
+<path d="M497.6 158L515.2 158Q525.2 158 525.2 148L525.2 96" class="l-app" marker-end="url(#user-guide-passkey-mk-app)"/>
+<path d="M613.2 66L630.8 66Q640.8 66 640.8 76L640.8 220" class="l-n" marker-end="url(#user-guide-passkey-mk-n)"/>
+<path d="M728.8 250L746.4 250Q756.4 250 756.4 240L756.4 96" class="l-app" marker-end="url(#user-guide-passkey-mk-app)"/>
+<path d="M844.4 66L862 66Q872 66 872 76L872 128" class="l-app" marker-end="url(#user-guide-passkey-mk-app)"/>
+<rect x="206" y="36" width="176" height="60" rx="12" class="s-app"/>
+<text x="222" y="63" class="t2 b">Request confirmation</text>
+<text x="222" y="82" class="t3 mu">on the Passkeys page</text>
+<g><circle cx="208" cy="38" r="11" class="f-app"/><text x="208" y="42.4" class="t3 b wh" text-anchor="middle">1</text></g>
+<rect x="321.6" y="128" width="176" height="60" rx="12" class="s-app"/>
+<text x="337.6" y="155" class="t2 b">Shows two IDs</text>
+<text x="337.6" y="174" class="t3 mu">installation and attempt</text>
+<g><circle cx="323.6" cy="130" r="11" class="f-app"/><text x="323.6" y="134.4" class="t3 b wh" text-anchor="middle">2</text></g>
+<rect x="437.2" y="36" width="176" height="60" rx="12" class="s-app"/>
+<text x="453.2" y="63" class="t2 b">Emails both IDs</text>
+<text x="453.2" y="82" class="t3 mu">to archfit@coupling.dev</text>
+<g><circle cx="439.2" cy="38" r="11" class="f-app"/><text x="439.2" y="42.4" class="t3 b wh" text-anchor="middle">3</text></g>
+<rect x="552.8" y="220" width="176" height="60" rx="12" class="card"/>
+<text x="568.8" y="247" class="t2 b">Replies with a token</text>
+<text x="568.8" y="266" class="t3 mu">checks a known contact</text>
+<g><circle cx="554.8" cy="222" r="11" class="f-engine"/><text x="554.8" y="226.4" class="t3 b wh" text-anchor="middle">4</text></g>
+<rect x="668.4" y="36" width="176" height="60" rx="12" class="s-app"/>
+<text x="684.4" y="63" class="t2 b">Enters the token</text>
+<text x="684.4" y="82" class="t3 mu">then the passkey prompt</text>
+<g><circle cx="670.4" cy="38" r="11" class="f-app"/><text x="670.4" y="42.4" class="t3 b wh" text-anchor="middle">5</text></g>
+<rect x="784" y="128" width="176" height="60" rx="12" class="s-app"/>
+<text x="800" y="155" class="t2 b">Passkey registered</text>
+<text x="800" y="174" class="t3 mu">an issue tells the owners</text>
+<g><circle cx="786" cy="130" r="11" class="f-app"/><text x="786" y="134.4" class="t3 b wh" text-anchor="middle">6</text></g>
+<g class="an user-guide-passkey-a1" opacity="0"><rect x="202" y="32" width="184" height="68" rx="15" class="ring-app"/></g>
+<g class="an user-guide-passkey-a2" opacity="0"><rect x="317.6" y="124" width="184" height="68" rx="15" class="ring-app"/></g>
+<g class="an user-guide-passkey-a3" opacity="0"><rect x="433.2" y="32" width="184" height="68" rx="15" class="ring-app"/></g>
+<g class="an user-guide-passkey-a4" opacity="0"><rect x="548.8" y="216" width="184" height="68" rx="15" class="ring-engine"/></g>
+<g class="an user-guide-passkey-a5" opacity="0"><rect x="664.4" y="32" width="184" height="68" rx="15" class="ring-app"/></g>
+<g class="an user-guide-passkey-a6" opacity="0"><rect x="780" y="124" width="184" height="68" rx="15" class="ring-app"/></g>
+<g class="an user-guide-passkey-a7" opacity="0" style="transform:translate(382px,66px)"><circle r="9.2" class="f-engine" opacity=".2"/><circle r="4.6" class="f-engine"/></g>
+<text x="500" y="318" class="t3 fa" text-anchor="middle">The attempt expires after 30 minutes. After 5 wrong tokens, it locks for 15 minutes, and the token is revoked.</text>
+</svg>

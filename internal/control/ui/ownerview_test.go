@@ -34,7 +34,8 @@ func ownerFixture(kind string, pull int, open bool) gate.OwnerView {
 	case gate.OwnerWorkflow:
 		v.Status = "unknown — no verdict until this workflow change is approved."
 		v.MainAction = "Approve the workflow change"
-		v.Note = "This approves the policy and workflow at this pull request's head."
+		v.Note = "This approves the policy and workflow at this pull request's head. When the merge changes the policy on the " +
+			"default branch, a second passkey confirmation follows: checks are unknown until an owner confirms or reverts the policy there."
 		v.Diffs = append([]gate.OwnerDiff{{Title: "The workflow change", Path: ".github/workflows/archfit.yaml",
 			Text: "--- a/.github/workflows/archfit.yaml\n+++ b/.github/workflows/archfit.yaml\n@@ -1,1 +1,1 @@\n-name: old\n+name: archfit\n"}}, v.Diffs...)
 	case gate.OwnerConfirm:

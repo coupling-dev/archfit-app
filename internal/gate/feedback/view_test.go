@@ -28,7 +28,7 @@ const (
 	designWaiting = "## ⏳ Archfit: waiting, request #431\n\n" +
 		"`pkg/tc/netem.go:12` **graph** pkg_tc -> pkg_util is not an allowed dependency\n" +
 		"- balance: 9/10 (min 7): contract, pkg_util is low\n\n" +
-		"**Author:** nothing to do. This check runs again when #431 is answered.\n" +
+		"**Author:** nothing to do now; an owner answers #431.\n" +
 		"**Owner:** answer #431.\n"
 )
 
@@ -288,9 +288,9 @@ func TestAuthorAndOwnerLines(t *testing.T) {
 		"a fix and an expired exception": {result.Result{Status: "fail", Errors: errs(fix, wait(431))},
 			authorFix, "answer #431.", "- next: wait for an owner: #431"},
 		"two requests": {result.Result{Status: "waiting", Errors: errs(wait(431), wait(432), wait(431))},
-			"nothing to do. This check runs again when #431 and #432 are answered.", "answer #431 and #432.", ""},
+			"nothing to do now; an owner answers #431 and #432.", "answer #431 and #432.", ""},
 		"three requests": {result.Result{Status: "waiting", Errors: errs(wait(3), wait(2), wait(1))},
-			"nothing to do. This check runs again when #3, #2 and #1 are answered.", "answer #3, #2 and #1.", ""},
+			"nothing to do now; an owner answers #3, #2 and #1.", "answer #3, #2 and #1.", ""},
 		"a copy keeps its own step": {result.Result{Status: "fail", Errors: errs(result.Next{Kind: "command", Text: `use pkg_util, or run: archfit request -m "<why>"`})},
 			authorAsk, ownerAsk, "- next: `use pkg_util, or run: archfit request -m \"<why>\"`"},
 		"unknown has no author line, its step stays in the record": {result.Result{Status: "unknown", Unknown: []result.Unknown{{Cause: "tool", What: "x", Next: result.Next{Kind: "wait", Text: "the check runs again"}}}},

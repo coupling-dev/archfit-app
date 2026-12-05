@@ -3,7 +3,7 @@ import type { Policy, RequestView } from '../src/lib/api';
 import { readHome } from '../src/lib/home';
 import type { Reply } from './support';
 
-// Contract fixtures, not captured production data. See docs/ui-state-fixtures.md for each source.
+// Contract fixtures, not captured production data. See docs/development.md (UI state fixtures) for each source.
 function fixture<T>(name: string): T {
   return JSON.parse(
     readFileSync(new URL('../../internal/control/ui/testdata/' + name + '.json', import.meta.url), 'utf8'),

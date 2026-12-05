@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Post-release checks from security.md "Worker protection". The deploy identity can change ingress and the invoker
-# check, so each release and rollback reads them back and fails if they differ from the design:
+# Post-release checks from docs/architecture.md "Worker protection". The deploy identity can change ingress and the
+# invoker check, so each release and rollback reads them back and fails if they differ from the design:
 #
 #  - The worker is not exposed: ingress is internal, the invoker check is on, and its IAM policy has exactly one
 #    binding, roles/run.invoker for the invoker identity. Any other binding can grant run.routes.invoke.

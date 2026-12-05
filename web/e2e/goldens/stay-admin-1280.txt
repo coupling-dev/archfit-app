@@ -16,7 +16,7 @@ Accounts that may run Archfit. Admit an account below, or set admission in the A
 
 First-passkey confirmations
 
-Verify the owner through the existing trusted private channel used for beta admission. Never send a token through a GitHub issue, pull request, shared document, or a contact supplied by the request.
+Verify the owner through a contact you knew before this request, such as the email thread of the beta admission. Send the token only to that contact. Never send a token through a GitHub issue, pull request, shared document, or a contact supplied by the request.
 
 Installation ID 
 Attempt ID 

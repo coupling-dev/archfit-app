@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 470" width="1000" height="470" role="img" aria-labelledby="t d">
+<title id="t">The two OpenTofu stacks, and what stays outside them</title><desc id="d">Two OpenTofu stacks, applied by the owner in order. 1 The data stack imports the project guardrails, and holds Firestore and its backups, the six secrets without their values, the service accounts and their IAM, Artifact Registry, Workload Identity, and the audit log settings. 2 The runtime stack holds the two Cloud Run services, the two queues, the Scheduler job, the invoker and queue IAM, the uptime check and alerts, and the domain mapping. It reads the secret list from the data stack. The guardrails, Firestore, and the secrets refuse a destroy. Outside Terraform, the owner keeps the secret values, the billing budget, and DNS, and CI changes only the image and the traffic of the services.</desc>
+<style>
+.fig{--stage:#0f141b;--card:#161b22;--well:#1c232c;--ink:#e6edf3;--muted:#9198a1;--faint:#8b949e;--line:#30363d;--strong:#6e7681;--engine-soft:#122033;--engine-line:#20487f;--engine-solid:#1f6feb;--engine-ink:#79c0ff;--app-soft:#1f1d32;--app-line:#513c7c;--app-solid:#8957e5;--app-ink:#d2a8ff;--ok-soft:#13251e;--ok-line:#22582f;--ok-solid:#238636;--ok-ink:#7ee787;--bad-soft:#29191d;--bad-line:#772e2e;--bad-solid:#da3633;--bad-ink:#ff7b72;--warn-soft:#272318;--warn-line:#70551d;--warn-solid:#9e6a03;--warn-ink:#e3b341;--mute-soft:#1c232c;--mute-line:#30363d;--mute-solid:#6e7681;--mute-ink:#9198a1;--y1:#111a26;--y1e:#1a355a;--y2:#132032;--y2e:#1f4171;--y3:#16273f;--y3e:#24508c;--y4:#193151;--y4e:#285ea7;--y5:#1d3c68;--y5e:#2f71cb;--y6:#1f6feb;--y6e:#1f6feb}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+
+</style>
+<defs><pattern id="infra-stacks-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="infra-stacks-mk-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-n" d="M2 1.8L8 5L2 8.2"/></marker><marker id="infra-stacks-mk-engine" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-engine" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="469" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="468" rx="15.5" fill="url(#infra-stacks-dots)"/>
+<text x="28" y="32" class="cap">TWO STACKS, PLANNED AND APPLIED BY THE OWNER</text>
+<rect x="28" y="48" width="420" height="268" rx="14" class="card"/>
+<g><circle cx="52" cy="76" r="11" class="f-engine"/><text x="52" y="80.4" class="t3 b wh" text-anchor="middle">1</text></g>
+<text x="72" y="81" class="t1 m">infra/data</text>
+<text x="432" y="81" class="t3 mu" text-anchor="end">apply first</text>
+<rect x="42" y="104" width="392" height="28" rx="8" class="well"/>
+<text x="56" y="123" class="t3">Imported guardrails: APIs, quotas, alert, contact</text>
+<g class="ico c-warn" transform="translate(406 109) scale(0.75)"><rect x="5" y="11" width="14" height="10" rx="2.2"/><path d="M8 11V8a4 4 0 018 0v3"/></g>
+<rect x="42" y="138" width="392" height="28" rx="8" class="well"/>
+<text x="56" y="157" class="t3">Firestore <tspan class="m">(default)</tspan> and its daily backups</text>
+<g class="ico c-warn" transform="translate(406 143) scale(0.75)"><rect x="5" y="11" width="14" height="10" rx="2.2"/><path d="M8 11V8a4 4 0 018 0v3"/></g>
+<rect x="42" y="172" width="392" height="28" rx="8" class="well"/>
+<text x="56" y="191" class="t3">Six secrets, without their values</text>
+<g class="ico c-warn" transform="translate(406 177) scale(0.75)"><rect x="5" y="11" width="14" height="10" rx="2.2"/><path d="M8 11V8a4 4 0 018 0v3"/></g>
+<rect x="42" y="206" width="392" height="28" rx="8" class="well"/>
+<text x="56" y="225" class="t3">Four service accounts, and their IAM</text>
+<rect x="42" y="240" width="392" height="28" rx="8" class="well"/>
+<text x="56" y="259" class="t3">Artifact Registry and Workload Identity</text>
+<rect x="42" y="274" width="392" height="28" rx="8" class="well"/>
+<text x="56" y="293" class="t3">Data-access audit logs</text>
+<rect x="552" y="48" width="420" height="268" rx="14" class="card"/>
+<g><circle cx="576" cy="76" r="11" class="f-engine"/><text x="576" y="80.4" class="t3 b wh" text-anchor="middle">2</text></g>
+<text x="596" y="81" class="t1 m">infra/runtime</text>
+<text x="956" y="81" class="t3 mu" text-anchor="end">apply second</text>
+<rect x="566" y="104" width="392" height="28" rx="8" class="well"/>
+<text x="580" y="123" class="t3"><tspan class="m">archfit-public</tspan> and <tspan class="m">archfit-worker</tspan></text>
+<rect x="566" y="138" width="392" height="28" rx="8" class="well"/>
+<text x="580" y="157" class="t3">Queues <tspan class="m">archfit-webhooks</tspan>, <tspan class="m">archfit-operator</tspan></text>
+<rect x="566" y="172" width="392" height="28" rx="8" class="well"/>
+<text x="580" y="191" class="t3">Scheduler job <tspan class="m">archfit-sweep</tspan></text>
+<rect x="566" y="206" width="392" height="28" rx="8" class="well"/>
+<text x="580" y="225" class="t3">Worker invoker and queue IAM</text>
+<rect x="566" y="240" width="392" height="28" rx="8" class="well"/>
+<text x="580" y="259" class="t3">Uptime check, alerts, sweep counter</text>
+<rect x="566" y="274" width="392" height="28" rx="8" class="well"/>
+<text x="580" y="293" class="t3">Domain mapping <tspan class="m">app.coupling.dev</tspan></text>
+<path d="M448 182L552 182" class="l-n" marker-end="url(#infra-stacks-mk-n)"/>
+<text x="500" y="170" class="t3 mu" text-anchor="middle">secret list</text>
+<text x="28" y="350" class="cap">OUTSIDE TERRAFORM</text>
+<path d="M220 362L220 316" class="l-n dash" marker-end="url(#infra-stacks-mk-n)"/>
+<path d="M860 362L860 316" class="l-engine dash" marker-end="url(#infra-stacks-mk-engine)"/>
+<rect x="28" y="362" width="224" height="56" rx="12" class="card"/>
+<text x="42" y="385" class="t2 b">Secret values</text>
+<text x="42" y="403" class="t3 mu">the owner, in Secret Manager</text>
+<rect x="268" y="362" width="224" height="56" rx="12" class="card"/>
+<text x="282" y="385" class="t2 b">Billing budget</text>
+<text x="282" y="403" class="t3 mu">the owner, on the billing account</text>
+<rect x="508" y="362" width="224" height="56" rx="12" class="card"/>
+<text x="522" y="385" class="t2 b">DNS for coupling.dev</text>
+<text x="522" y="403" class="t3 mu">the owner, at the registrar</text>
+<rect x="748" y="362" width="224" height="56" rx="12" class="card"/>
+<text x="762" y="385" class="t2 b">Image and traffic</text>
+<text x="762" y="403" class="t3 mu">CI, on each release</text>
+<g class="ico c-warn" transform="translate(28 432) scale(0.75)"><rect x="5" y="11" width="14" height="10" rx="2.2"/><path d="M8 11V8a4 4 0 018 0v3"/></g>
+<text x="54" y="446" class="t3 mu">Refuses a destroy: <tspan class="m">deletion_policy = &quot;PREVENT&quot;</tspan></text>
+</svg>

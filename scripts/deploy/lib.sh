@@ -11,7 +11,7 @@ PUBLIC_SERVICE=archfit-public
 WORKER_SERVICE=archfit-worker
 CANARY_TAG=canary
 
-# The routing that security.md "Worker protection" requires.
+# The routing that docs/architecture.md "Worker protection" requires.
 WORKER_HOST=archfit-worker-335297348272.europe-west1.run.app
 INVOKER=archfit-invoker@coupling-dev-510710.iam.gserviceaccount.com
 QUEUE_ROUTES=(

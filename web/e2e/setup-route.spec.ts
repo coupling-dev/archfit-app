@@ -81,6 +81,7 @@ for (const [name, state, notice, role, tone] of [
     'alert',
     'warn',
   ],
+  ['a void change is an error, not a success', 'void', 'the policy changed; reload', 'alert', 'error'],
 ] as const) {
   test(`setup required check: ${name}`, async ({ page }) => {
     const { id } = await authenticator(page, true);
@@ -96,10 +97,15 @@ for (const [name, state, notice, role, tone] of [
       'POST /api/repos/acme/app/setup/required': () => [200, { pull_request: 44, state, notice }],
     });
     const step = page.locator('.setup .steps > li').nth(3);
+    // The App's merge is announced only until the owner's approval has an outcome, which the notice then says.
+    const plan = step.getByText('and merges it when the checks pass');
+    await expect(plan).toBeVisible();
     await step.getByRole('button', { name: 'Make the check required', exact: true }).click();
+    await expect(plan).toBeVisible();
     await step.getByRole('button', { name: 'Approve with your passkey', exact: true }).click();
     const flash = step.locator('.flash');
     await expect(flash).toHaveText(notice);
+    await expect(plan).toHaveCount(0);
     await expect(flash).toHaveClass(new RegExp(`\\b${tone}\\b`));
     await expect(flash).toHaveAttribute('role', role);
     await expect(step.getByRole('link', { name: 'Pull request #44 on GitHub', exact: true })).toHaveAttribute(

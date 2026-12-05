@@ -9,6 +9,7 @@ import (
 	"github.com/coupling-dev/archfit-app/internal/gate/records"
 	"github.com/coupling-dev/archfit-app/internal/github/api"
 	"github.com/coupling-dev/archfit-app/internal/wire/policy3"
+	"github.com/coupling-dev/archfit-app/internal/wire/wording"
 )
 
 func ownerViewWorld(t *testing.T, kind string, pull int) *world4 {
@@ -137,6 +138,39 @@ func TestOwnerViewDigestIncludesAnUnchangedActionWithAMovedBase(t *testing.T) {
 			if (moved.ActionDigest != v.ActionDigest) != tc.actionMoves || moved.Digest == v.Digest {
 				t.Fatalf("action digest moved = %v, want %v; view digest moved = %v, want true",
 					moved.ActionDigest != v.ActionDigest, tc.actionMoves, moved.Digest != v.Digest)
+			}
+		})
+	}
+}
+
+func TestOwnerViewNotesSayWhenAConfirmFollowsTheMerge(t *testing.T) {
+	const (
+		workflow = "This approves the policy and workflow at this pull request's head."
+		confirm  = " When the merge changes the policy on the default branch, a second passkey confirmation follows: " +
+			"checks are unknown until an owner confirms or reverts the policy there."
+		first = "No policy is approved yet. If you approve, the policy below becomes the approved policy."
+	)
+	for _, tc := range []struct {
+		name, kind, head, want string
+	}{
+		{"workflow and policy", OwnerWorkflow, policy4 + "# changed\n", workflow + confirm},
+		{"workflow only", OwnerWorkflow, policy4, workflow},
+		{"first policy", OwnerFirst, "", first},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := ownerViewWorld(t, tc.kind, 7)
+			if tc.head != "" {
+				w.setFile(w.shop, w.gh.pulls[pullKey(shopName, 7)].HeadSHA, policyPath, []byte(tc.head))
+			}
+			v, err := w.gate.OwnerView(t.Context(), Target{Repo: w.shop}, OwnerAction{Kind: tc.kind, Pull: 7})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if v.Note != tc.want {
+				t.Fatalf("note = %q, want %q", v.Note, tc.want)
+			}
+			if words := wording.NotUsedIn(v.Note); len(words) > 0 {
+				t.Fatalf("note uses %v", words)
 			}
 		})
 	}

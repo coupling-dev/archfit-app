@@ -621,6 +621,7 @@ func TestTextsUseNoNotUsedWord(t *testing.T) {
 		"first title": firstTitle, "first body": firstBody("main", Change{Commit: "c0", Policy: "sha256:p"}, "olivia", "pk"),
 		"first pull":    approvedPullNote(Change{Kind: records.KindFirst, HeadSHA: "h1", Policy: "sha256:p"}, "olivia", "pk"),
 		"workflow pull": approvedPullNote(Change{Kind: records.KindWorkflow, HeadSHA: "h1"}, "olivia", "pk"),
+		"combined pull": approvedPullNote(Change{Kind: records.KindWorkflow, Pull: 12, HeadSHA: "h1", Policy: "sha256:p"}, "olivia", "pk"),
 		"check":         approvalCheck("a1", Change{Pull: 12, HeadSHA: "h1"}, "olivia").Title + approvalCheck("a1", Change{Pull: 12, HeadSHA: "h1"}, "olivia").Summary,
 		"confirmed":     confirmedNote(Change{Commit: "c1", Policy: "sha256:x"}, "olivia", "pk"),
 	} {
