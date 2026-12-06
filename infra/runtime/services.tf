@@ -10,7 +10,6 @@ locals {
     "archfit-github-oauth-secret"   = "ARCHFIT_GITHUB_OAUTH_SECRET_FILE"
     "archfit-cookie-key"            = "ARCHFIT_COOKIE_KEY_FILE"
     "archfit-operator-token"        = "ARCHFIT_OPERATOR_TOKEN_FILE"
-    "archfit-anthropic-key"         = "ARCHFIT_ANTHROPIC_KEY_FILE"
   }
 
   # The data stack grants each secret to its roles. A service mounts exactly the secrets its account can read.
@@ -20,11 +19,10 @@ locals {
     ]
   }
 
-  # The Anthropic key is optional: without a version it is not mounted, and managed AI stays off. Every other secret
-  # must have a pinned version, or the plan fails.
+  # Every mounted secret must have a pinned version, or the plan fails.
   mounts = {
     for role, secrets in local.role_secrets : role => {
-      for s in secrets : s => var.secret_versions[s] if s != "archfit-anthropic-key" || contains(keys(var.secret_versions), s)
+      for s in secrets : s => var.secret_versions[s]
     }
   }
 
@@ -58,8 +56,8 @@ locals {
     })
   }
 
-  # The public timeout sits above the longest route deadline, the 300 s managed assist route (handler.go); uploads
-  # and control routes stop at 55 s on their own. The worker timeout covers the sweep.
+  # The public timeout sits above the 310 s write timeout of the App (app.go), so the App, not Cloud Run, ends a slow
+  # response. Uploads and control routes stop at 55 s on their own. The worker timeout covers the sweep.
   # The public service is the only component that the internet reaches. Its invoker check is off instead of an
   # allUsers binding. The worker is internal, and its invoker check is on.
   service_access = {

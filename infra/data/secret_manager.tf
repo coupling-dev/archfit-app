@@ -1,6 +1,6 @@
 # Secret Manager holds the secrets without values. The owner adds every version by hand, so no value enters Terraform
 # state. Each service account can read only the secrets its role mounts. The public role never gets the operator token.
-# Only the public service serves the UI and calls the LLM, so only it gets the OAuth secret, cookie key and Anthropic key.
+# Only the public service serves the UI, so only it gets the OAuth secret and the cookie key.
 locals {
   secret_readers = {
     "archfit-github-private-key"    = ["public", "worker"]
@@ -8,7 +8,6 @@ locals {
     "archfit-github-oauth-secret"   = ["public"]
     "archfit-cookie-key"            = ["public"]
     "archfit-operator-token"        = ["worker"]
-    "archfit-anthropic-key"         = ["public"]
   }
 
   secret_access = merge([

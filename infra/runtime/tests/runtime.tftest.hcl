@@ -30,7 +30,6 @@ override_data {
         "archfit-github-oauth-secret"   = "archfit-github-oauth-secret"
         "archfit-cookie-key"            = "archfit-cookie-key"
         "archfit-operator-token"        = "archfit-operator-token"
-        "archfit-anthropic-key"         = "archfit-anthropic-key"
       }
       secret_readers = {
         "archfit-github-private-key"    = ["public", "worker"]
@@ -38,7 +37,6 @@ override_data {
         "archfit-github-oauth-secret"   = ["public"]
         "archfit-cookie-key"            = ["public"]
         "archfit-operator-token"        = ["worker"]
-        "archfit-anthropic-key"         = ["public"]
       }
       deploy_service_account = "archfit-deploy@coupling-dev-510710.iam.gserviceaccount.com"
       notification_channel   = "projects/coupling-dev-510710/notificationChannels/1"
@@ -165,8 +163,8 @@ run "each_service_runs_as_its_own_account_with_at_most_one_instance" {
   }
 
   assert {
-    condition     = tonumber(trimsuffix(google_cloud_run_v2_service.this["public"].template[0].timeout, "s")) > 300
-    error_message = "The public timeout must exceed the 300 s deadline of the managed assist route."
+    condition     = tonumber(trimsuffix(google_cloud_run_v2_service.this["public"].template[0].timeout, "s")) > 310
+    error_message = "The public timeout must exceed the 310 s write timeout of the App."
   }
 
   assert {
@@ -185,7 +183,7 @@ run "secrets_are_pinned_files_mounted_per_role" {
       "archfit-github-oauth-secret",
       "archfit-cookie-key",
     ])
-    error_message = "The public service mounts no operator token, and no Anthropic key until a version is set."
+    error_message = "The public service mounts no operator token."
   }
 
   assert {
@@ -199,10 +197,10 @@ run "secrets_are_pinned_files_mounted_per_role" {
 
   assert {
     condition = alltrue([
-      for name in ["ARCHFIT_GITHUB_OAUTH_SECRET_FILE", "ARCHFIT_COOKIE_KEY_FILE", "ARCHFIT_ANTHROPIC_KEY_FILE"] :
+      for name in ["ARCHFIT_GITHUB_OAUTH_SECRET_FILE", "ARCHFIT_COOKIE_KEY_FILE"] :
       !contains([for e in google_cloud_run_v2_service.this["worker"].template[0].containers[0].env : e.name], name)
     ])
-    error_message = "The worker has no file references to OAuth, cookie or LLM secrets."
+    error_message = "The worker has no file references to the OAuth secret or the cookie key."
   }
 
   assert {
@@ -223,34 +221,6 @@ run "secrets_are_pinned_files_mounted_per_role" {
   assert {
     condition     = !contains([for e in google_cloud_run_v2_service.this["public"].template[0].containers[0].env : e.name], "ARCHFIT_OPERATOR_TOKEN_FILE")
     error_message = "The public role starts without the operator token."
-  }
-}
-
-run "anthropic_key_mounts_only_on_the_public_service_when_set" {
-  command = plan
-
-  variables {
-    secret_versions = {
-      "archfit-github-private-key"    = "1"
-      "archfit-github-webhook-secret" = "1"
-      "archfit-github-oauth-secret"   = "1"
-      "archfit-cookie-key"            = "1"
-      "archfit-operator-token"        = "1"
-      "archfit-anthropic-key"         = "3"
-    }
-  }
-
-  assert {
-    condition = anytrue([
-      for v in google_cloud_run_v2_service.this["public"].template[0].volumes :
-      v.name == "archfit-anthropic-key" && v.secret[0].items[0].version == "3"
-    ])
-    error_message = "The public service mounts the pinned Anthropic key version."
-  }
-
-  assert {
-    condition     = !contains([for v in google_cloud_run_v2_service.this["worker"].template[0].volumes : v.name], "archfit-anthropic-key")
-    error_message = "The worker never gets the Anthropic key."
   }
 }
 
