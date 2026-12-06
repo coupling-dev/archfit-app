@@ -121,9 +121,8 @@ run "each_secret_is_readable_only_by_its_roles" {
       "archfit-github-oauth-secret|roles/secretmanager.secretAccessor|public",
       "archfit-cookie-key|roles/secretmanager.secretAccessor|public",
       "archfit-operator-token|roles/secretmanager.secretAccessor|worker",
-      "archfit-anthropic-key|roles/secretmanager.secretAccessor|public",
     ])
-    error_message = "Each role gets only its secrets: the worker cannot read OAuth, cookie or LLM secrets; public cannot read the operator token."
+    error_message = "Each role gets only its secrets: the worker cannot read the OAuth secret or the cookie key; public cannot read the operator token."
   }
 
   assert {

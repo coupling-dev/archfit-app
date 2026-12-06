@@ -277,7 +277,6 @@ Check the open alerts each day. Each week, check the dashboard, the failed deliv
 | OAuth secret    | 12 months, and on suspicion | Deploy the new value and change GitHub close together.                                    |
 | Cookie key      | 12 months, and on suspicion | Every user signs in again.                                                                |
 | Operator token  | 90 days                     | Rotate while no grant task is in the queue.                                               |
-| Anthropic key   | 12 months, and on suspicion | Deploy the new key, then revoke the old one at the provider.                              |
 
 A secret reaches the App only through a new revision. Before a rotation, make sure that no release runs and no rollback pins traffic.
 Keep a previous secret version enabled while a revision that can get traffic pins it. After a compromise, destroy it at once and do an image rollback.

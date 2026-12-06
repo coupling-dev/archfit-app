@@ -51,7 +51,7 @@ variable "github_oauth_client_id" {
 }
 
 variable "secret_versions" {
-  description = "Pinned Secret Manager version of each mounted secret. A new value reaches the App only through a new revision. Add archfit-anthropic-key to turn on managed AI."
+  description = "Pinned Secret Manager version of each mounted secret. A new value reaches the App only through a new revision."
   type        = map(string)
   default = {
     "archfit-github-private-key"    = "1"

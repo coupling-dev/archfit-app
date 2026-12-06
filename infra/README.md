@@ -32,32 +32,32 @@ A routine runtime change cannot destroy data: Firestore, the secrets, and the im
 
 ## Names
 
-| Resource           | Name                                                                                                                                                                  |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Project            | `coupling-dev-510710` (display name `coupling-dev`), region `europe-west1`                                                                                            |
-| State bucket       | `coupling-dev-510710-tfstate`                                                                                                                                         |
-| Cloud Run services | `archfit-public`, `archfit-worker`                                                                                                                                    |
-| Service accounts   | `archfit-public`, `archfit-worker`, `archfit-invoker` (queues and Scheduler), `archfit-deploy` (CI)                                                                   |
-| Queues             | `archfit-webhooks`, `archfit-operator`                                                                                                                                |
-| Scheduler job      | `archfit-sweep`                                                                                                                                                       |
-| Artifact Registry  | `europe-west1-docker.pkg.dev/coupling-dev-510710/archfit-app/archfit-app`                                                                                             |
-| Secrets            | `archfit-github-private-key`, `archfit-github-webhook-secret`, `archfit-github-oauth-secret`, `archfit-cookie-key`, `archfit-operator-token`, `archfit-anthropic-key` |
-| Workload Identity  | pool `github`, provider `archfit-app`                                                                                                                                 |
-| Firestore          | `(default)`, Native mode, `europe-west1`                                                                                                                              |
-| Domain             | `app.coupling.dev`                                                                                                                                                    |
+| Resource           | Name                                                                                                                                         |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Project            | `coupling-dev-510710` (display name `coupling-dev`), region `europe-west1`                                                                   |
+| State bucket       | `coupling-dev-510710-tfstate`                                                                                                                |
+| Cloud Run services | `archfit-public`, `archfit-worker`                                                                                                           |
+| Service accounts   | `archfit-public`, `archfit-worker`, `archfit-invoker` (queues and Scheduler), `archfit-deploy` (CI)                                          |
+| Queues             | `archfit-webhooks`, `archfit-operator`                                                                                                       |
+| Scheduler job      | `archfit-sweep`                                                                                                                              |
+| Artifact Registry  | `europe-west1-docker.pkg.dev/coupling-dev-510710/archfit-app/archfit-app`                                                                    |
+| Secrets            | `archfit-github-private-key`, `archfit-github-webhook-secret`, `archfit-github-oauth-secret`, `archfit-cookie-key`, `archfit-operator-token` |
+| Workload Identity  | pool `github`, provider `archfit-app`                                                                                                        |
+| Firestore          | `(default)`, Native mode, `europe-west1`                                                                                                     |
+| Domain             | `app.coupling.dev`                                                                                                                           |
 
 ## Settings
 
 Each service mounts only the secrets that its account can read. The data stack sets this list once, and the runtime stack reads it. Every secret is a file at `/secrets/<secret>/value`, and its `*_FILE` variable names that file.
 
-| Service          | Ingress       | Invoker check              | Secrets                                                                             | Other settings                                                                          |
-| ---------------- | ------------- | -------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `archfit-public` | All           | Off (no `allUsers` grant)  | App private key, webhook secret, OAuth secret, cookie key, Anthropic key (optional) | `ARCHFIT_ROLE=public`, `ARCHFIT_QUEUE=cloudtasks`, `ARCHFIT_TASKS_QUEUE`, timeout 330 s |
-| `archfit-worker` | Internal only | On, `archfit-invoker` only | App private key, webhook secret, operator token                                     | `ARCHFIT_ROLE=worker`, custom audience = worker URL, timeout 600 s                      |
+| Service          | Ingress       | Invoker check              | Secrets                                                   | Other settings                                                                          |
+| ---------------- | ------------- | -------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `archfit-public` | All           | Off (no `allUsers` grant)  | App private key, webhook secret, OAuth secret, cookie key | `ARCHFIT_ROLE=public`, `ARCHFIT_QUEUE=cloudtasks`, `ARCHFIT_TASKS_QUEUE`, timeout 330 s |
+| `archfit-worker` | Internal only | On, `archfit-invoker` only | App private key, webhook secret, operator token           | `ARCHFIT_ROLE=worker`, custom audience = worker URL, timeout 600 s                      |
 
 Both services also get `ARCHFIT_BASE_URL=https://app.coupling.dev`, `ARCHFIT_GITHUB_APP_ID`, `ARCHFIT_GITHUB_OAUTH_CLIENT_ID`, `ARCHFIT_STORE=firestore`, `ARCHFIT_FIRESTORE_PROJECT=coupling-dev-510710`, `ARCHFIT_WORKER_URL`, `ARCHFIT_INVOKER`, and `GOOGLE_CLOUD_PROJECT`.
 `ARCHFIT_WORKER_URL` is the deterministic URL `https://archfit-worker-335297348272.europe-west1.run.app`. The queues and the Scheduler use it as the target and the token audience, so all of them name one string.
-The worker does not get the Anthropic key: only the public service calls the LLM. Each service runs 0 to 2 instances with 1 vCPU and 512 MiB, and CPU only during requests.
+Each service runs 0 to 2 instances with 1 vCPU and 512 MiB, and CPU only during requests.
 [Configuration](../docs/configuration.md) gives the meaning of each variable.
 
 When you narrow secret access in an existing deployment, remove the unused mounts from the serving worker revisions before you revoke their IAM grants.
@@ -115,7 +115,7 @@ The design leaves these choices to the implementation. Each one is the simplest 
 - **Secret versions are pinned.** `secret_versions` names the current version of each secret. The default is `1`. During a webhook rotation, `webhook_secret_previous_version` mounts another numeric version of the same secret on both services. It defaults to `null`. `latest` is never used.
 - **Secret replication** is user-managed in `europe-west1`, so the secrets stay in the one region.
 - **Sizing.** 2 services × 2 instances × 1 vCPU. A release runs a new revision of each service beside the live one. So the Cloud Run CPU quota is 8 vCPU, and memory is 8 × 512 MiB = 4 GiB. Raise the quota before you raise the instance count. See [Project guardrails](../docs/operator-guide.md#project-guardrails).
-- **Timeouts.** The public service has 330 s, above the 300 s deadline of the managed assist route. Uploads and the other routes stop at 55 s in the App. The worker has 600 s, for the sweep.
+- **Timeouts.** The public service has 330 s, above the 310 s write timeout of the App. Uploads and the other routes stop at 55 s in the App. The worker has 600 s, for the sweep.
 - **The uptime check calls the `run.app` URL**, so it works before DNS. `/health` does not depend on the host.
 - **The public service turns its invoker check off**, with no `allUsers` grant. This also works under the "domain restricted sharing" policy of an organization.
 - **The public account can act as the invoker.** A webhook task names the invoker in its own `oidcToken`, and Cloud Tasks requires that. The enforced queue route still sends the token only to `/internal/webhooks`.
@@ -254,8 +254,6 @@ openssl rand -hex 32 | gcloud secrets versions add archfit-operator-token       
 # Copy the webhook secret into the App settings.
 gcloud secrets versions access 1 --secret=archfit-github-webhook-secret --project=$P | pbcopy
 ```
-
-The Anthropic key is optional. To use it, add a version, then add `"archfit-anthropic-key" = "<version>"` to `secret_versions` in a pull request. Without that entry, the key is not mounted, and managed AI stays off.
 
 ### 6b. Build the initial App image
 
