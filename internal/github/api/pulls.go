@@ -91,7 +91,10 @@ func (c *Client) Pull(ctx context.Context, r RepoRef, number int) (Pull, error) 
 		return Pull{}, err
 	}
 	p := j.pull()
-	baseSHA, err := escapeSegment(p.BaseSHA)
+	// The merge base is with the base branch as it is now, the target the check uses. GitHub's base.sha is the branch's
+	// tip at the pull request's last synchronization: a merge base from it misses target commits that the head already
+	// contains.
+	baseRef, err := escapeSegments(p.BaseRef)
 	if err != nil {
 		return Pull{}, err
 	}
@@ -110,7 +113,7 @@ func (c *Client) Pull(ctx context.Context, r RepoRef, number int) (Pull, error) 
 	}
 	// per_page=1 keeps the commit list out of the answer; only the merge base is read.
 	k := call{cred: cr, method: http.MethodGet, route: "/repos/{r}/compare/{base}...{head}",
-		url: apiURL(base+"/compare/"+baseSHA+"..."+headSHA, url.Values{"per_page": {"1"}})}
+		url: apiURL(base+"/compare/"+baseRef+"..."+headSHA, url.Values{"per_page": {"1"}})}
 	if err := c.send(ctx, k, &cmp); err != nil {
 		return Pull{}, err
 	}
