@@ -194,5 +194,5 @@ export async function docsShot(page: Page, name: string) {
   if (!process.env.ARCHFIT_DOCS_SHOTS) return;
   await expectNoNotUsedWord(page);
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.screenshot({ path: new URL(`../../docs/images/${name}.png`, import.meta.url).pathname, fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: new URL(`../../web/tmp/shots/${name}.png`, import.meta.url).pathname, fullPage: true, animations: 'disabled' });
 }

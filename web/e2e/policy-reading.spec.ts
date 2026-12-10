@@ -88,7 +88,7 @@ test('policy reading: graph is secondary, uses declared dependencies and selects
     await docsShot(page, 'policy-mobile');
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.screenshot({
-      path: new URL('../../docs/images/policy-mobile-dark.png', import.meta.url).pathname,
+      path: new URL('../../web/tmp/shots/policy-mobile-dark.png', import.meta.url).pathname,
       fullPage: true,
     });
   }
@@ -277,7 +277,7 @@ test('policy reading: exception screenshots for the docs @docs', async ({ page }
     await exceptions.scrollIntoViewIfNeeded();
     await expect(exceptions.locator('thead th').first()).toBeVisible();
     await page.screenshot({
-      path: new URL(`../../docs/images/${name}.png`, import.meta.url).pathname,
+      path: new URL(`../../web/tmp/shots/${name}.png`, import.meta.url).pathname,
       fullPage: true,
       animations: 'disabled',
     });
