@@ -180,7 +180,7 @@ Signed-in users see **About this App** at the bottom of each App page. It shows 
 
 The image digest is not in the App: an image cannot hold its own digest. Take it from `build.json` and `release.json`.
 `scripts/deploy/build.sh` sets the source revision and the build time. A release that reuses the image of a commit keeps its metadata.
-The engine and Action versions of a pull request are on its `archfit/state` check, not in **About this App**.
+The App does not show the engine and Action versions of a pull request. Read the Action ref in the Archfit workflow of the pull request. The [release manifest](../internal/wire/manifest/manifest4.json) lists the identities that the App accepts.
 
 ### Release a UI change
 
