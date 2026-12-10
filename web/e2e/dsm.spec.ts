@@ -80,7 +80,7 @@ test('DSM preserves all statuses, keyboard navigation and modal focus return', a
     );
   }
   await expect(detail).toContainText('expires 2027-01-01 · 0 days left');
-  await detail.screenshot({ path: '../docs/images/matrix-details-dialog.png' });
+  await detail.screenshot({ path: 'tmp/shots/matrix-details-dialog.png' });
   await expect(detail).toContainText('not observed imports');
   await expect(detail).toContainText('expires 2027-01-01 · 0 days left');
   await expectClean(page);
@@ -111,13 +111,13 @@ test('DSM compact density: 24 modules fit 1280px; 11 stay comfortable', async ({
   const head = page.getByRole('columnheader', { name: /module-10/ });
   await expect(head).toHaveAttribute('title', 'module-10');
   expect(await head.evaluate((el) => getComputedStyle(el).overflowWrap)).toBe('normal');
-  await page.screenshot({ path: '../docs/images/matrix-24-1280.png', fullPage: true });
+  await page.screenshot({ path: 'tmp/shots/matrix-24-1280.png', fullPage: true });
 });
 
 test('DSM legend screenshot', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 844 });
   await open(page, '/r/acme/app', { [api]: () => [200, fixture(5)] });
-  await page.getByRole('list', { name: 'Matrix legend' }).locator('xpath=..').screenshot({ path: '../docs/images/matrix-legend.png' });
+  await page.getByRole('list', { name: 'Matrix legend' }).locator('xpath=..').screenshot({ path: 'tmp/shots/matrix-legend.png' });
 });
 
 test('DSM 24 modules at a phone width: screenshot for review', async ({ page }) => {
@@ -125,7 +125,7 @@ test('DSM 24 modules at a phone width: screenshot for review', async ({ page }) 
   await open(page, '/r/acme/app', { [api]: () => [200, fixture(24)] });
   await expect(page.getByRole('table', { name: tableName })).toHaveClass(/compact/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  await page.getByRole('region', { name: 'Scrollable relationship matrix' }).screenshot({ path: '../docs/images/matrix-24-390.png' });
+  await page.getByRole('region', { name: 'Scrollable relationship matrix' }).screenshot({ path: 'tmp/shots/matrix-24-390.png' });
 });
 
 test('DSM comfortable below 12 modules, with counts and names that break only at _ and -', async ({ page }) => {

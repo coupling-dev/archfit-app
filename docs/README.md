@@ -1,13 +1,9 @@
 # Archfit App documentation
 
-Start with the path for your role. Each page owns its facts, and the other pages link to it.
+**Architecture drift, caught at the pull request.**
+The Archfit App records owner decisions about the policy and publishes the `archfit/gate` check.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/docs-map-dark.svg">
-    <img src="assets/docs-map-light.svg" alt="Three readers each follow a path through the pages. An admin, owner, or author who uses the App reads Install and set up, Answer a request, and Troubleshooting in the user guide. An operator reads the operator guide, then the infrastructure runbook, then the configuration reference. A contributor reads the architecture, then development, then the module contracts. The engine user guide owns the CLI, the policy file, and the statuses. The Action README owns the workflow inputs." width="900">
-  </picture>
-</p>
+Start with the path for your role. Each page owns its facts, and the other pages link to it.
 
 ## Use the App
 
@@ -21,7 +17,7 @@ Start with the path for your role. Each page owns its facts, and the other pages
 | [Troubleshooting](user-guide.md#troubleshooting)                   | Find a missing result, recover a setup check, or unblock a policy pull request.          |
 
 The [Engine user guide](https://github.com/coupling-dev/archfit/blob/main/docs/user-guide.md) owns the CLI, the policy file, and the statuses.
-The [Action workflow reference](https://github.com/coupling-dev/archfit-action#workflow) owns the workflow inputs.
+The [Action workflow reference](https://github.com/coupling-dev/archfit-action/blob/main/docs/workflow.md#inputs) owns the workflow inputs.
 
 ## Operate the App
 
@@ -38,4 +34,5 @@ The [Action workflow reference](https://github.com/coupling-dev/archfit-action#w
 | [Architecture](architecture.md)           | Learn the components, the flows, the trust rules, the state, and the security model. |
 | [Development](development.md)             | Build, run, and test the App locally. Capture the UI states. Check the docs.         |
 | [Module contracts](../internal/module.md) | Read the contract of each package under `internal/`.                                 |
+| [Changelog](../CHANGELOG.md)              | See what changed in each release.                                                    |
 | [Contributor instructions](../AGENTS.md)  | Follow the repository rules for changes.                                             |

@@ -5,7 +5,7 @@ import { stateFixtures } from './state-fixtures';
 
 // The five states an owner meets on Home, from the contract fixtures. home.spec.ts runs the axe, CSP and words checks
 // on every fixture; this file only captures them. Run with ARCHFIT_DOCS_SHOTS=1 to write
-// docs/images/home/<state>-<width>-<scheme>.png (npm run docs:shots).
+// web/tmp/shots/home/<state>-<width>-<scheme>.png (npm run docs:shots).
 const states = [
   ['clean', 'clean'],
   ['drift', 'drift'],
@@ -31,7 +31,7 @@ for (const [label, file] of states) {
         for (const scheme of ['light', 'dark'] as const) {
           await page.emulateMedia({ colorScheme: scheme });
           await page.screenshot({
-            path: new URL(`../../docs/images/home/${label}-${width}-${scheme}.png`, import.meta.url).pathname,
+            path: new URL(`../../web/tmp/shots/home/${label}-${width}-${scheme}.png`, import.meta.url).pathname,
             animations: 'disabled',
           });
         }
@@ -53,5 +53,5 @@ test('setup pull has one primary action @docs', async ({ page }) => {
   await expect(page.getByRole('link', { name: /Open pull request #12/ })).toHaveAttribute('href', 'https://github.com/acme/app/pull/12');
   await expectPageText(page, 'home-setup-open');
   await expectClean(page);
-  if (process.env.ARCHFIT_DOCS_SHOTS) await page.screenshot({ path: new URL('../../docs/images/home/setup-open-1280-light.png', import.meta.url).pathname, animations: 'disabled' });
+  if (process.env.ARCHFIT_DOCS_SHOTS) await page.screenshot({ path: new URL('../../web/tmp/shots/home/setup-open-1280-light.png', import.meta.url).pathname, animations: 'disabled' });
 });

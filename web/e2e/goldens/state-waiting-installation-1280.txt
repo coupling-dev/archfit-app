@@ -7,6 +7,8 @@ Your installation on octo is waiting to be admitted.
 
 Archfit is in beta. Ask for access: https://github.com/coupling-dev/archfit/issues/new?template=beta-access.yml
 
+After you open the issue, email archfit@coupling.dev with its link. The operator needs this email to confirm your first passkey. To approve the first policy, you must be a repository administrator and an owner named in the policy.
+
 Until you are admitted, nothing runs and nothing is posted on your pull requests.
 
 How admission works

@@ -109,10 +109,11 @@ The read-only helper aborts each method other than GET, HEAD, and OPTIONS before
 
 The [UI contract](../internal/control/ui/module.md#ui-state-fixtures) lists each captured state and what the browser checks.
 
-The screenshots go to `docs/images/<area>/<state>-<width>.png`. The light and dark colour goldens in [`token-colours.spec.ts`](../web/e2e/token-colours.spec.ts) cover the body, header, brand, primary action, flow cards, verdict colours, and footer.
+The screenshots go to `web/tmp/shots/`, which Git ignores. They are capture output, not test input: the tests compare the text and JSON goldens in `web/e2e/goldens/`.
+The light and dark colour goldens in [`token-colours.spec.ts`](../web/e2e/token-colours.spec.ts) cover the body, header, brand, primary action, flow cards, verdict colours, and footer.
 To capture one fixture, give the spec and the test name, for example `npm --prefix web run docs:shots -- e2e/request.spec.ts -g 'request: decision approve at 390'`.
 
-The user guide shows `docs/images/readme-policy-decision.png`, a crop of `docs/images/request-approve-390.png` from that fixture. Crop it to the policy diff, the predicted results, and the passkey button.
+`docs/images/` holds only the images that a page embeds. The user guide shows `docs/images/readme-policy-decision.png`, a crop of `web/tmp/shots/request-approve-390.png` from that fixture. Crop it to the policy diff, the predicted results, and the passkey button.
 Look at the crop before you replace the image. Its position can change when the page layout changes.
 
 ## Documentation

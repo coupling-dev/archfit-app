@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 316" width="1000" height="316" role="img" aria-labelledby="t d">
+<title id="t">What the App checks before it writes archfit/gate</title><desc id="d">The Action uploads the result with a GitHub OIDC token. The App checks four things in order. 1 The run: the OIDC token names this repository and this workflow run. If this fails, the App refuses the upload and writes no check. 2 The workflow file matches the one on the default branch. 3 The engine release is in the App manifest. 4 The policy digest matches the policy on the default branch. If one of these three fails, archfit/gate is unknown, and the check names the next step. When all four hold, the App publishes archfit/gate and one comment. GitHub proves which workflow uploaded the result. The result itself is a claim of that workflow.</desc>
+<style>
+.fig{--stage:#f6f8fa;--card:#ffffff;--well:#eaeef2;--ink:#1f2328;--muted:#59636e;--faint:#66707b;--line:#d1d9e0;--strong:#8c959f;--engine-soft:#ddf4ff;--engine-line:#54aeff;--engine-solid:#0969da;--engine-ink:#0550ae;--app-soft:#fbefff;--app-line:#c297ff;--app-solid:#8250df;--app-ink:#6639ba;--ok-soft:#dafbe1;--ok-line:#4ac26b;--ok-solid:#1a7f37;--ok-ink:#116329;--bad-soft:#ffebe9;--bad-line:#ff8182;--bad-solid:#cf222e;--bad-ink:#a40e26;--warn-soft:#fff8c5;--warn-line:#d4a72c;--warn-solid:#9a6700;--warn-ink:#7d4e00;--mute-soft:#eaeef2;--mute-line:#d1d9e0;--mute-solid:#59636e;--mute-ink:#59636e;--y1:#f8fbfe;--y1e:#c9def7;--y2:#eef4fc;--y2e:#b0cff3;--y3:#e1edfb;--y3e:#93bdef;--y4:#d0e3f8;--y4e:#70a8ea;--y5:#bad5f5;--y5e:#4e93e4;--y6:#0969da;--y6e:#0969da}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+
+</style>
+<defs><pattern id="trust-chain-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="trust-chain-mk-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-n" d="M2 1.8L8 5L2 8.2"/></marker><marker id="trust-chain-mk-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-bad" d="M2 1.8L8 5L2 8.2"/></marker><marker id="trust-chain-mk-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-warn" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="315" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="314" rx="15.5" fill="url(#trust-chain-dots)"/>
+<text x="32" y="38" class="cap">WHAT THE APP CHECKS BEFORE IT WRITES ARCHFIT/GATE</text>
+<rect x="32" y="64" width="140" height="84" rx="12" class="s-engine"/>
+<text x="46" y="92" class="t2 b">Upload</text>
+<text x="46" y="112" class="t3 mu"><tspan x="46" dy="0">the result and a</tspan><tspan x="46" dy="16">GitHub OIDC token</tspan></text>
+<path d="M172 106L186 106" class="l-n" marker-end="url(#trust-chain-mk-n)"/>
+<rect x="188" y="64" width="144" height="84" rx="12" class="card"/>
+<g><circle cx="208" cy="84" r="11" class="f-engine"/><text x="208" y="88.4" class="t3 b wh" text-anchor="middle">1</text></g>
+<text x="226" y="89" class="t2 b">The run</text>
+<text x="202" y="112" class="t3 mu"><tspan x="202" dy="0">this repository, this</tspan><tspan x="202" dy="16">workflow run</tspan></text>
+<path d="M332 106L342 106" class="l-n" marker-end="url(#trust-chain-mk-n)"/>
+<rect x="344" y="64" width="144" height="84" rx="12" class="card"/>
+<g><circle cx="364" cy="84" r="11" class="f-engine"/><text x="364" y="88.4" class="t3 b wh" text-anchor="middle">2</text></g>
+<text x="382" y="89" class="t2 b">Workflow file</text>
+<text x="358" y="112" class="t3 mu"><tspan x="358" dy="0">matches the default</tspan><tspan x="358" dy="16">branch</tspan></text>
+<path d="M488 106L498 106" class="l-n" marker-end="url(#trust-chain-mk-n)"/>
+<rect x="500" y="64" width="144" height="84" rx="12" class="card"/>
+<g><circle cx="520" cy="84" r="11" class="f-engine"/><text x="520" y="88.4" class="t3 b wh" text-anchor="middle">3</text></g>
+<text x="538" y="89" class="t2 b">Engine release</text>
+<text x="514" y="112" class="t3 mu"><tspan x="514" dy="0">is in the App manifest</tspan></text>
+<path d="M644 106L654 106" class="l-n" marker-end="url(#trust-chain-mk-n)"/>
+<rect x="656" y="64" width="144" height="84" rx="12" class="card"/>
+<g><circle cx="676" cy="84" r="11" class="f-engine"/><text x="676" y="88.4" class="t3 b wh" text-anchor="middle">4</text></g>
+<text x="694" y="89" class="t2 b">Policy digest</text>
+<text x="670" y="112" class="t3 mu"><tspan x="670" dy="0">matches the default</tspan><tspan x="670" dy="16">branch</tspan></text>
+<path d="M800 106L810 106" class="l-n" marker-end="url(#trust-chain-mk-n)"/>
+<rect x="812" y="64" width="156" height="84" rx="12" class="s-app"/>
+<text x="826" y="92" class="t2 b">Publish</text>
+<text x="826" y="112" class="t3 m">archfit/gate</text>
+<text x="826" y="128" class="t3 mu">and one comment</text>
+<path d="M260 148L260 188" class="l-bad dash" marker-end="url(#trust-chain-mk-bad)"/>
+<rect x="184" y="188" width="152" height="62" rx="12" class="s-bad"/>
+<text x="196" y="212" class="t2 b k-bad">Upload refused</text>
+<text x="196" y="232" class="t3">No check is written.</text>
+<path d="M416 148L416 188" class="l-warn dash" marker-end="url(#trust-chain-mk-warn)"/>
+<path d="M572 148L572 188" class="l-warn dash" marker-end="url(#trust-chain-mk-warn)"/>
+<path d="M728 148L728 188" class="l-warn dash" marker-end="url(#trust-chain-mk-warn)"/>
+<rect x="344" y="188" width="456" height="62" rx="12" class="s-warn"/>
+<text x="360" y="212" class="t2"><tspan class="m b k-warn">archfit/gate</tspan><tspan class="b k-warn"> is unknown</tspan></text>
+<text x="360" y="232" class="t3">The check names the next step. Missing evidence never becomes a pass.</text>
+<text x="32" y="288" class="t3 fa">GitHub proves which workflow uploaded the result. The result itself is a claim of that workflow.</text>
+</svg>

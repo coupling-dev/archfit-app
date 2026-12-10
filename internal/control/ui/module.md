@@ -211,7 +211,7 @@ next step links only to its own pull request page.
 bounds, errors and JSON fixtures consumed by Playwright. `web/src/lib/repos.test.ts` tests vocabulary and
 destination restrictions. `web/e2e/repos.spec.ts` checks both widths, accessibility and CSP. The existing
 `stay.spec.ts` text goldens cover both widths without OS-specific pixel comparisons. Set
-`ARCHFIT_DOCS_SHOTS=1` when running the Repos spec to regenerate the reference images in `docs/images/`.
+`ARCHFIT_DOCS_SHOTS=1` when running the Repos spec to regenerate the captures in `web/tmp/shots/` (ignored by Git).
 
 ## Page routes
 

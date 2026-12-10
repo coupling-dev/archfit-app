@@ -61,7 +61,7 @@ test('setup advisory: the check is made required before the ruleset @docs', asyn
   await expectPageText(page, 'home-setup-advisory');
   await expectClean(page);
   if (process.env.ARCHFIT_DOCS_SHOTS)
-    await page.screenshot({ path: new URL('../../docs/images/home/setup-advisory-1280-light.png', import.meta.url).pathname, animations: 'disabled' });
+    await page.screenshot({ path: new URL('../../web/tmp/shots/home/setup-advisory-1280-light.png', import.meta.url).pathname, animations: 'disabled' });
 
   await step.getByRole('button', { name: 'Make the check required', exact: true }).click();
   await expect(step.getByRole('region', { name: /The policy change in \.archfit\.yaml/ })).toContainText('+gate: required');

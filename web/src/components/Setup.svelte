@@ -72,8 +72,9 @@
     {#if setup.policy}<p>The policy is on the default branch.</p>
     {:else if setup.first_pull !== undefined}<p>Pull request #{setup.first_pull} proposes the first policy.</p>
     {:else}
-      <p>Run the setup command in your repository. It writes the policy and workflow, then opens a pull request or prints a link to open one.</p>
+      <p>Run the setup command in your repository. It writes the policy and workflow. Review the files, then publish them: the second command opens a pull request from the branch archfit/setup, or prints a link to open one.</p>
       <pre class="command"><code>archfit setup</code></pre>
+      <pre class="command"><code>archfit setup --publish</code></pre>
     {/if}
   {:else if i === 1}
     {#if pullStep.kind === 'review'}
