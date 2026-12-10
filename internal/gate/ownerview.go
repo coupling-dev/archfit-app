@@ -195,9 +195,8 @@ func (g *Gate) OwnerView(ctx context.Context, t Target, a OwnerAction) (OwnerVie
 		if a.Kind == OwnerWorkflow && (base == nil || policy3.Digest(base) != c.Policy) {
 			// The head changes the policy. base.sha is the base branch's tip when the pull request was last synchronized,
 			// not where the branch started, so a diff from it shows the target's later changes as this pull request's.
-			// The change is from the merge base, the base the approval binds (c.Base).
-			// Limit: this is the merge base of base.sha and the head, so target commits that the head contains and base.sha
-			// does not know are not covered; the binding has the same limit.
+			// The change is from the merge base with the current target, the base the approval binds (c.Base) and the
+			// check uses.
 			var err error
 			if v.Base, base, err = g.mergeBasePolicy(ctx, t.Repo.RepoRef, a.Pull, v.Head, c.Base, fetch); err != nil {
 				return OwnerView{}, err

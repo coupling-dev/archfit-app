@@ -400,7 +400,6 @@ tflint --chdir=infra --recursive --config="$PWD/infra/.tflint.hcl"
 - Without a Google Cloud Organization, no central policy prevents service account key creation. The [project guardrails](../docs/operator-guide.md#project-guardrails) and their alert make up for it.
 - The billing budget is on the billing account, outside this code.
 - Disabled APIs and the removed default Editor grant cannot be expressed as resources. The guardrail alert reports a change to either.
-- Cloud Logging reads severity only from its own key name. Until the App writes that key, the error-line alert matches only platform lines.
 - Dedicated enqueue-failure counters, the log-based counters for requests and verdicts, and the long-retention log bucket wait for the App log lines that they count.
 - A metric-absence condition fires only after its metric had a data point since the policy changed. A sweep that never succeeds is caught by the `archfit sweep job fails` alert instead.
 - Cloud Tasks writes no audit log for `CreateTask`. The data-write audit logs record only `RunTask` and `DeleteTask`. So a grant task has no recorded creator. Only the project owner can add tasks to the operator queue.

@@ -229,12 +229,13 @@ func TestPullsContract(t *testing.T) {
 			t.Fatal(err)
 		}
 		want := Pull{Number: 1, Title: "Pull 1", Author: "octo", State: "open", Body: "Body of the pull", URL: "https://github.com/o/r/pull/1",
-			HeadSHA: "head1", HeadRef: "feature", HeadRepo: "o/r", BaseRef: "main", BaseSHA: "base1", MergeBaseSHA: "mb-base1",
+			HeadSHA: "head1", HeadRef: "feature", HeadRepo: "o/r", BaseRef: "main", BaseSHA: "base1", MergeBaseSHA: "mb-main",
 			UpdatedAt: time.Date(2026, 9, 1, 10, 0, 0, 0, time.UTC)}
 		if same != want {
 			t.Errorf("Pull = %+v\nwant   %+v", same, want)
 		}
-		findRequest(t, env.gh.requests(), "GET", "/repos/o/r/compare/base1...head1")
+		// The merge base is with the base branch now, not with the stale base.sha (issue #236).
+		findRequest(t, env.gh.requests(), "GET", "/repos/o/r/compare/main...head1")
 
 		fork, err := env.c.Pull(ctx, repoA, 2)
 		if err != nil {

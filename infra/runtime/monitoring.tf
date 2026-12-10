@@ -74,7 +74,7 @@ resource "google_monitoring_alert_policy" "public_5xx" {
   }
 }
 
-# Cloud Logging reads the severity only from its own key name. App lines match once the App writes that key.
+# Cloud Logging reads the severity only from its own key name, which the App writes (internal/app/logging.go).
 # Platform error lines (crashes, 5xx request logs) match already.
 resource "google_monitoring_alert_policy" "error_lines" {
   display_name          = "archfit error log line"

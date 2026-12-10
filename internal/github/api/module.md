@@ -142,8 +142,8 @@ on one answer, at most 300: 300 files set `Truncated`.
   **[default]** (GitHub's contents API returns no inline content above that size); a directory, symlink or
   submodule → error. Consequence for an oversized settings, policy or baseline file: the caller fails closed,
   the gate check stays pending and ends `action_required` through the sweep; it is never green.
-- `Pull`: `GET /repos/{r}/pulls/{n}`, then `GET /repos/{r}/compare/{base_sha}...{head_sha}` for
-  `merge_base_commit.sha` (sent with `per_page=1` to keep the commit list out of the answer). Only `Pull` fills `MergeBaseSHA`; `PullSummary`, `OpenPulls`, `PullByHead` and `EnsurePull` leave it `""` **[default]**.
+- `Pull`: `GET /repos/{r}/pulls/{n}`, then `GET /repos/{r}/compare/{base_ref}...{head_sha}` for
+  `merge_base_commit.sha`, the merge base with the base branch as it is now, not with the stale `base.sha` (sent with `per_page=1` to keep the commit list out of the answer). Only `Pull` fills `MergeBaseSHA`; `PullSummary`, `OpenPulls`, `PullByHead` and `EnsurePull` leave it `""` **[default]**.
 - `PullSummary`: `Pull`'s first request only, for a reader that never uses the merge base.
 - `OpenPulls`: `GET /repos/{r}/pulls?state=open`, drafts included.
 - `PullByHead`: `GET /repos/{r}/pulls?state=all&head={owner}:{branch}&sort=created&direction=desc&per_page=1`,
