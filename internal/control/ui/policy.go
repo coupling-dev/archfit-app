@@ -126,7 +126,7 @@ func (s *server) apiPolicy(r *http.Request, sc scope) (any, error) {
 	f, err := policy3.Decode(raw)
 	if err != nil {
 		if errors.Is(err, policy3.ErrVersion2) {
-			return nil, conflict("This repository's policy is still version 2; run archfit init.")
+			return nil, conflict("This repository's policy is still version 2, which Archfit no longer reads. Remove .archfit.yaml, run archfit init to write a version 1 policy, and review it in a pull request.")
 		}
 		return nil, conflict("The policy on the default branch could not be read. Fix .archfit.yaml first.")
 	}
