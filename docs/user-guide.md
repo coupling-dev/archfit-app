@@ -16,33 +16,45 @@ The [glossary](https://github.com/coupling-dev/archfit/blob/main/docs/glossary.m
 
 ## Install and set up
 
+This section owns the GitHub sequence. The other pages link here.
+
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/user-guide-setup-dark.svg">
-    <img src="assets/user-guide-setup-light.svg" alt="Seven steps, each with its role and what you see. 1 Admin: request beta access. The App shows Waiting to be admitted until an operator admits the account. 2 Admin: install Archfit Review on the repository. 3 Admin or owner: run archfit setup --publish, which opens the setup pull request with both files. 4 Admin: read archfit/gate on the setup pull request: Setup check finished: review the proposed files. 5 Admin: merge the setup pull request, and advisory checks start. 6 Owner: register a passkey and approve the first policy. The App shows First policy approved. 7 Owner and admin: make the check required and set the ruleset, so archfit/gate blocks a failing merge." width="900">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/onboarding-dark.svg">
+    <img src="assets/onboarding-light.svg" alt="A checklist and five steps. Before you start: an admitted beta account and the email to the operator, you are a repository admin, your GitHub login is in owners, Archfit CLI 0.10.1 or later, and gh with the workflow scope. Without an account, use the standalone workflow in the Action docs. 1 Admin: install Archfit Review on the repository. 2 Admin or owner: run archfit setup, review the files, then run archfit setup --publish, which opens the setup pull request. 3 Admin: read archfit/gate on the setup pull request, which is advisory, then merge. 4 Owner and admin: register a passkey and approve the first policy. 5 Owner, then admin: select Make the check required, and add the ruleset." width="900">
   </picture>
 </p>
 
-1. **Admin:** [request beta access](#who-the-app-serves) for the account that owns the repository.
-2. **Admin:** install the App: [Archfit Review](https://github.com/apps/archfit-review/installations/new). Select the repository. If GitHub asks for organization approval, send the request to an organization administrator.
-3. **Admin or owner:** run `archfit setup --publish` in a checkout. It opens the setup pull request with `.archfit.yaml` and `.github/workflows/archfit.yaml`. See [Prepare the setup pull request](https://github.com/coupling-dev/archfit/blob/main/docs/user-guide.md#prepare-the-setup-pull-request).
-4. **Admin:** on the setup pull request, open **Checks**. Expect `archfit/gate` with the title **Setup check finished: review the proposed files**. If the check is missing, see [Recover a setup result](#recover-a-setup-result).
-5. **Admin:** review the policy and the workflow in **Files changed**. Then merge the setup pull request. The advisory checks start: `archfit/gate` reports on each pull request and blocks nothing.
-6. **Owner who is also an admin:** [register a passkey](#register-a-passkey). Then open **Home** in the App and select **Review and approve** under **Owner approval**. The App shows **First policy approved.**
-7. **Owner and admin:** when the advisory results are correct, [make the check required](#configure-the-ruleset).
+### Before you start
 
-Home in the App shows the setup as four steps: **Add the policy**, **Open a pull request with both files**, **Owner approval**, and **Require the archfit/gate check**.
-Each open step names its next action.
+- [ ] You have an admitted beta account, and you sent the email to the operator. See [Who the App serves](#who-the-app-serves).
+- [ ] You are a repository administrator.
+- [ ] Your GitHub login is in `owners` of the policy. Only an administrator who is also an owner can approve the first policy. Any other login gets `not_administrator`.
+- [ ] You have Archfit CLI 0.10.1 or later. `archfit setup --publish` needs it.
+- [ ] You have the `gh` CLI, signed in with the `workflow` scope: `gh auth refresh -s workflow`.
 
-Owners can answer requests only after the first policy approval.
-`archfit setup --publish` needs Archfit CLI 0.10.1 or later.
-For the workflow inputs and token permissions, see the [Action workflow reference](https://github.com/coupling-dev/archfit-action#workflow).
+Without an account, the check can still run in your workflow. See the [standalone check](https://github.com/coupling-dev/archfit-action/blob/main/docs/workflow.md#standalone-check) of the Action.
+
+### The five steps
+
+1. **Admin: install the App.** Open [Archfit Review](https://github.com/apps/archfit-review/installations/new) and select the repository. If GitHub asks for organization approval, send the request to an organization administrator.
+   You see: the repository in the installation. Until an operator admits the account, the App at [app.coupling.dev](https://app.coupling.dev) shows **Waiting to be admitted**.
+2. **Admin or owner: open the setup pull request.** In a checkout on the default branch, run `archfit setup`. It writes `.archfit.yaml` and `.github/workflows/archfit.yaml`. Review the files, and put your GitHub login in `owners`. Then run `archfit setup --publish`.
+   You see: a pull request from the branch `archfit/setup`, and the App comment **Archfit is set up on this repository**. For the stages of `setup`, see [`setup`](https://github.com/coupling-dev/archfit/blob/main/docs/commands.md#setup).
+3. **Admin: read the check, and merge.** On the setup pull request, open **Checks**.
+   You see: `archfit/gate` with the title **Setup check finished: review the proposed files**. The check is advisory: it blocks nothing. Review **Files changed**, then merge. If the check is missing, the App tries to run the workflow again. If it posts a **Rerun** comment, do what the comment says. See [Recover a setup result](#recover-a-setup-result).
+4. **Owner who is also an admin: register a passkey, and approve the first policy.** Open [app.coupling.dev](https://app.coupling.dev), and sign in with GitHub. [Register a passkey](#register-a-passkey). Then open **Home**, and select **Review and approve** under **Owner approval**. Before you have a passkey, the button reads **Review proposed files**.
+   You see: **First policy approved.** Owners can answer requests only after this step.
+5. **Owner, then admin: make the check required.** When the advisory results are correct, select **Make the check required** on **Home**, and approve with your passkey. Then add the branch ruleset in GitHub. See [Configure the ruleset](#configure-the-ruleset).
+   You see: each ruleset row on **Home** done, after you select **Check again**.
+
+Home in the App lists four steps: **Add the policy**, **Open a pull request with both files**, **Owner approval**, and **Require the archfit/gate check**. They cover steps 2 to 5. You see Home only after step 1.
 
 ### Who the App serves
 
 The App does work only for an admitted account. Admission is for the whole account, not for one repository.
 To ask for it, [request beta access](https://github.com/coupling-dev/archfit/issues/new?template=beta-access.yml) for the account that owns the repository.
-The issue is public, so do not put an email address in it. Email [archfit@coupling.dev](mailto:archfit@coupling.dev) with a link to the issue. The operator uses this email to confirm your first passkey.
+The issue is public, so do not put an email address in it. Then email [archfit@coupling.dev](mailto:archfit@coupling.dev) with a link to the issue. Do this before you ask for a passkey: the operator issues a first-passkey token only to a contact that existed before the request.
 
 > **CAUTION:** The form makes a public issue. Do not write an email address, a token, a password, or the name of a private repository in it.
 
@@ -68,7 +80,8 @@ To see the serving App build, open **About this App** at the bottom of an App pa
   </picture>
 </p>
 
-**Who:** an owner named in the policy. Before the repository has a valid policy, a repository administrator.
+**Who:** an owner named in the policy. Before the repository has a valid policy, a repository administrator. To approve the first policy, you must be both a repository administrator and an owner named in the policy.
+You must have emailed [archfit@coupling.dev](mailto:archfit@coupling.dev) with your beta access issue first. See [Who the App serves](#who-the-app-serves).
 
 A passkey confirms one action, such as an answer or an approval. The policy decides who can act.
 Your first passkey needs a one-time token from an operator:
@@ -106,7 +119,7 @@ Removing your last passkey opens an issue for the owners. You need a passkey to 
 5. Open **Show the change to the policy and the pull requests**. Read the diff and the effect on each pull request, for example "Pull request #42 passes when the policy is updated."
 6. Select **Answer with passkey**, and complete the browser prompt. A reject needs no passkey: select **Answer**.
 
-[![Example policy diff and its predicted effect on two feature pull requests.](images/readme-policy-decision.png)](images/request-approve-1280.png)
+![Example policy diff and its predicted effect on two feature pull requests.](images/readme-policy-decision.png)
 
 A use past the surface gets **Make it public** or **Declare it as shared model**, never **Allow**. With no named package, it gets only **Allow until a date** and a reject.
 If the policy changes while you review, read the new preview before you confirm.
@@ -267,7 +280,7 @@ If the count is more than 0, Home shows "GitHub requires pull request approvals.
 
 A merge queue tests the combined changes on a group commit. A passing check on the feature branch does not count for that commit.
 
-1. **Admin:** add the `merge_group` trigger to the Archfit workflow. See the [Action workflow reference](https://github.com/coupling-dev/archfit-action#workflow).
+1. **Admin:** check that the Archfit workflow has the `merge_group` trigger. The workflow that `archfit setup` writes has it. If yours has none, add it. See the [Action workflow reference](https://github.com/coupling-dev/archfit-action/blob/main/docs/workflow.md#connect-the-app).
 2. **Admin:** in the branch ruleset, require `archfit/gate` and turn on **Require merge queue**.
 
 Each group needs its own result. If GitHub rebuilds the group, queue the pull request again.
@@ -276,6 +289,7 @@ If the group never gets a result, check the workflow trigger and the target bran
 ## Expiry and drift
 
 An exception holds until the end of its date, in UTC. Seven days before the date, the App opens the issue **Archfit: exception `<rule>` `<place>` expires on `<date>`** with the label `archfit-expiry`.
+The engine's `archfit report` looks further ahead: it lists exceptions 14 days before their date. Only the App issue opens at 7 days.
 Before the date, fix the code, or ask an owner to change the date in a reviewed policy pull request.
 After the date, the App takes back the old result and asks for a new run. While the code still breaks the rule, the check is `fail`.
 

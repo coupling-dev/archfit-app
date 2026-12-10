@@ -75,7 +75,7 @@ Each installation owner must accept new permissions. The registration itself is 
 | Merge queues          | Read           | Binds a merge group upload to the current queue of the default branch.                    |
 
 The registration also asks for organization **Members** read. **Workflows** and **Administration** have no access.
-The workflow token has its own [Action permissions](https://github.com/coupling-dev/archfit-action#workflow).
+The workflow token has its own [Action permissions](https://github.com/coupling-dev/archfit-action/blob/main/docs/workflow.md#connect-the-app).
 
 | Event               | Needed for                                                               |
 | ------------------- | ------------------------------------------------------------------------ |

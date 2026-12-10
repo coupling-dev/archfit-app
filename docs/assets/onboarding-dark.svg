@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 340" width="1000" height="340" role="img" aria-labelledby="t d">
+<title id="t">From install to a required check</title><desc id="d">A checklist and five steps. Before you start: an admitted beta account and the email to the operator, you are a repository admin, your GitHub login is in owners, Archfit CLI 0.10.1 or later, and gh with the workflow scope. Without an account, use the standalone workflow in the Action docs. 1 Admin: install Archfit Review on the repository. 2 Admin or owner: run archfit setup, review the files, then run archfit setup --publish, which opens the setup pull request. 3 Admin: read archfit/gate on the setup pull request, which is advisory, then merge. 4 Owner and admin: register a passkey and approve the first policy. 5 Owner, then admin: select Make the check required, and add the ruleset.</desc>
+<style>
+.fig{--stage:#0f141b;--card:#161b22;--well:#1c232c;--ink:#e6edf3;--muted:#9198a1;--faint:#8b949e;--line:#30363d;--strong:#6e7681;--engine-soft:#122033;--engine-line:#20487f;--engine-solid:#1f6feb;--engine-ink:#79c0ff;--app-soft:#1f1d32;--app-line:#513c7c;--app-solid:#8957e5;--app-ink:#d2a8ff;--ok-soft:#13251e;--ok-line:#22582f;--ok-solid:#238636;--ok-ink:#7ee787;--bad-soft:#29191d;--bad-line:#772e2e;--bad-solid:#da3633;--bad-ink:#ff7b72;--warn-soft:#272318;--warn-line:#70551d;--warn-solid:#9e6a03;--warn-ink:#e3b341;--mute-soft:#1c232c;--mute-line:#30363d;--mute-solid:#6e7681;--mute-ink:#9198a1;--y1:#111a26;--y1e:#1a355a;--y2:#132032;--y2e:#1f4171;--y3:#16273f;--y3e:#24508c;--y4:#193151;--y4e:#285ea7;--y5:#1d3c68;--y5e:#2f71cb;--y6:#1f6feb;--y6e:#1f6feb}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+
+</style>
+<defs><pattern id="onboarding-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern></defs>
+<rect x=".5" y=".5" width="999" height="339" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="338" rx="15.5" fill="url(#onboarding-dots)"/>
+<rect x="32" y="30" width="250" height="280" rx="14" class="card"/>
+<text x="52" y="62" class="t1">Before you start</text>
+<rect x="52" y="82" width="11" height="11" rx="2" class="hair"/>
+<text x="72" y="92" class="t3"><tspan x="72" dy="0">An admitted beta account, and</tspan><tspan x="72" dy="16">the email to the operator</tspan></text>
+<rect x="52" y="126" width="11" height="11" rx="2" class="hair"/>
+<text x="72" y="136" class="t3"><tspan x="72" dy="0">You are a repository admin</tspan></text>
+<rect x="52" y="154" width="11" height="11" rx="2" class="hair"/>
+<text x="72" y="164" class="t3"><tspan x="72" dy="0">Your GitHub login is in owners</tspan></text>
+<rect x="52" y="182" width="11" height="11" rx="2" class="hair"/>
+<text x="72" y="192" class="t3"><tspan x="72" dy="0">Archfit CLI 0.10.1 or later</tspan></text>
+<rect x="52" y="210" width="11" height="11" rx="2" class="hair"/>
+<text x="72" y="220" class="t3"><tspan class="m">gh</tspan> with the workflow scope</text>
+<text x="52" y="268" class="t3 mu"><tspan x="52" dy="0">No account? Use the standalone</tspan><tspan x="52" dy="16">workflow in the Action docs.</tspan></text>
+<rect x="304" y="30" width="664" height="48" rx="10" class="card"/>
+<g><circle cx="328" cy="54" r="11" class="f-app"/><text x="328" y="58.4" class="t3 b wh" text-anchor="middle">1</text></g>
+<text x="350" y="59" class="t2"><tspan class="b">Admin: </tspan>install <tspan class="b">Archfit Review</tspan> on the repository</text>
+<g><rect x="865" y="42" width="91" height="24" rx="12" class="s-app"/><text x="910.5" y="58.2" class="t3 k-app" text-anchor="middle">App installed</text></g>
+<rect x="304" y="86" width="664" height="48" rx="10" class="card"/>
+<g><circle cx="328" cy="110" r="11" class="f-engine"/><text x="328" y="114.4" class="t3 b wh" text-anchor="middle">2</text></g>
+<text x="350" y="115" class="t2"><tspan class="b">Admin or owner: </tspan><tspan class="m">archfit setup</tspan>, review, then <tspan class="m">--publish</tspan></text>
+<g><rect x="855" y="98" width="101" height="24" rx="12" class="s-engine"/><text x="905.5" y="114.2" class="t3 k-engine" text-anchor="middle">setup PR open</text></g>
+<rect x="304" y="142" width="664" height="48" rx="10" class="card"/>
+<g><circle cx="328" cy="166" r="11" class="f-warn"/><text x="328" y="170.4" class="t3 b wh" text-anchor="middle">3</text></g>
+<text x="350" y="171" class="t2"><tspan class="b">Admin: </tspan>read <tspan class="m">archfit/gate</tspan> on the setup PR, then merge</text>
+<g><rect x="888" y="154" width="68" height="24" rx="12" class="s-warn"/><text x="922" y="170.2" class="t3 k-warn" text-anchor="middle">advisory</text></g>
+<rect x="304" y="198" width="664" height="48" rx="10" class="card"/>
+<g><circle cx="328" cy="222" r="11" class="f-app"/><text x="328" y="226.4" class="t3 b wh" text-anchor="middle">4</text></g>
+<text x="350" y="227" class="t2"><tspan class="b">Owner and admin: </tspan>register a passkey, approve the first policy</text>
+<g><rect x="848" y="210" width="108" height="24" rx="12" class="s-app"/><text x="902" y="226.2" class="t3 k-app" text-anchor="middle">policy approved</text></g>
+<rect x="304" y="254" width="664" height="48" rx="10" class="card"/>
+<g><circle cx="328" cy="278" r="11" class="f-ok"/><text x="328" y="282.4" class="t3 b wh" text-anchor="middle">5</text></g>
+<text x="350" y="283" class="t2"><tspan class="b">Owner, then admin: </tspan><tspan class="b">Make the check required</tspan>, add the ruleset</text>
+<g><rect x="891" y="266" width="65" height="24" rx="12" class="s-ok"/><text x="923.5" y="282.2" class="t3 k-ok" text-anchor="middle">required</text></g>
+</svg>

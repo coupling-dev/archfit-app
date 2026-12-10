@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 432" width="1000" height="432" role="img" aria-labelledby="t d">
-<title id="t">One request, from a failed check to a passing check</title><desc id="d">Seven steps across four lanes: author, workflow, Archfit App, and owner. The author pushes a change to the pull request. The Archfit Action runs the engine and uploads the result. The App publishes archfit/gate and one comment: fail. The author comments /archfit request with the reason. An owner answers in the App with a passkey. The App merges the policy pull request on archfit/policy. The workflow runs again under the new policy, and the check gives pass. A passkey binds each answer to the change that the page shows. A GitHub review never approves a policy change.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 436" width="1000" height="436" role="img" aria-labelledby="t d">
+<title id="t">One request, from a failed check to a passing check</title><desc id="d">Five steps across three lanes: author, Archfit App, and owner. 1 The author sees archfit/gate fail, with the next step: ask an owner. 2 The author comments /archfit request with the reason. The App opens a request, and archfit/gate shows waiting. 3 The owner answers with a passkey, on the exact policy diff that the page shows. This is the only step that needs a passkey. 4 The App merges the policy pull request on archfit/policy. 5 The check runs again under the new policy, and archfit/gate gives pass. A GitHub review never approves a policy change. Each answer names the owner and the passkey.</desc>
 <style>
 .fig{--stage:#f6f8fa;--card:#ffffff;--well:#eaeef2;--ink:#1f2328;--muted:#59636e;--faint:#66707b;--line:#d1d9e0;--strong:#8c959f;--engine-soft:#ddf4ff;--engine-line:#54aeff;--engine-solid:#0969da;--engine-ink:#0550ae;--app-soft:#fbefff;--app-line:#c297ff;--app-solid:#8250df;--app-ink:#6639ba;--ok-soft:#dafbe1;--ok-line:#4ac26b;--ok-solid:#1a7f37;--ok-ink:#116329;--bad-soft:#ffebe9;--bad-line:#ff8182;--bad-solid:#cf222e;--bad-ink:#a40e26;--warn-soft:#fff8c5;--warn-line:#d4a72c;--warn-solid:#9a6700;--warn-ink:#7d4e00;--mute-soft:#eaeef2;--mute-line:#d1d9e0;--mute-solid:#59636e;--mute-ink:#59636e;--y1:#f8fbfe;--y1e:#c9def7;--y2:#eef4fc;--y2e:#b0cff3;--y3:#e1edfb;--y3e:#93bdef;--y4:#d0e3f8;--y4e:#70a8ea;--y5:#bad5f5;--y5e:#4e93e4;--y6:#0969da;--y6e:#0969da}
 .fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
@@ -82,93 +82,63 @@
 .fig .y6{fill:var(--y6)}
 .fig .ky6{fill:#fff}
 @media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
-@keyframes hero-a1{0%{opacity:0}0.56%{opacity:0}2.22%{opacity:1}12.89%{opacity:1}14.56%{opacity:0}100%{opacity:0}}
-.fig .hero-a1{animation:hero-a1 18s linear infinite}
-@keyframes hero-a2{0%{opacity:0}13.89%{opacity:0}15.56%{opacity:1}26.22%{opacity:1}27.89%{opacity:0}100%{opacity:0}}
-.fig .hero-a2{animation:hero-a2 18s linear infinite}
-@keyframes hero-a3{0%{opacity:0}27.22%{opacity:0}28.89%{opacity:1}39.56%{opacity:1}41.22%{opacity:0}100%{opacity:0}}
-.fig .hero-a3{animation:hero-a3 18s linear infinite}
-@keyframes hero-a4{0%{opacity:0}40.56%{opacity:0}42.22%{opacity:1}52.89%{opacity:1}54.56%{opacity:0}100%{opacity:0}}
-.fig .hero-a4{animation:hero-a4 18s linear infinite}
-@keyframes hero-a5{0%{opacity:0}53.89%{opacity:0}55.56%{opacity:1}66.22%{opacity:1}67.89%{opacity:0}100%{opacity:0}}
-.fig .hero-a5{animation:hero-a5 18s linear infinite}
-@keyframes hero-a6{0%{opacity:0}67.22%{opacity:0}68.89%{opacity:1}79.56%{opacity:1}81.22%{opacity:0}100%{opacity:0}}
-.fig .hero-a6{animation:hero-a6 18s linear infinite}
-@keyframes hero-a7{0%{opacity:0}80.56%{opacity:0}82.22%{opacity:1}92.89%{opacity:1}94.56%{opacity:0}100%{opacity:0}}
-.fig .hero-a7{animation:hero-a7 18s linear infinite}
-@keyframes hero-a8{0%{transform:translate(366px,66px);opacity:0}7.82%{transform:translate(366px,66px);opacity:0}8.6%{transform:translate(366px,66px);opacity:1}9.23%{transform:translate(375.5px,66px);opacity:1}9.51%{transform:translate(379.66px,66.59px);opacity:1}9.73%{transform:translate(382.63px,68.38px);opacity:1}9.96%{transform:translate(384.41px,71.34px);opacity:1}10.24%{transform:translate(385px,75.5px);opacity:1}13.71%{transform:translate(385px,128px);opacity:1}14.49%{transform:translate(385px,128px);opacity:0}21.15%{transform:translate(465px,158px);opacity:0}21.93%{transform:translate(465px,158px);opacity:1}22.56%{transform:translate(474.5px,158px);opacity:1}22.84%{transform:translate(478.66px,158.59px);opacity:1}23.07%{transform:translate(481.63px,160.38px);opacity:1}23.3%{transform:translate(483.41px,163.34px);opacity:1}23.57%{transform:translate(484px,167.5px);opacity:1}27.04%{transform:translate(484px,220px);opacity:1}27.83%{transform:translate(484px,220px);opacity:0}34.48%{transform:translate(564px,250px);opacity:0}35.27%{transform:translate(564px,250px);opacity:1}35.55%{transform:translate(573.5px,250px);opacity:1}35.68%{transform:translate(577.66px,249.41px);opacity:1}35.78%{transform:translate(580.63px,247.63px);opacity:1}35.89%{transform:translate(582.41px,244.66px);opacity:1}36.02%{transform:translate(583px,240.5px);opacity:1}40.38%{transform:translate(583px,96px);opacity:1}41.16%{transform:translate(583px,96px);opacity:0}47.82%{transform:translate(663px,66px);opacity:0}48.6%{transform:translate(663px,66px);opacity:1}48.79%{transform:translate(672.5px,66px);opacity:1}48.87%{transform:translate(676.66px,66.59px);opacity:1}48.94%{transform:translate(679.63px,68.38px);opacity:1}49%{transform:translate(681.41px,71.34px);opacity:1}49.09%{transform:translate(682px,75.5px);opacity:1}53.71%{transform:translate(682px,312px);opacity:1}54.49%{transform:translate(682px,312px);opacity:0}61.15%{transform:translate(762px,342px);opacity:0}61.93%{transform:translate(762px,342px);opacity:1}62.56%{transform:translate(771.5px,342px);opacity:1}62.84%{transform:translate(775.66px,341.41px);opacity:1}63.07%{transform:translate(778.63px,339.63px);opacity:1}63.3%{transform:translate(780.41px,336.66px);opacity:1}63.57%{transform:translate(781px,332.5px);opacity:1}67.04%{transform:translate(781px,280px);opacity:1}67.83%{transform:translate(781px,280px);opacity:0}74.48%{transform:translate(861px,250px);opacity:0}75.27%{transform:translate(861px,250px);opacity:1}75.89%{transform:translate(870.5px,250px);opacity:1}76.17%{transform:translate(874.66px,249.41px);opacity:1}76.4%{transform:translate(877.63px,247.63px);opacity:1}76.63%{transform:translate(879.41px,244.66px);opacity:1}76.91%{transform:translate(880px,240.5px);opacity:1}80.38%{transform:translate(880px,188px);opacity:1}81.16%{transform:translate(880px,188px);opacity:0}100%{transform:translate(880px,188px);opacity:0}}
-.fig .hero-a8{animation:hero-a8 18s linear infinite}
+@keyframes hero-a1{0%{opacity:0}0.71%{opacity:0}2.86%{opacity:1}17.14%{opacity:1}19.29%{opacity:0}100%{opacity:0}}
+.fig .hero-a1{animation:hero-a1 14s linear infinite}
+@keyframes hero-a2{0%{opacity:0}18.57%{opacity:0}20.71%{opacity:1}35%{opacity:1}37.14%{opacity:0}100%{opacity:0}}
+.fig .hero-a2{animation:hero-a2 14s linear infinite}
+@keyframes hero-a3{0%{opacity:0}36.43%{opacity:0}38.57%{opacity:1}52.86%{opacity:1}55%{opacity:0}100%{opacity:0}}
+.fig .hero-a3{animation:hero-a3 14s linear infinite}
+@keyframes hero-a4{0%{opacity:0}54.29%{opacity:0}56.43%{opacity:1}70.71%{opacity:1}72.86%{opacity:0}100%{opacity:0}}
+.fig .hero-a4{animation:hero-a4 14s linear infinite}
+@keyframes hero-a5{0%{opacity:0}72.14%{opacity:0}74.29%{opacity:1}88.57%{opacity:1}90.71%{opacity:0}100%{opacity:0}}
+.fig .hero-a5{animation:hero-a5 14s linear infinite}
+@keyframes hero-a6{0%{transform:translate(270px,96px);opacity:0}10.71%{transform:translate(270px,96px);opacity:0}11.71%{transform:translate(270px,96px);opacity:1}18.29%{transform:translate(330px,96px);opacity:1}19.29%{transform:translate(330px,96px);opacity:0}28.56%{transform:translate(455px,128px);opacity:0}29.57%{transform:translate(455px,128px);opacity:1}36.14%{transform:translate(455px,188px);opacity:1}37.15%{transform:translate(455px,188px);opacity:0}46.42%{transform:translate(580px,220px);opacity:0}47.43%{transform:translate(580px,220px);opacity:1}50.23%{transform:translate(650px,220px);opacity:1}50.41%{transform:translate(654.38px,220.63px);opacity:1}50.55%{transform:translate(657.5px,222.5px);opacity:1}50.7%{transform:translate(659.38px,225.63px);opacity:1}50.88%{transform:translate(660px,230px);opacity:1}54%{transform:translate(660px,308px);opacity:1}55.01%{transform:translate(660px,308px);opacity:0}64.28%{transform:translate(820px,346px);opacity:0}65.29%{transform:translate(820px,346px);opacity:1}67.99%{transform:translate(890px,346px);opacity:1}68.16%{transform:translate(894.38px,345.38px);opacity:1}68.3%{transform:translate(897.5px,343.5px);opacity:1}68.44%{transform:translate(899.38px,340.38px);opacity:1}68.61%{transform:translate(900px,336px);opacity:1}71.86%{transform:translate(900px,252px);opacity:1}72.86%{transform:translate(900px,252px);opacity:0}82.14%{transform:translate(800px,188px);opacity:0}83.14%{transform:translate(800px,188px);opacity:1}89.71%{transform:translate(800px,128px);opacity:1}90.72%{transform:translate(800px,128px);opacity:0}100%{transform:translate(800px,128px);opacity:0}}
+.fig .hero-a6{animation:hero-a6 14s linear infinite}
 </style>
-<defs><pattern id="hero-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="hero-mk-engine" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-engine" d="M2 1.8L8 5L2 8.2"/></marker><marker id="hero-mk-app" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-app" d="M2 1.8L8 5L2 8.2"/></marker><marker id="hero-mk-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-n" d="M2 1.8L8 5L2 8.2"/></marker></defs>
-<rect x=".5" y=".5" width="999" height="431" rx="16" class="stage"/>
-<rect x="1" y="1" width="998" height="430" rx="15.5" fill="url(#hero-dots)"/>
-<rect x="28" y="24" width="944" height="84" rx="14" class="card"/>
-<path d="M192 36V96" class="hair"/>
-<rect x="44" y="48" width="36" height="36" rx="9" class="well"/>
-<g class="ico c-n" transform="translate(52 56) scale(0.83)"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></g>
-<text x="92" y="64" class="t2 b">Author</text>
-<text x="92" y="81" class="t3 mu">pull request</text>
-<rect x="28" y="116" width="944" height="84" rx="14" class="card"/>
-<path d="M192 128V188" class="hair"/>
-<rect x="44" y="140" width="36" height="36" rx="9" class="s-engine"/>
-<g class="ico c-engine" transform="translate(52 148) scale(0.83)"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></g>
-<text x="92" y="156" class="t2 b">Workflow</text>
-<text x="92" y="173" class="t3 mu">Archfit Action</text>
-<rect x="28" y="208" width="944" height="84" rx="14" class="card"/>
-<path d="M192 220V280" class="hair"/>
-<rect x="44" y="232" width="36" height="36" rx="9" class="s-app"/>
-<g class="ico c-app" transform="translate(52 240) scale(0.83)"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></g>
-<text x="92" y="248" class="t2 b">Archfit App</text>
-<text x="92" y="265" class="t3 mu">Archfit Review</text>
-<rect x="28" y="300" width="944" height="84" rx="14" class="card"/>
-<path d="M192 312V372" class="hair"/>
-<rect x="44" y="324" width="36" height="36" rx="9" class="s-app"/>
-<g class="ico c-app" transform="translate(52 332) scale(0.83)"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></g>
-<text x="92" y="340" class="t2 b">Owner</text>
-<text x="92" y="357" class="t3 mu">with a passkey</text>
-<path d="M366 66L375.5 66Q385 66 385 75.5L385 128" class="l-engine" marker-end="url(#hero-mk-engine)"/>
-<path d="M465 158L474.5 158Q484 158 484 167.5L484 220" class="l-app" marker-end="url(#hero-mk-app)"/>
-<path d="M564 250L573.5 250Q583 250 583 240.5L583 96" class="l-n" marker-end="url(#hero-mk-n)"/>
-<path d="M663 66L672.5 66Q682 66 682 75.5L682 312" class="l-app" marker-end="url(#hero-mk-app)"/>
-<path d="M762 342L771.5 342Q781 342 781 332.5L781 280" class="l-app" marker-end="url(#hero-mk-app)"/>
-<path d="M861 250L870.5 250Q880 250 880 240.5L880 188" class="l-engine" marker-end="url(#hero-mk-engine)"/>
-<rect x="206" y="36" width="160" height="60" rx="12" class="card"/>
-<text x="222" y="63" class="t2 b">Pushes a change</text>
-<text x="222" y="82" class="t3 mu">to the pull request</text>
-<g><circle cx="208" cy="38" r="11" class="f-engine"/><text x="208" y="42.4" class="t3 b wh" text-anchor="middle">1</text></g>
-<rect x="305" y="128" width="160" height="60" rx="12" class="s-engine"/>
-<text x="321" y="155" class="t2 b">Engine checks</text>
-<text x="321" y="174" class="t3 mu">uploads the result</text>
-<g><circle cx="307" cy="130" r="11" class="f-engine"/><text x="307" y="134.4" class="t3 b wh" text-anchor="middle">2</text></g>
-<rect x="404" y="220" width="160" height="60" rx="12" class="s-app"/>
-<text x="420" y="247" class="t2 b m">archfit/gate</text>
-<text x="420" y="266" class="t3 mu">and one comment</text>
-<g><circle cx="406" cy="222" r="11" class="f-app"/><text x="406" y="226.4" class="t3 b wh" text-anchor="middle">3</text></g>
-<g><rect x="508" y="209" width="52" height="22" rx="11" class="f-bad"/><text x="534" y="224.6" class="t2 b wh" text-anchor="middle">fail</text></g>
-<rect x="503" y="36" width="160" height="60" rx="12" class="card"/>
-<text x="519" y="63" class="t2 b m">/archfit request</text>
-<text x="519" y="82" class="t3 mu">with the reason</text>
-<g><circle cx="505" cy="38" r="11" class="f-engine"/><text x="505" y="42.4" class="t3 b wh" text-anchor="middle">4</text></g>
-<rect x="602" y="312" width="160" height="60" rx="12" class="s-app"/>
-<text x="618" y="339" class="t2 b">Owner answers</text>
-<text x="618" y="358" class="t3 mu">in the App</text>
-<g><circle cx="604" cy="314" r="11" class="f-app"/><text x="604" y="318.4" class="t3 b wh" text-anchor="middle">5</text></g>
-<rect x="701" y="220" width="160" height="60" rx="12" class="s-app"/>
-<text x="717" y="247" class="t2 b">Policy PR merges</text>
-<text x="717" y="266" class="t3 mu"><tspan class="m">archfit/policy</tspan></text>
-<g><circle cx="703" cy="222" r="11" class="f-app"/><text x="703" y="226.4" class="t3 b wh" text-anchor="middle">6</text></g>
-<rect x="800" y="128" width="160" height="60" rx="12" class="s-engine"/>
-<text x="816" y="155" class="t2 b">Runs again</text>
-<text x="816" y="174" class="t3 mu">under the new policy</text>
-<g><circle cx="802" cy="130" r="11" class="f-engine"/><text x="802" y="134.4" class="t3 b wh" text-anchor="middle">7</text></g>
-<g><rect x="904" y="117" width="52" height="22" rx="11" class="f-ok"/><text x="930" y="132.6" class="t2 b wh" text-anchor="middle">pass</text></g>
-<g class="an hero-a1" opacity="0"><rect x="202" y="32" width="168" height="68" rx="15" class="ring-engine"/></g>
-<g class="an hero-a2" opacity="0"><rect x="301" y="124" width="168" height="68" rx="15" class="ring-engine"/></g>
-<g class="an hero-a3" opacity="0"><rect x="400" y="216" width="168" height="68" rx="15" class="ring-app"/></g>
-<g class="an hero-a4" opacity="0"><rect x="499" y="32" width="168" height="68" rx="15" class="ring-engine"/></g>
-<g class="an hero-a5" opacity="0"><rect x="598" y="308" width="168" height="68" rx="15" class="ring-app"/></g>
-<g class="an hero-a6" opacity="0"><rect x="697" y="216" width="168" height="68" rx="15" class="ring-app"/></g>
-<g class="an hero-a7" opacity="0"><rect x="796" y="124" width="168" height="68" rx="15" class="ring-engine"/></g>
-<g class="an hero-a8" opacity="0" style="transform:translate(366px,66px)"><circle r="9.2" class="f-engine" opacity=".2"/><circle r="4.6" class="f-engine"/></g>
-<text x="500" y="410" class="t3 fa" text-anchor="middle">A passkey binds each answer to the change that the page shows. A GitHub review never approves a policy change.</text>
+<defs><pattern id="hero-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="hero-mk-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-n" d="M2 1.8L8 5L2 8.2"/></marker><marker id="hero-mk-app" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-app" d="M2 1.8L8 5L2 8.2"/></marker><marker id="hero-mk-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-ok" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="435" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="434" rx="15.5" fill="url(#hero-dots)"/>
+<rect x="28" y="24" width="944" height="116" rx="14" class="card"/>
+<text x="46" y="48" class="cap">AUTHOR</text>
+<rect x="28" y="148" width="944" height="116" rx="14" class="card"/>
+<text x="46" y="172" class="cap">ARCHFIT APP</text>
+<rect x="28" y="272" width="944" height="116" rx="14" class="card"/>
+<text x="46" y="296" class="cap">OWNER</text>
+<rect x="60" y="64" width="210" height="64" rx="12" class="card"/>
+<g><circle cx="80" cy="84" r="11" class="f-engine"/><text x="80" y="88.4" class="t3 b wh" text-anchor="middle">1</text></g>
+<text x="100" y="89" class="t2 b">Check fails</text>
+<text x="76" y="112" class="t3 mu"><tspan x="76" dy="0">next: ask an owner</tspan></text>
+<g><rect x="214" y="53" width="52" height="22" rx="11" class="f-bad"/><text x="240" y="68.6" class="t2 b wh" text-anchor="middle">fail</text></g>
+<rect x="330" y="64" width="250" height="64" rx="12" class="card"/>
+<g><circle cx="350" cy="84" r="11" class="f-engine"/><text x="350" y="88.4" class="t3 b wh" text-anchor="middle">2</text></g>
+<text x="370" y="89" class="t2 b">Ask once</text>
+<text x="346" y="112" class="t3 mu"><tspan class="m">/archfit request &lt;why&gt;</tspan></text>
+<rect x="330" y="188" width="250" height="64" rx="12" class="card"/>
+<text x="346" y="213" class="t2 b">Request opened</text>
+<text x="346" y="236" class="t3 mu"><tspan class="m">archfit/gate: waiting</tspan></text>
+<rect x="500" y="308" width="320" height="76" rx="12" class="f-app"/>
+<g><circle cx="520" cy="328" r="11" class="f-mute"/><text x="520" y="332.4" class="t3 b wh" text-anchor="middle">3</text></g>
+<text x="540" y="333" class="t1 wh">Owner answers with a passkey</text>
+<text x="516" y="356" class="t3 wh"><tspan x="516" dy="0">on the exact policy diff that</tspan><tspan x="516" dy="16">the page shows</tspan></text>
+<rect x="730" y="188" width="200" height="64" rx="12" class="card"/>
+<g><circle cx="750" cy="208" r="11" class="f-engine"/><text x="750" y="212.4" class="t3 b wh" text-anchor="middle">4</text></g>
+<text x="770" y="213" class="t2 b">Policy PR merged</text>
+<text x="746" y="236" class="t3 mu"><tspan class="m">archfit/policy</tspan></text>
+<rect x="730" y="64" width="200" height="64" rx="12" class="card"/>
+<g><circle cx="750" cy="84" r="11" class="f-engine"/><text x="750" y="88.4" class="t3 b wh" text-anchor="middle">5</text></g>
+<text x="770" y="89" class="t2 b">Check runs again</text>
+<text x="746" y="112" class="t3 mu"><tspan x="746" dy="0">under the new policy</tspan></text>
+<g><rect x="874" y="53" width="52" height="22" rx="11" class="f-ok"/><text x="900" y="68.6" class="t2 b wh" text-anchor="middle">pass</text></g>
+<path d="M270 96L330 96" class="l-n" marker-end="url(#hero-mk-n)"/>
+<path d="M455 128L455 188" class="l-n" marker-end="url(#hero-mk-n)"/>
+<path d="M580 220L650 220Q660 220 660 230L660 308" class="l-app" marker-end="url(#hero-mk-app)"/>
+<path d="M820 346L890 346Q900 346 900 336L900 252" class="l-app" marker-end="url(#hero-mk-app)"/>
+<path d="M800 188L800 128" class="l-ok" marker-end="url(#hero-mk-ok)"/>
+<g class="an hero-a1" opacity="0"><rect x="56" y="60" width="218" height="72" rx="15" class="ring-app"/></g>
+<g class="an hero-a2" opacity="0"><rect x="326" y="60" width="258" height="72" rx="15" class="ring-app"/></g>
+<g class="an hero-a3" opacity="0"><rect x="496" y="304" width="328" height="84" rx="15" class="ring-app"/></g>
+<g class="an hero-a4" opacity="0"><rect x="726" y="184" width="208" height="72" rx="15" class="ring-app"/></g>
+<g class="an hero-a5" opacity="0"><rect x="726" y="60" width="208" height="72" rx="15" class="ring-app"/></g>
+<g class="an hero-a6" opacity="0" style="transform:translate(270px,96px)"><circle r="9.2" class="f-app" opacity=".2"/><circle r="4.6" class="f-app"/></g>
+<text x="500" y="414" class="t3 fa" text-anchor="middle">A GitHub review never approves a policy change. Each answer names the owner and the passkey.</text>
 </svg>

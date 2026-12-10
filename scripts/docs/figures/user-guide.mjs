@@ -4,92 +4,6 @@
 import { Fig, wrap } from './kit.mjs';
 import { lanes, lanesLoop } from './lanes.mjs';
 
-// ------------------------------------------------------------- set up (journey)
-
-const SETUP = [
-  {
-    who: 'Admin',
-    act: [['', 'Request beta access']],
-    see: [
-      ['b', 'Waiting to be admitted'],
-      ['', ' until an operator admits you'],
-    ],
-  },
-  {
-    who: 'Admin',
-    act: [['', 'Install Archfit Review on the repository']],
-    see: [['', 'The repository is in the installation']],
-  },
-  {
-    who: 'Admin or owner',
-    act: [
-      ['', 'Run '],
-      ['m', 'archfit setup --publish'],
-    ],
-    see: [['', 'The setup pull request, with both files']],
-  },
-  {
-    who: 'Admin',
-    act: [
-      ['', 'Read '],
-      ['m', 'archfit/gate'],
-      ['', ' on the setup pull request'],
-    ],
-    see: [['', 'Setup check finished: review the proposed files']],
-  },
-  { who: 'Admin', act: [['', 'Merge the setup pull request']], see: [['', 'Advisory checks on each pull request']] },
-  {
-    who: 'Owner',
-    role: 'app',
-    act: [['', 'Register a passkey, approve the first policy']],
-    see: [['b', 'First policy approved.']],
-  },
-  {
-    who: 'Owner and admin',
-    role: 'app',
-    act: [['', 'Make the check required, then set the ruleset']],
-    see: [
-      ['m', 'archfit/gate'],
-      ['', ' blocks a failing merge'],
-    ],
-  },
-];
-
-function setup() {
-  const STEP = 2.2;
-  const f = new Fig({
-    file: 'user-guide-setup',
-    title: 'From beta access to a required check, in seven steps',
-    desc: 'Seven steps, each with its role and what you see. 1 Admin: request beta access. The App shows Waiting to be admitted until an operator admits the account. 2 Admin: install Archfit Review on the repository. 3 Admin or owner: run archfit setup --publish, which opens the setup pull request with both files. 4 Admin: read archfit/gate on the setup pull request: Setup check finished: review the proposed files. 5 Admin: merge the setup pull request, and advisory checks start. 6 Owner: register a passkey and approve the first policy. The App shows First policy approved. 7 Owner and admin: make the check required and set the ruleset, so archfit/gate blocks a failing merge.',
-    h: 456,
-    loop: Math.ceil(0.3 + STEP * SETUP.length + 0.3),
-  });
-  f.stage();
-  f.add(
-    f.text(74, 38, 'ROLE', { cls: 'cap' }),
-    f.text(210, 38, 'ACTION', { cls: 'cap' }),
-    f.text(634, 38, 'WHAT YOU SEE', { cls: 'cap' }),
-  );
-  SETUP.forEach((s, i) => {
-    const y = 52 + 56 * i;
-    const role = s.role ?? 'n';
-    f.add(
-      f.rect(28, y, 944, 48, 'card'),
-      f.badge(52, y + 24, i + 1, role === 'n' ? 'engine' : role),
-      f.chip(74, y + 12, s.who, { role }).svg,
-      f.rich(210, y + 29, s.act, { cls: 't2 b', maxW: 396 }),
-      f.rect(620, y + 6, 338, 36, 'well', { r: 9 }),
-      f.rich(634, y + 29, s.see, { cls: 't3', maxW: 312 }),
-    );
-  });
-  SETUP.forEach((s, i) => {
-    const t = 0.3 + STEP * i;
-    const ring = s.role === 'app' ? 'ring-app' : 'ring-engine';
-    f.add(f.show([[t, t + STEP - 0.3]], f.rect(25, 49 + 56 * i, 950, 54, ring, { r: 14 })));
-  });
-  return f;
-}
-
 // ------------------------------------------------------- first passkey (lanes)
 
 const PASSKEY_ACTORS = [
@@ -616,4 +530,4 @@ function outside() {
   return f;
 }
 
-export default [setup, passkey, answers, check, policyPr, outside];
+export default [passkey, answers, check, policyPr, outside];

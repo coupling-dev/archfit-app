@@ -33,12 +33,14 @@ An administrator can still change or bypass the branch rules. The App warns abou
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-upload-dark.svg">
-    <img src="assets/architecture-upload-light.svg" alt="The Action uploads a report, and the public service handles it in three stages. 1 Authenticate: the envelope and its payload digest, the GitHub Actions OIDC token, an admitted installation, the run, its attempt and the workflow archfit.yaml, and a pull request, push, or merge group. A failure refuses the upload with an HTTP error: 400, 401, 403, 409, 429, or 503, and no check is written. 2 Compare: the envelope matches GitHub, the result is valid and not from a fork, the policy digest and approval come from the default branch, the workflow is the one of the default branch, and the manifest lists the engine. 3 Publish: the App takes the lease of the head, reads the inputs again, and writes archfit/gate and one comment. A failed comparison gives unknown, which asks for action. Otherwise the check shows the result: pass, fail, or waiting. The HTTP 200 answer means accepted, not passed." width="900">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/trust-chain-dark.svg">
+    <img src="assets/trust-chain-light.svg" alt="The Action uploads the result with a GitHub OIDC token. The App checks four things in order. 1 The run: the OIDC token names this repository and this workflow run. If this fails, the App refuses the upload and writes no check. 2 The workflow file matches the one on the default branch. 3 The engine release is in the App manifest. 4 The policy digest matches the policy on the default branch. If one of these three fails, archfit/gate is unknown, and the check names the next step. When all four hold, the App publishes archfit/gate and one comment. GitHub proves which workflow uploaded the result. The result itself is a claim of that workflow." width="900">
   </picture>
 </p>
 
 The Action waits for the verdict, so the upload is synchronous, with a 55 s deadline.
+A refused upload gets an HTTP error (400, 401, 403, 409, 429, or 503), and no check is written. The HTTP 200 answer means accepted, not passed.
+An envelope that disagrees with GitHub, a fork, and an invalid result also give `unknown`.
 [Pull request and comment](user-guide.md#pull-request-and-comment) shows each status as the author sees it. The [ingest contract](../internal/gate/ingest/module.md) gives the exact checks of each stage.
 
 ## Change the policy
