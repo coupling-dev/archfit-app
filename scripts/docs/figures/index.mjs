@@ -5,10 +5,14 @@ import hero from './hero.mjs';
 import infra from './infra.mjs';
 import onboarding from './onboarding.mjs';
 import operator from './operator.mjs';
+import { system } from './system.mjs';
 import trustChain from './trust-chain.mjs';
 import userGuide from './user-guide.mjs';
 
-export const FIGURES = [hero, onboarding, trustChain, ...userGuide, ...operator, ...architecture, ...infra];
+// The vendored system figure marks the App's part.
+const systemApp = () => system('app');
+
+export const FIGURES = [hero, systemApp, onboarding, trustChain, ...userGuide, ...operator, ...architecture, ...infra];
 
 export function render() {
   const files = new Map();

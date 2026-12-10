@@ -5,6 +5,17 @@ The engine runs in the customer's GitHub Actions workflow, not in the App. The A
 
 This page is for contributors. The [user guide](user-guide.md) shows what owners and authors see, the [operator guide](operator-guide.md) shows how to run the App, and the [module contracts](../internal/module.md) describe the code.
 
+## Where the App fits
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/system-dark.svg">
+    <img src="assets/system-light.svg" alt="Archfit runs in four places and reads one policy. 1, on your machine, the CLI runs archfit can and archfit check, and it gives exit code 0 for pass, 1 for fail, or 2 for unknown. 2, in pull request CI, the Archfit Action runs the same check and needs no account. 3, the Archfit App shows the archfit/gate check, advisory or required, and needs a beta account. 4, an owner answers a request with a passkey, and the App merges the archfit/policy pull request, only when a rule must move. All four read .archfit.yaml on the default branch. A change to the policy reaches it only through the policy pull request. This copy marks the Archfit App and the owner answers, the part that the App repository holds." width="900">
+  </picture>
+</p>
+
+The engine and the Action run in the customer's repository. The App holds the third and fourth parts: the `archfit/gate` check and the owner answers.
+
 ## System context
 
 <p align="center">

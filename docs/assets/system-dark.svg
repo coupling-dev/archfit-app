@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 366" width="1000" height="366" role="img" aria-labelledby="t d">
+<title id="t">One policy, four places</title><desc id="d">Archfit runs in four places and reads one policy. 1, on your machine, the CLI runs archfit can and archfit check, and it gives exit code 0 for pass, 1 for fail, or 2 for unknown. 2, in pull request CI, the Archfit Action runs the same check and needs no account. 3, the Archfit App shows the archfit/gate check, advisory or required, and needs a beta account. 4, an owner answers a request with a passkey, and the App merges the archfit/policy pull request, only when a rule must move. All four read .archfit.yaml on the default branch. A change to the policy reaches it only through the policy pull request. This copy marks the Archfit App and the owner answers, the part that the App repository holds.</desc>
+<style>
+.fig{--stage:#0f141b;--card:#161b22;--well:#1c232c;--ink:#e6edf3;--muted:#9198a1;--faint:#8b949e;--line:#30363d;--strong:#6e7681;--engine-soft:#122033;--engine-line:#20487f;--engine-solid:#1f6feb;--engine-ink:#79c0ff;--app-soft:#1f1d32;--app-line:#513c7c;--app-solid:#8957e5;--app-ink:#d2a8ff;--ok-soft:#13251e;--ok-line:#22582f;--ok-solid:#238636;--ok-ink:#7ee787;--bad-soft:#29191d;--bad-line:#772e2e;--bad-solid:#da3633;--bad-ink:#ff7b72;--warn-soft:#272318;--warn-line:#70551d;--warn-solid:#9e6a03;--warn-ink:#e3b341;--mute-soft:#1c232c;--mute-line:#30363d;--mute-solid:#6e7681;--mute-ink:#9198a1;--y1:#111a26;--y1e:#1a355a;--y2:#132032;--y2e:#1f4171;--y3:#16273f;--y3e:#24508c;--y4:#193151;--y4e:#285ea7;--y5:#1d3c68;--y5e:#2f71cb;--y6:#1f6feb;--y6e:#1f6feb}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+
+</style>
+<defs><pattern id="system-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="system-mk-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-n" d="M2 1.8L8 5L2 8.2"/></marker><marker id="system-mk-app" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-app" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="365" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="364" rx="15.5" fill="url(#system-dots)"/>
+<text x="32" y="36" class="cap">ONE POLICY, FOUR PLACES</text>
+<g opacity=".6"><rect x="32" y="56" width="214" height="188" rx="14" class="s-engine"/><g><circle cx="58" cy="82" r="12" class="f-engine"/><text x="58" y="86.4" class="t3 b wh" text-anchor="middle">1</text></g><text x="80" y="87" class="t1">Your machine</text><text x="52" y="118" class="t2 mu"><tspan x="52" dy="0">The CLI checks your change</tspan><tspan x="52" dy="18">before you push.</tspan></text><rect x="48" y="156" width="182" height="50" rx="8" class="card"/><text x="58" y="176" class="t3 m">archfit can</text><text x="58" y="194" class="t3 m">archfit check</text><text x="52" y="230" class="t3 b k-engine">exit 0 pass · 1 fail · 2 unknown</text></g>
+<g opacity=".6"><rect x="270" y="56" width="214" height="188" rx="14" class="s-engine"/><g><circle cx="296" cy="82" r="12" class="f-engine"/><text x="296" y="86.4" class="t3 b wh" text-anchor="middle">2</text></g><text x="318" y="87" class="t1">Pull request CI</text><text x="290" y="118" class="t2 mu"><tspan x="290" dy="0">The Action runs the same</tspan><tspan x="290" dy="18">check.</tspan></text><rect x="286" y="156" width="182" height="50" rx="8" class="card"/><text x="296" y="176" class="t3 m">uses: coupling-dev/</text><text x="296" y="194" class="t3 m">archfit-action@&lt;sha&gt;</text><text x="290" y="230" class="t3 b k-engine">No account needed</text></g>
+<g><rect x="508" y="56" width="214" height="188" rx="14" class="s-app"/><g><circle cx="534" cy="82" r="12" class="f-app"/><text x="534" y="86.4" class="t3 b wh" text-anchor="middle">3</text></g><text x="556" y="87" class="t1">Archfit App</text><text x="528" y="118" class="t2 mu"><tspan x="528" dy="0">It verifies the result and</tspan><tspan x="528" dy="18">shows one check.</tspan></text><rect x="524" y="156" width="182" height="50" rx="8" class="card"/><text x="534" y="176" class="t3 m">archfit/gate</text><text x="534" y="194" class="t3">advisory or required</text><text x="528" y="230" class="t3 b k-app">Beta account</text></g>
+<rect x="505" y="53" width="220" height="194" rx="16" class="ring-app"/>
+<g><rect x="746" y="56" width="222" height="188" rx="14" class="s-app"/><g><circle cx="772" cy="82" r="12" class="f-app"/><text x="772" y="86.4" class="t3 b wh" text-anchor="middle">4</text></g><text x="794" y="87" class="t1">Owner</text><text x="766" y="118" class="t2 mu"><tspan x="766" dy="0">Answers a request with a</tspan><tspan x="766" dy="18">passkey.</tspan></text><rect x="762" y="156" width="190" height="50" rx="8" class="card"/><text x="772" y="176" class="t3">The App merges the</text><text x="772" y="194" class="t3 m">archfit/policy PR</text><text x="766" y="230" class="t3 b k-app">Only when a rule must move</text></g>
+<path d="M248 126L268 126" class="l-n" marker-end="url(#system-mk-n)"/>
+<path d="M486 126L506 126" class="l-n" marker-end="url(#system-mk-n)"/>
+<path d="M724 126L744 126" class="l-app" marker-end="url(#system-mk-app)"/>
+<rect x="32" y="282" width="936" height="64" rx="12" class="card"/>
+<g class="ico c-app" transform="translate(50 303) scale(0.92)"><rect x="5" y="11" width="14" height="10" rx="2.2"/><path d="M8 11V8a4 4 0 018 0v3"/></g>
+<text x="84" y="310" class="t1 m">.archfit.yaml</text>
+<text x="84" y="330" class="t3 mu">on the default branch</text>
+<text x="300" y="310" class="t2 b">All four places read the same policy.</text>
+<text x="300" y="330" class="t2 mu">A change to the policy reaches it only through the policy pull request.</text>
+<path d="M139 280L139 246" class="l-n dash" marker-end="url(#system-mk-n)"/>
+<text x="149" y="268" class="t3 mu">reads</text>
+<path d="M377 280L377 246" class="l-n dash" marker-end="url(#system-mk-n)"/>
+<text x="387" y="268" class="t3 mu">reads</text>
+<path d="M615 280L615 246" class="l-n dash" marker-end="url(#system-mk-n)"/>
+<text x="625" y="268" class="t3 mu">reads</text>
+<path d="M857 246L857 280" class="l-app" marker-end="url(#system-mk-app)"/>
+<text x="867" y="268" class="t3 mu">changes</text>
+</svg>
