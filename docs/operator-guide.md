@@ -211,7 +211,7 @@ For a policy that changed outside the App, send an owner to [Owner actions](user
 
 - Both services write one JSON line for each event to stdout, with `severity` (`DEBUG`, `INFO`, `WARNING`, `ERROR`) and `message`.
 - Each line has `role` and `revision`. A line inside a request also has the Cloud Logging trace fields, from `traceparent` or `X-Cloud-Trace-Context`. The trace needs `GOOGLE_CLOUD_PROJECT`.
-- The request line has an outcome: `enqueue_failed`, `transient_error`, `permanent_error`, `swept`, `sweep_rate_limited`, `ready`, or `not_ready`. The verdict line records each gate decision.
+- The request line has an outcome: `enqueue_failed`, `transient_error`, `permanent_error`, `swept`, `sweep_rate_limited`, `ready`, or `not_ready`. The verdict line records each gate decision. The intake line of a new installation also has `installation_created`.
 - Logs never hold source, report content, tokens, headers, bodies, URL paths, or user names.
 - The default log bucket keeps 30 days.
 
@@ -241,7 +241,7 @@ Each alert emails the owner through the channel `Owner email`. The runtime stack
 | `archfit public health check failing`                             | The uptime check of `/health` on the `run.app` URL fails for 10 minutes.                            | Check the public service revisions and its logs.                        |
 | `archfit public 5xx responses`                                    | At least one 5xx response in 5 minutes.                                                             | Find the request lines with a 5xx status.                               |
 | `archfit error log line`                                          | A line with severity `ERROR` or higher on either service.                                           | Read the line and its trace.                                            |
-| `archfit new installation`                                        | A GitHub `installation` webhook with action `created` reaches the public service.                   | Read the account in the delivery. Grant access if you approve it.       |
+| `archfit new installation`                                        | A GitHub `installation` webhook with action `created` reaches the public service.                   | Check **Installations** at `/admin`. Admit the account if it asked.     |
 | `archfit sweep missing`                                           | No `POST /internal/sweep` request line with outcome `swept` in 2 hours. Off while `paused` is true. | Run the sweep now, and read the worker logs.                            |
 | `archfit sweep job fails`                                         | A Scheduler attempt for `archfit-sweep` fails: 401, 5xx, or deadline. Off while `paused` is true.   | Check the invoker identity and the worker URL.                          |
 | `archfit webhook queue growing`                                   | More than 50 tasks wait for 15 minutes.                                                             | Check the worker errors. Pause the queue if the worker does harm.       |
@@ -249,6 +249,26 @@ Each alert emails the owner through the channel `Owner email`. The runtime stack
 | `Guardrail change (IAM, APIs, quotas, SA keys, Cloud Run region)` | A change to IAM, an API, a quota, a key, or Cloud Run outside `europe-west1`.                       | If you did not make it, follow [Incident response](#incident-response). |
 
 The budget alerts are on the billing account. A metric-absence condition fires only after its metric had a data point. A sweep that never succeeds trips `archfit sweep job fails` instead.
+
+### Weekly beta check
+
+Run this from the repository, so direnv loads the personal gcloud profile (`.envrc`). It reads logs only:
+
+```sh
+scripts/ops/beta-activity.sh            # the last 14 days
+scripts/ops/beta-activity.sh --days 30
+```
+
+For each installation, it prints the checks, the repositories, the date of the last check, the count of each status, and the top three reason codes. A refused upload has no status and shows as `http_<code>`, for example `http_403` for `installation_not_approved`. A refusal with no known installation is left out.
+
+Under **Needs a message**, the script lists the installations to write to:
+
+| Flag    | Meaning                                                    | What to do                                                                                            |
+| ------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `quiet` | Checks earlier in the window, and none in the last 7 days. | Ask whether the workflow still runs, and whether the team left the beta.                              |
+| `stuck` | 3 or more `unknown` results in the window.                 | Read the top reason codes and the check on the team's pull request. Write the one next step it names. |
+
+`none` means no installation needs a message. An installation that only has `http_403` is not admitted: [admit it](#admit-an-account), or tell the team that the beta is full.
 
 ## Routine work
 

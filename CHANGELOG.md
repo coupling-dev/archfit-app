@@ -4,6 +4,7 @@ The engine, the Action, and the App share one version number.
 
 ## Unreleased
 
+- The operator can see who installed, who is stuck and who went quiet: a refused upload now logs its installation, `archfit new installation` emails on a new installation, and `scripts/ops/beta-activity.sh` prints the weekly beta check (pull request 312).
 - The owner review page and the workflow approval now read the policy at the merge base with the current target branch. Before, a branch that was behind could show target changes as its own (pull request 309).
 - The infrastructure no longer manages an Anthropic key. The data stack needs one `tofu state rm` before the next apply (pull request 306).
 - The operator guide no longer sends operators to the `archfit/state` check (pull request 308).

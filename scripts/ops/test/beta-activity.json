@@ -1,0 +1,119 @@
+[
+ {
+  "timestamp": "2026-12-10T09:00:00Z",
+  "jsonPayload": {
+   "message": "gate upload",
+   "installation_id": 11,
+   "repository_id": 101,
+   "status": "pass",
+   "reasons": [],
+   "http_status": 200
+  }
+ },
+ {
+  "timestamp": "2026-12-09T09:00:00Z",
+  "jsonPayload": {
+   "message": "gate upload",
+   "installation_id": 11,
+   "repository_id": 101,
+   "status": "pass",
+   "reasons": [],
+   "http_status": 200
+  }
+ },
+ {
+  "timestamp": "2026-12-08T09:00:00Z",
+  "jsonPayload": {
+   "message": "gate upload",
+   "installation_id": 11,
+   "repository_id": 102,
+   "status": "fail",
+   "reasons": [],
+   "http_status": 200
+  }
+ },
+ {
+  "timestamp": "2026-12-01T09:00:00Z",
+  "jsonPayload": {
+   "message": "gate upload",
+   "installation_id": 22,
+   "repository_id": 201,
+   "status": "pass",
+   "reasons": [],
+   "http_status": 200
+  }
+ },
+ {
+  "timestamp": "2026-12-02T09:00:00Z",
+  "jsonPayload": {
+   "message": "gate upload",
+   "installation_id": 22,
+   "repository_id": 201,
+   "status": "pass",
+   "reasons": [],
+   "http_status": 200
+  }
+ },
+ {
+  "timestamp": "2026-12-10T10:00:00Z",
+  "jsonPayload": {
+   "message": "gate upload",
+   "installation_id": 33,
+   "repository_id": 301,
+   "status": "unknown",
+   "reasons": [
+    "first_policy"
+   ],
+   "http_status": 200
+  }
+ },
+ {
+  "timestamp": "2026-12-09T10:00:00Z",
+  "jsonPayload": {
+   "message": "gate upload",
+   "installation_id": 33,
+   "repository_id": 301,
+   "status": "unknown",
+   "reasons": [
+    "first_policy",
+    "workflow_changed"
+   ],
+   "http_status": 200
+  }
+ },
+ {
+  "timestamp": "2026-12-08T10:00:00Z",
+  "jsonPayload": {
+   "message": "gate upload",
+   "installation_id": 33,
+   "repository_id": 301,
+   "status": "unknown",
+   "reasons": [
+    "first_policy"
+   ],
+   "http_status": 200
+  }
+ },
+ {
+  "timestamp": "2026-12-10T11:00:00Z",
+  "jsonPayload": {
+   "message": "gate upload",
+   "installation_id": 44,
+   "repository_id": 0,
+   "status": "",
+   "reasons": [],
+   "http_status": 403
+  }
+ },
+ {
+  "timestamp": "2026-12-10T12:00:00Z",
+  "jsonPayload": {
+   "message": "gate upload",
+   "installation_id": 0,
+   "repository_id": 0,
+   "status": "",
+   "reasons": [],
+   "http_status": 403
+  }
+ }
+]
