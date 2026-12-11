@@ -15,6 +15,7 @@ Start with the path for your role. Each page owns its facts, and the other pages
 | [Pull request and comment](user-guide.md#pull-request-and-comment) | Read the `archfit/gate` check and the comment, and ask an owner.                         |
 | [Owner actions](user-guide.md#owner-actions)                       | Confirm or revert a policy that changed outside the App, and approve a workflow change.  |
 | [Troubleshooting](user-guide.md#troubleshooting)                   | Find a missing result, recover a setup check, or unblock a policy pull request.          |
+| [Privacy notice](privacy.md)                                       | See what the App stores, where, and for how long, and how to delete it.                  |
 
 The [Engine user guide](https://github.com/coupling-dev/archfit/blob/main/docs/user-guide.md) owns the CLI, the policy file, and the statuses.
 The [Action workflow reference](https://github.com/coupling-dev/archfit-action/blob/main/docs/workflow.md#inputs) owns the workflow inputs.
