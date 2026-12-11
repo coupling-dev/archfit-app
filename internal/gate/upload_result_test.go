@@ -948,3 +948,46 @@ func TestUpload4UnadmittedIncludesBetaAccess(t *testing.T) {
 		t.Fatalf("answer = %d %s; want 403 with beta access message", a.status, a.raw)
 	}
 }
+
+func TestUploadLogNamesTheInstallationOfARefusal(t *testing.T) {
+	tests := []struct {
+		name    string
+		arrange func(w *world4)
+		status  int
+		known   bool
+	}{
+		{"installation not approved", func(w *world4) { w.admit.refused[w.shop.InstallationID] = true }, http.StatusForbidden, true},
+		{"approval unreadable", func(w *world4) { w.admit.down = true }, http.StatusServiceUnavailable, true},
+		{"app not installed on the repository", func(w *world4) { delete(w.gh.repos, shopName) }, http.StatusForbidden, false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			logs := captureLogs(t)
+			w := newWorld4(t)
+			s := w.spec4(w.openPull(w.shop, 7), "pass")
+			tc.arrange(w)
+			if a := w.send4(s); a.status != tc.status {
+				t.Fatalf("answer = %d %s; want %d", a.status, a.raw, tc.status)
+			}
+			var got struct {
+				InstallationID int64 `json:"installation_id"`
+			}
+			for line := range strings.SplitSeq(logs.String(), "\n") {
+				if strings.Contains(line, `"msg":"gate upload"`) {
+					if err := json.Unmarshal([]byte(line), &got); err != nil {
+						t.Fatal(err)
+					}
+					want := int64(0)
+					if tc.known {
+						want = w.shop.InstallationID
+					}
+					if got.InstallationID != want {
+						t.Fatalf("installation_id = %d, want %d: %s", got.InstallationID, want, line)
+					}
+					return
+				}
+			}
+			t.Fatalf("no gate upload line:\n%s", logs)
+		})
+	}
+}

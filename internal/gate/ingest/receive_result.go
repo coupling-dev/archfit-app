@@ -2,6 +2,7 @@ package ingest
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"slices"
 	"strings"
@@ -23,6 +24,10 @@ func (r *receiver) ReceiveV2(ctx context.Context, req *http.Request) (Upload4, e
 	start := time.Now()
 	var f facts
 	up, err := r.receiveV2(ctx, req, &f)
+	var rej *Rejection
+	if errors.As(err, &rej) {
+		rej.InstallationID = f.installationID
+	}
 	f.log(ctx, "report", up.Problems, err, time.Since(start))
 	return up, err
 }
@@ -53,11 +58,10 @@ func (r *receiver) receiveV2(ctx context.Context, req *http.Request, f *facts) (
 	f.repositoryID, f.runID, f.runAttempt = claims.RepositoryID, claims.RunID, claims.RunAttempt
 	f.runnerEnvironment = claims.RunnerEnvironment
 
-	repo, run, err := r.tenant(ctx, env.Repository, claims)
+	repo, run, err := r.tenant(ctx, env.Repository, claims, f)
 	if err != nil {
 		return Upload4{}, err
 	}
-	f.installationID = repo.InstallationID
 	// Only the fixed workflow file uploads envelope 2 (M2 D15), as the run's own top-level workflow at the run's ref.
 	// A job of another workflow that calls archfit.yaml as a reusable workflow, from this repository at another ref
 	// or from another repository, never qualifies: the file it ran is not the one the gate compares at RunSHA.

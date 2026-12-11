@@ -97,6 +97,36 @@ resource "google_monitoring_alert_policy" "error_lines" {
   }
 }
 
+# A new installation: the intake request line of a GitHub `installation` webhook with action `created`. The App marks
+# it with installation_created (internal/app/handler.go); added repositories and a pull request do not carry it.
+# Both key names match, before and after the App moves to the Cloud Logging key names.
+resource "google_monitoring_alert_policy" "new_installation" {
+  display_name          = "archfit new installation"
+  combiner              = "OR"
+  severity              = "WARNING"
+  notification_channels = local.channels
+
+  conditions {
+    display_name = "App installed"
+    condition_matched_log {
+      filter = join(" AND ", [
+        "resource.type=\"cloud_run_revision\"",
+        "resource.labels.service_name=\"${local.public.name}\"",
+        "(jsonPayload.msg=\"request\" OR jsonPayload.message=\"request\")",
+        "jsonPayload.route=\"POST /webhooks/github\"",
+        "jsonPayload.installation_created=true",
+        "jsonPayload.outcome=\"accepted\"",
+      ])
+    }
+  }
+
+  alert_strategy {
+    notification_rate_limit {
+      period = "300s"
+    }
+  }
+}
+
 # One count for each scheduled sweep that finished: the request line of POST /internal/sweep with outcome "swept".
 # A one-repository pass after a push webhook writes "sweep: pass finished" too, so that line is not used.
 # Both key names match, before and after the App moves to the Cloud Logging key names.

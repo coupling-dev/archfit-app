@@ -511,3 +511,41 @@ func TestDuplicateWebhookDelivery(t *testing.T) {
 		t.Errorf("pending checks = %d, want 1", len(f.gate.pending))
 	}
 }
+
+func TestRequestLineMarksANewInstallation(t *testing.T) {
+	tests := []struct {
+		name  string
+		event string
+		body  string
+		want  bool
+	}{
+		{"installation created", "installation", `{"action":"created","installation":{"id":42,"account":{"login":"shop"}}}`, true},
+		{"installation deleted", "installation", `{"action":"deleted","installation":{"id":42,"account":{"login":"shop"}}}`, false},
+		{"repositories added", "installation_repositories", `{"action":"added","installation":{"id":42,"account":{"login":"shop"}},"repositories_added":[{"full_name":"shop/api"}]}`, false},
+		{"pull request opened", "pull_request", pullOpenedBody, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newFixture()
+			body := []byte(tt.body)
+			if rec := f.do(webhookRequest("/webhooks/github", tt.event, "d-i", body, sign(testWebhookSecret, body))); rec.Code != http.StatusAccepted {
+				t.Fatalf("status = %d, want 202", rec.Code)
+			}
+			var line struct {
+				Message string `json:"msg"`
+				Created bool   `json:"installation_created"`
+				Outcome string `json:"outcome"`
+			}
+			for l := range strings.SplitSeq(f.logs.String(), "\n") {
+				if strings.Contains(l, `"msg":"request"`) {
+					if err := json.Unmarshal([]byte(l), &line); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			if line.Created != tt.want || line.Outcome != "accepted" {
+				t.Errorf("request line created=%v outcome=%q, want created=%v accepted:\n%s", line.Created, line.Outcome, tt.want, f.logs.String())
+			}
+		})
+	}
+}

@@ -98,7 +98,7 @@ func (r *receiver) verify(ctx context.Context, req *http.Request) (oidc.Claims, 
 // tenant authenticates the tenant (steps 7 to 12): the repository and the run come from
 // the verified claims and the GitHub API only.
 // repository is the envelope's claim; it must be the token's.
-func (r *receiver) tenant(ctx context.Context, repository string, claims oidc.Claims) (api.Repo, api.WorkflowRun, error) {
+func (r *receiver) tenant(ctx context.Context, repository string, claims oidc.Claims, f *facts) (api.Repo, api.WorkflowRun, error) {
 	fail := func(err error) (api.Repo, api.WorkflowRun, error) { return api.Repo{}, api.WorkflowRun{}, err }
 
 	if claims.Repository != repository {
@@ -111,6 +111,7 @@ func (r *receiver) tenant(ctx context.Context, repository string, claims oidc.Cl
 	if repo.ID != claims.RepositoryID {
 		return fail(reject(http.StatusForbidden, codeRepositoryMismatch))
 	}
+	f.installationID = repo.InstallationID // a refusal below still names the installation in the log
 	// An installation no operator approved costs nothing past this point: no run read, no report decoded.
 	// An approval that cannot be read is a 503 the Action retries, never a refusal.
 	owner, _, _ := strings.Cut(repo.FullName, "/")
