@@ -210,7 +210,7 @@ func (g *Gate) serveUpload4(w http.ResponseWriter, req *http.Request) {
 	default:
 		status, body = http.StatusServiceUnavailable, refused{Error: codeUnavailable}
 	}
-	logUpload4(ctx, u, d, status, g.now().Sub(start))
+	logUpload4(ctx, u, d, installationID(u, err), status, g.now().Sub(start))
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
@@ -753,14 +753,24 @@ func (v *upload4) publish(ctx context.Context, u ingest.Upload4, d decision4) er
 	})
 }
 
-func logUpload4(ctx context.Context, u ingest.Upload4, d decision4, status int, elapsed time.Duration) {
+// installationID is the installation an upload belongs to: the bound repository's, or for a refusal the one the
+// rejection resolved. 0 means no installation is known, as when the App is not installed on the repository.
+func installationID(u ingest.Upload4, err error) int64 {
+	var rej *Rejection
+	if errors.As(err, &rej) && rej.InstallationID != 0 {
+		return rej.InstallationID
+	}
+	return u.Binding.Repo.InstallationID
+}
+
+func logUpload4(ctx context.Context, u ingest.Upload4, d decision4, installation int64, status int, elapsed time.Duration) {
 	codes := make([]string, len(d.Reasons))
 	for i, r := range d.Reasons {
 		codes[i] = r.Code
 	}
 	b := u.Binding
 	slog.Default().InfoContext(ctx, "gate upload",
-		"envelope", 2, "installation_id", b.Repo.InstallationID, "repository_id", b.Repo.ID,
+		"envelope", 2, "installation_id", installation, "repository_id", b.Repo.ID,
 		"pr", b.PullRequest, "head_sha", b.HeadSHA, "run_id", b.RunID, "run_attempt", b.RunAttempt,
 		"digest", u.Envelope.PayloadDigest, "status", string(d.Status), "reasons", codes,
 		"http_status", status, "duration_ms", elapsed.Milliseconds())

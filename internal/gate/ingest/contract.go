@@ -31,6 +31,9 @@ var problemOrder = []Problem{ProblemEnvelopeMismatch, ProblemUnsupportedEvent, P
 type Rejection struct {
 	Status int    // 400, 401, 403, 409, 413, 429, 503
 	Code   string // stable machine-readable reason
+	// InstallationID is the installation of the resolved repository, for the log; 0 while it is unknown (the token,
+	// the envelope or the repository lookup failed first).
+	InstallationID int64
 }
 
 func (r *Rejection) Error() string {
