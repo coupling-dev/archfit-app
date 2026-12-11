@@ -12,6 +12,7 @@ The engine, the Action, and the App share one version number.
 - The web dependencies are updated, and map labels keep their visible text (pull request 295).
 - The documentation now has one owner page for the GitHub sequence, `docs/user-guide.md#install-and-set-up`, with a "Before you start" checklist. It states that the first passkey needs an email to the operator, and that its admin must also be an owner.
 - The Home page, the Waiting page, and the version 2 policy message give the commands that work: `archfit setup`, then `archfit setup --publish`. The screenshots in `docs/images` are no longer committed.
+- The repository has a privacy notice, `docs/privacy.md`, and a security policy, `SECURITY.md` (pull request 313).
 
 ## v0.10.5
 
