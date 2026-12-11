@@ -79,7 +79,7 @@ jq -r --arg as_of "$as_of" --argjson quiet_days "$QUIET_DAYS" --argjson stuck "$
 			reasons: [.[].jsonPayload.reasons // [] | .[]]
 		})
 		| map(. + {unknown: (.statuses | map(select(. == "unknown")) | length),
-			idle: (($as_of | epoch) - (.last | epoch)) / 86400 | floor})
+			idle: ((($as_of | epoch) - (.last | epoch)) / 86400 | floor)})
 		| sort_by(-.checks, .id)) as $installs
 	| (if length >= $limit then "warning: \(length) lines is the read limit; older ones may be missing" else empty end),
 	  "installations with checks: \($installs | length)",
