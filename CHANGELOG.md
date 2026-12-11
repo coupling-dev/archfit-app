@@ -4,6 +4,7 @@ The engine, the Action, and the App share one version number.
 
 ## Unreleased
 
+- The first-passkey confirmation now lasts 8 hours, the lifetime of a session: the owner has 8 hours to get a token, and the token works for 8 hours. Before, it was 30 minutes and 10 minutes (pull request 311).
 - The owner review page and the workflow approval now read the policy at the merge base with the current target branch. Before, a branch that was behind could show target changes as its own (pull request 309).
 - The infrastructure no longer manages an Anthropic key. The data stack needs one `tofu state rm` before the next apply (pull request 306).
 - The operator guide no longer sends operators to the `archfit/state` check (pull request 308).

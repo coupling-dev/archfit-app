@@ -17,8 +17,10 @@ import (
 
 const confirmationSchema = "archfit-app.operator-confirmation.v1"
 const confirmationPurpose = "first-passkey"
-const confirmationTTL = 10 * time.Minute
-const confirmationRequestLifetime = 30 * time.Minute
+
+// Both match the session lifetime: a longer token could not be used after the session ends.
+const confirmationTTL = 8 * time.Hour
+const confirmationRequestLifetime = 8 * time.Hour
 const confirmationLock = 15 * time.Minute
 
 var ErrConfirmation = errors.New("passkey: confirmation cannot be used")

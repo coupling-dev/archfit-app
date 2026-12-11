@@ -28,7 +28,7 @@
        there, so its new text is announced. -->
   <button class="btn" type="button" disabled={busy} onclick={request}>{busy ? 'Requesting…' : 'Request the token'}</button>
   <p role="status">{#if attempt}Email this attempt to <a href={`mailto:${operatorEmail}`}>{operatorEmail}</a>: installation {installation}, attempt <code>{attempt}</code>.{/if}</p>
-  <p><a href={repoPage(repo, '/passkeys?return=' + encodeURIComponent(returnTo))}>Register your passkey</a> when the token arrives. It is valid for 10 minutes. You can read the review without a passkey.</p>
+  <p><a href={repoPage(repo, '/passkeys?return=' + encodeURIComponent(returnTo))}>Register your passkey</a> when the token arrives. It is valid for 8 hours. You can read the review without a passkey.</p>
   {#if error}<p class="flash error" role="alert">{error}</p>{/if}
 </div>
 

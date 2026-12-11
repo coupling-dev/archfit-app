@@ -47,12 +47,15 @@ func TestConfirmationFailedWriteDoesNotAuditLock(t *testing.T) {
 	}
 }
 func TestConfirmationAttemptLifetimeAndRevocationLock(t *testing.T) {
-	s, _, scope, _, now := confirmationFixture(t)
-	*now = now.Add(30 * time.Minute)
-	if _, err := s.Issue(t.Context(), 1, scope.AttemptID, 4); err == nil {
-		t.Fatal("issued abandoned request")
+	for _, elapsed := range []time.Duration{confirmationRequestLifetime - time.Nanosecond, confirmationRequestLifetime, confirmationRequestLifetime + time.Second} {
+		s, _, scope, _, now := confirmationFixture(t)
+		*now = now.Add(elapsed)
+		_, err := s.Issue(t.Context(), 1, scope.AttemptID, 4)
+		if (err == nil) != (elapsed < confirmationRequestLifetime) {
+			t.Fatalf("elapsed %v issued %v", elapsed, err == nil)
+		}
 	}
-	s, _, scope, _, _ = confirmationFixture(t)
+	s, _, scope, _, _ := confirmationFixture(t)
 	for range 5 {
 		_ = s.Verify(t.Context(), scope, "wrong")
 	}

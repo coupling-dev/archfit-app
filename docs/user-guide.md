@@ -76,7 +76,7 @@ To see the serving App build, open **About this App** at the bottom of an App pa
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/user-guide-passkey-dark.svg">
-    <img src="assets/user-guide-passkey-light.svg" alt="Six steps across three lanes: owner, App, and operator. 1 The owner selects Request confirmation on the Passkeys page. 2 The App shows the installation ID and the attempt ID. 3 The owner emails both IDs to archfit@coupling.dev. 4 The operator checks the owner through a contact known before the request, such as the admission email, then replies with a token that works once. 5 The owner enters the token and completes the passkey prompt. 6 The App registers the passkey, and an issue tells the owners. The attempt expires after 30 minutes. After 5 wrong tokens, it locks for 15 minutes, and the token is revoked." width="900">
+    <img src="assets/user-guide-passkey-light.svg" alt="Six steps across three lanes: owner, App, and operator. 1 The owner selects Request confirmation on the Passkeys page. 2 The App shows the installation ID and the attempt ID. 3 The owner emails both IDs to archfit@coupling.dev. 4 The operator checks the owner through a contact known before the request, such as the admission email, then replies with a token that works once. 5 The owner enters the token and completes the passkey prompt. 6 The App registers the passkey, and an issue tells the owners. The attempt expires after 8 hours. After 5 wrong tokens, it locks for 15 minutes, and the token is revoked." width="900">
   </picture>
 </p>
 
@@ -92,7 +92,7 @@ Your first passkey needs a one-time token from an operator:
 4. Enter the token in **Token from the operator**. Select **Confirm and register a passkey**. Complete the browser prompt.
 5. The App shows **Passkey registered. An issue tells you and the owners.** Go back to the request or owner action, and review it before you confirm.
 
-The attempt expires 30 minutes after **Request confirmation**. The token works once, for 10 minutes. After 5 wrong tokens, the attempt locks for 15 minutes, and the token is revoked.
+The attempt expires 8 hours after **Request confirmation**. The token works once, for 8 hours. After 5 wrong tokens, the attempt locks for 15 minutes, and the token is revoked.
 
 > **CAUTION:** Never put the token in an issue, a URL, a ticket, a shared document, or a screenshot. If the token is lost or exposed, ask the operator to revoke it.
 

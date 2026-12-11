@@ -35,7 +35,7 @@ Request the token
 
 Email this attempt to archfit@coupling.dev: installation 7, attempt attempt-one.
 
-Register your passkey when the token arrives. It is valid for 10 minutes. You can read the review without a passkey.
+Register your passkey when the token arrives. It is valid for 8 hours. You can read the review without a passkey.
 
 Why a passkey?
 4
