@@ -41,7 +41,7 @@ func TestConfirmationTokenEntropyBoundary(t *testing.T) {
 
 func TestConfirmationCannotReplaceLateIssuedToken(t *testing.T) {
 	s, _, scope, _, now := confirmationFixture(t)
-	*now = now.Add(9 * time.Minute)
+	*now = now.Add(confirmationTTL - time.Minute)
 	token, err := s.Issue(t.Context(), 1, scope.AttemptID, 4)
 	if err != nil {
 		t.Fatal(err)

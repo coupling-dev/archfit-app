@@ -46,15 +46,16 @@ An owner's first passkey needs a token from an operator. The owner's side and a 
 
 > **CAUTION:** If you are not sure of the identity or of the contact, stop. An address that comes with the request does not prove who the owner is.
 
-The App shows the token once: "Shown once. Send it only to the verified contact. Single use; expires in 10 minutes. Do not log or screenshot it."
+The App shows the token once: "Shown once. Send it only to the verified contact. Single use; expires in 8 hours. Do not log or screenshot it."
 The App stores only the SHA-256 digest of the token. Audit records name the confirmation and the registration, without the token.
 
-| Condition                                    | Operator action                                                                                                                                |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| The attempt is older than 30 minutes         | Ask the owner to select **Request confirmation** again. Use the new attempt ID.                                                                |
-| An unused token is lost, exposed, or expired | Select **Revoke token**. Check the attempt again before you issue another token.                                                               |
-| The owner entered 5 wrong tokens             | The attempt locks for 15 minutes, and the token is revoked. After the lock, issue a new token. If the attempt expired, get the new attempt ID. |
-| Registration failed after the token worked   | Ask the owner to request confirmation again. Issue a token for the new attempt.                                                                |
+| Condition                                    | Operator action                                                                                                                                                                                                      |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The attempt is older than 8 hours            | Ask the owner to select **Request confirmation** again. Use the new attempt ID.                                                                                                                                      |
+| An unused token is lost, exposed, or expired | Select **Revoke token**. Check the attempt again before you issue another token.                                                                                                                                     |
+| The owner entered 5 wrong tokens             | The attempt locks for 15 minutes, and the token is revoked. After the lock, issue a new token. If the attempt expired, get the new attempt ID.                                                                       |
+| Registration failed after the token worked   | Ask the owner to request confirmation again. Issue a token for the new attempt.                                                                                                                                      |
+| The owner signed in again in another browser | The attempt belongs to the first browser session. The other browser shows "That token cannot be used." The owner continues in the first browser, or waits until the attempt expires and requests confirmation again. |
 
 ## GitHub App settings
 

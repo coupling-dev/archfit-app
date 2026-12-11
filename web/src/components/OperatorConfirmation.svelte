@@ -38,7 +38,7 @@
  <button class="btn primary" disabled={busy || !verified} onclick={() => act('issue')}>Issue token</button>
  <button class="btn danger" disabled={busy} onclick={() => act('revoke')}>Revoke token</button>
  {/if}
- {#if token}<div role="status"><p>Shown once. Send it only to the verified contact. Single use; expires in 10 minutes. Do not log or screenshot it.</p><code>{token}</code><button class="btn" onclick={() => token=''}>Hide token</button></div>{/if}
+ {#if token}<div role="status"><p>Shown once. Send it only to the verified contact. Single use; expires in 8 hours. Do not log or screenshot it.</p><code>{token}</code><button class="btn" onclick={() => token=''}>Hide token</button></div>{/if}
  {#if error}<p class="flash error" role="alert">{error}</p>{/if}
  </div>
 </section>

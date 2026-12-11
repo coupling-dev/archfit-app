@@ -25,7 +25,7 @@ function passkey() {
   const f = new Fig({
     file: 'user-guide-passkey',
     title: 'The first passkey of an owner needs a token from an operator',
-    desc: 'Six steps across three lanes: owner, App, and operator. 1 The owner selects Request confirmation on the Passkeys page. 2 The App shows the installation ID and the attempt ID. 3 The owner emails both IDs to archfit@coupling.dev. 4 The operator checks the owner through a contact known before the request, such as the admission email, then replies with a token that works once. 5 The owner enters the token and completes the passkey prompt. 6 The App registers the passkey, and an issue tells the owners. The attempt expires after 30 minutes. After 5 wrong tokens, it locks for 15 minutes, and the token is revoked.',
+    desc: 'Six steps across three lanes: owner, App, and operator. 1 The owner selects Request confirmation on the Passkeys page. 2 The App shows the installation ID and the attempt ID. 3 The owner emails both IDs to archfit@coupling.dev. 4 The operator checks the owner through a contact known before the request, such as the admission email, then replies with a token that works once. 5 The owner enters the token and completes the passkey prompt. 6 The App registers the passkey, and an issue tells the owners. The attempt expires after 8 hours. After 5 wrong tokens, it locks for 15 minutes, and the token is revoked.',
     h: 336,
     loop: lanesLoop(PASSKEY_STEPS.length),
   });
@@ -35,7 +35,7 @@ function passkey() {
     f.text(
       500,
       bottom + 18,
-      'The attempt expires after 30 minutes. After 5 wrong tokens, it locks for 15 minutes, and the token is revoked.',
+      'The attempt expires after 8 hours. After 5 wrong tokens, it locks for 15 minutes, and the token is revoked.',
       { cls: 't3 fa', anchor: 'middle', maxW: 940 },
     ),
   );

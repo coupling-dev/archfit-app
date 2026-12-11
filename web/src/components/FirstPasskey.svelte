@@ -30,7 +30,7 @@
 <section class="box" aria-labelledby="confirm-owner">
  <div class="box-body stack">
  <h2 id="confirm-owner">Confirm it is you</h2>
- <p>Before you register your first passkey, ask an Archfit operator to confirm that you are <strong>{session.login}</strong>. Request confirmation, then email the attempt to <a href={`mailto:${operatorEmail}`}>{operatorEmail}</a>. The operator replies with a one-time token. It is valid for 10 minutes.</p>
+ <p>Before you register your first passkey, ask an Archfit operator to confirm that you are <strong>{session.login}</strong>. Request confirmation, then email the attempt to <a href={`mailto:${operatorEmail}`}>{operatorEmail}</a>. The operator replies with a one-time token. It is valid for 8 hours.</p>
  {#if !attempt}<button class="btn primary" disabled={busy} onclick={request}>Request confirmation</button>
  {:else}
  <p>Waiting for an operator</p>
