@@ -127,8 +127,10 @@ type requestInfo struct {
 	deliveryID     string
 	event          string
 	installationID int64
-	size           int64
-	outcome        string
+	// installationCreated marks the delivery of a new installation (not added repositories), so an alert can match it.
+	installationCreated bool
+	size                int64
+	outcome             string
 }
 
 type requestInfoKey struct{}
@@ -202,6 +204,9 @@ func (s *server) logged(next http.Handler) http.Handler {
 			if ri.installationID != 0 {
 				attrs = append(attrs, "installation_id", ri.installationID)
 			}
+			if ri.installationCreated {
+				attrs = append(attrs, "installation_created", true)
+			}
 			if ri.size != 0 {
 				attrs = append(attrs, "size", ri.size)
 			}
@@ -260,6 +265,7 @@ func (s *server) webhook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ri.event, ri.installationID, ri.outcome = string(e.Kind), e.InstallationID, "accepted"
+	ri.installationCreated = e.InstallationCreated
 
 	if e.Kind != webhook.Ignored {
 		// GitHub drops the connection after 10 seconds; queueing and inline work keep their own deadlines instead.
@@ -402,6 +408,7 @@ func (s *server) task(w http.ResponseWriter, r *http.Request) {
 	}
 	e, outcome, err := s.process(r.Context(), queue.Task{Header: r.Header, Body: body})
 	ri.event, ri.installationID, ri.outcome = string(e.Kind), e.InstallationID, outcome
+	ri.installationCreated = e.InstallationCreated
 	if err != nil {
 		http.Error(w, "retry", http.StatusServiceUnavailable)
 		return
