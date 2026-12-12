@@ -196,7 +196,7 @@ The App does not show the engine and Action versions of a pull request. Read the
 2. Stop releases on push: `gh variable set RELEASE_ON_PUSH --body false`. A newer waiting run cancels an older one, so a push could replace the rollback.
 3. If the worker causes harm, pause the webhook queue: `gcloud tasks queues pause archfit-webhooks --location=europe-west1 --project=coupling-dev-510710`.
 4. Choose the rollback, and run it from `main`. Workload Identity admits no other ref.
-   - **Traffic rollback**, when the previous revisions can still read their pinned secret versions: run `mode=traffic` with the revisions of "traffic before" (without `=<percent>`). It moves the public service first, then the worker. Then it removes the `canary` tag and runs the post-release checks.
+   - **Traffic rollback**, when the previous revisions can still read their pinned secret versions: run `mode=traffic` with the revisions of "traffic before" (without `=<percent>`). It moves the public service first, then the worker. Then it removes the `canary` tag and runs the post-release checks. The script checks that a revision is ready, not its secret versions. Before you run it, show the versions that each revision mounts as in [Rotate a secret](#rotate-a-secret), and make sure that `gcloud secrets versions list <secret>` shows each of them as `enabled`.
    - **Image rollback**, when an old secret version was destroyed: run `mode=image` with the digest of the last good image. It releases that image with the current secrets.
 5. Make sure that the rollback run started. Check its post-release results for both services.
 6. Keep releases on push off until the cause is fixed. Then turn them on: `gh variable set RELEASE_ON_PUSH --body true`.
@@ -259,7 +259,7 @@ The budget alerts are on the billing account. A metric-absence condition fires o
 | Replay webhook work   | Run the sweep. Cloud Tasks refuses a GitHub redelivery for 24 hours, because the task name repeats.                                                                            |
 | Grant or clear access | Add a task to the `archfit-operator` queue only. The token never appears on a command line.                                                                                    |
 | Rotate a secret       | See [Rotate a secret](#rotate-a-secret).                                                                                                                                       |
-| Restore Firestore     | Restore a backup into a new database. Fix single keys, or point the services at the new database.                                                                              |
+| Restore Firestore     | Restore a backup into a new database. Copy single documents from it. The runtime stack does not set `ARCHFIT_FIRESTORE_DATABASE`, so the services cannot serve from it yet.    |
 | Change scale or cost  | Change the warm instances, the instance cap, the queue rate, or the log exclusions.                                                                                            |
 
 A grant task has the body `{"installation_id": <id>, "until": "<RFC 3339>"}` and the header `X-Archfit-Operator: Bearer <operator token>`.
@@ -278,8 +278,9 @@ Check the open alerts each day. Each week, check the dashboard, the failed deliv
 | Cookie key      | 12 months, and on suspicion | Every user signs in again.                                                                |
 | Operator token  | 90 days                     | Rotate while no grant task is in the queue.                                               |
 
-A secret reaches the App only through a new revision. Before a rotation, make sure that no release runs and no rollback pins traffic.
-Keep a previous secret version enabled while a revision that can get traffic pins it. After a compromise, destroy it at once and do an image rollback.
+A secret reaches the App only through a new revision. Before a rotation, make sure that no release runs, and that traffic is on the revisions of the latest release, not on older revisions from a rollback.
+To deploy a secret, apply `runtime`, then release through CI. An apply alone creates revisions that get no traffic, so the serving revisions keep the old versions.
+Keep a previous secret version enabled while a revision that can get traffic pins it. Before you disable a version, or delete an old App key in GitHub, make sure that the serving revisions mount the new version. `gcloud run revisions describe <serving revision> --region=europe-west1 --format='yaml(spec.volumes)'` shows the version of each secret as `key`. After a compromise, destroy the version at once and do an image rollback.
 The OpenTofu steps are in [Routine changes](../infra/README.md#routine-changes).
 
 To rotate the webhook secret:
@@ -293,8 +294,8 @@ To rotate the webhook secret:
 
 1. Add the new value as a new secret version. Deploy both services with the new version as current, and the old version in `ARCHFIT_GITHUB_WEBHOOK_SECRET_PREVIOUS_FILE`.
 2. Change the secret in the GitHub App settings.
-3. Wait until the webhook queue holds no task signed with the old value. The queue retries for about 2 hours.
-4. Deploy both services without the previous secret. Then disable the old version.
+3. Wait 2 hours, and keep the queue running. A task from before step 2 carries the old signature, and the queue stops its retries 2 hours after the first attempt. A paused queue makes no attempt, so its tasks do not run out. Make sure that `gcloud tasks list --queue=archfit-webhooks --location=europe-west1 --format='table(name.basename(),createTime)'` shows no task from before step 2.
+4. Deploy both services without the previous secret. Make sure that the serving revisions mount only the new version. Then disable the old version.
 
 ## Incident response
 
