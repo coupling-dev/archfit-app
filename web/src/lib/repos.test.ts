@@ -63,6 +63,6 @@ describe('repository next step', () => {
   });
 
   it('directs an unadmitted account to beta access', () => {
-    expect(nextStep({ ...row, waiting: true })).toEqual({ text: 'Archfit is in beta. Ask for access: https://github.com/coupling-dev/archfit/issues/new?template=beta-access.yml' });
+    expect(nextStep({ ...row, waiting: true })).toEqual({ text: 'Archfit is in beta. Ask for access: https://forms.gle/wCQtKz6TjSKTkidBA' });
   });
 });

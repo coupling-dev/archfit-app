@@ -943,7 +943,7 @@ func TestUpload4UnadmittedIncludesBetaAccess(t *testing.T) {
 	if err := json.Unmarshal([]byte(a.raw), &body); err != nil {
 		t.Fatal(err)
 	}
-	want := "Archfit is in beta. Ask for access: https://github.com/coupling-dev/archfit/issues/new?template=beta-access.yml"
+	want := "Archfit is in beta. Ask for access: https://forms.gle/wCQtKz6TjSKTkidBA"
 	if a.status != http.StatusForbidden || a.Error != "installation_not_approved" || body.Message != want {
 		t.Fatalf("answer = %d %s; want 403 with beta access message", a.status, a.raw)
 	}

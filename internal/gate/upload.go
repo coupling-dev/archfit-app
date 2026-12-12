@@ -14,7 +14,7 @@ const (
 	// the GitHub event of a run on a pushed branch
 )
 
-const BetaAccessMessage = "Archfit is in beta. Ask for access: https://github.com/coupling-dev/archfit/issues/new?template=beta-access.yml"
+const BetaAccessMessage = "Archfit is in beta. Ask for access: https://forms.gle/wCQtKz6TjSKTkidBA"
 
 type refused struct {
 	Error   string `json:"error"`
