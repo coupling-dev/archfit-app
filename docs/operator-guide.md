@@ -20,12 +20,12 @@ An account gets checks in one of two ways:
 - **Configuration.** `ARCHFIT_APPROVED_ACCOUNTS` lists logins that need no operator. The default is `alexei-led`, `vladikk`, and `coupling-dev`. Logins are case-insensitive. **Installations** shows these accounts as **Managed by configuration**.
 - **Admission.** An operator admits an installation on the **Installations** page at `/admin`.
 
-The person who asks opens a public beta access issue, and emails [archfit@coupling.dev](mailto:archfit@coupling.dev) with a link to it. Keep that email thread.
+The person who asks fills in the [beta form](https://forms.gle/wCQtKz6TjSKTkidBA). The answers go to a Google Sheet that the operators keep. Reply to the work email in the answers, and book a 30-minute setup call. Keep that email thread.
 It is the known contact for the [first-passkey confirmation](#first-passkey-confirmation).
 
 To admit an installation:
 
-1. Open **Installations** at `/admin`. Under **Waiting**, find the row of the account that asked for beta access.
+1. Open **Installations** at `/admin`. Under **Waiting**, find the row of the account that the form names.
 2. Make sure that the account and the installation ID match. Then select **Admit**.
 
 Admission starts the processing of events for that installation. GitHub controls access to each repository.

@@ -21,13 +21,13 @@ This section owns the GitHub sequence. The other pages link here.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/onboarding-dark.svg">
-    <img src="assets/onboarding-light.svg" alt="A checklist and five steps. Before you start: an admitted beta account and the email to the operator, you are a repository admin, your GitHub login is in owners, Archfit CLI 0.10.1 or later, and gh with the workflow scope. Without an account, use the standalone workflow in the Action docs. 1 Admin: install Archfit Review on the repository. 2 Admin or owner: run archfit setup, review the files, then run archfit setup --publish, which opens the setup pull request. 3 Admin: read archfit/gate on the setup pull request, which is advisory, then merge. 4 Owner and admin: register a passkey and approve the first policy. 5 Owner, then admin: select Make the check required, and add the ruleset." width="900">
+    <img src="assets/onboarding-light.svg" alt="A checklist and five steps. Before you start: an admitted beta account (apply with the form), you are a repository admin, your GitHub login is in owners, Archfit CLI 0.10.1 or later, and gh with the workflow scope. Without an account, use the standalone workflow in the Action docs. 1 Admin: install Archfit Review on the repository. 2 Admin or owner: run archfit setup, review the files, then run archfit setup --publish, which opens the setup pull request. 3 Admin: read archfit/gate on the setup pull request, which is advisory, then merge. 4 Owner and admin: register a passkey and approve the first policy. 5 Owner, then admin: select Make the check required, and add the ruleset." width="900">
   </picture>
 </p>
 
 ### Before you start
 
-- [ ] You have an admitted beta account, and you sent the email to the operator. See [Who the App serves](#who-the-app-serves).
+- [ ] You have an admitted beta account: you applied with the beta form, and an operator admitted it. See [Who the App serves](#who-the-app-serves).
 - [ ] You are a repository administrator.
 - [ ] Your GitHub login is in `owners` of the policy. Only an administrator who is also an owner can approve the first policy. Any other login gets `not_administrator`.
 - [ ] You have Archfit CLI 0.10.1 or later. `archfit setup --publish` needs it.
@@ -53,10 +53,10 @@ Home in the App lists four steps: **Add the policy**, **Open a pull request with
 ### Who the App serves
 
 The App does work only for an admitted account. Admission is for the whole account, not for one repository.
-To ask for it, [request beta access](https://github.com/coupling-dev/archfit/issues/new?template=beta-access.yml) for the account that owns the repository.
-The issue is public, so do not put an email address in it. Then email [archfit@coupling.dev](mailto:archfit@coupling.dev) with a link to the issue. Do this before you ask for a passkey: the operator issues a first-passkey token only to a contact that existed before the request.
+To ask for it, [apply for the beta](https://forms.gle/wCQtKz6TjSKTkidBA) for the account that owns the repository.
+The form asks for your work email, the GitHub account, and a few facts about the repository. We reply to that email to book a 30-minute setup call. Apply before you ask for a passkey: the operator issues a first-passkey token only to a contact that existed before the request.
 
-> **CAUTION:** The form makes a public issue. Do not write an email address, a token, a password, or the name of a private repository in it.
+> **CAUTION:** Do not write a token or a password in the form.
 
 Until an operator admits the account, the App shows **Waiting to be admitted** and does no checks:
 "Until you are admitted, nothing runs and nothing is posted on your pull requests."
@@ -81,7 +81,7 @@ To see the serving App build, open **About this App** at the bottom of an App pa
 </p>
 
 **Who:** an owner named in the policy. Before the repository has a valid policy, a repository administrator. To approve the first policy, you must be both a repository administrator and an owner named in the policy.
-You must have emailed [archfit@coupling.dev](mailto:archfit@coupling.dev) with your beta access issue first. See [Who the App serves](#who-the-app-serves).
+You must have applied with the beta form first. See [Who the App serves](#who-the-app-serves).
 
 A passkey confirms one action, such as an answer or an approval. The policy decides who can act.
 Your first passkey needs a one-time token from an operator:
@@ -326,7 +326,7 @@ Use the check and the run of the current commit of the pull request. A result fo
 
 | What you see                                            | Cause                                                                   | What to do                                                                                                  |
 | ------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **Waiting to be admitted**                              | An operator has not admitted the account.                               | [Request beta access](#who-the-app-serves). A new workflow run does not give admission.                     |
+| **Waiting to be admitted**                              | An operator has not admitted the account.                               | [Apply for the beta](#who-the-app-serves). A new workflow run does not give admission.                      |
 | A green Actions job, but no `archfit/gate` check        | The workflow ran before the App was installed or admitted.              | [Recover a setup result](#recover-a-setup-result).                                                          |
 | **Setup check finished: review the proposed files**     | The setup pull request has no policy in force yet.                      | Review the files, then merge. See [Install and set up](#install-and-set-up).                                |
 | `unknown`, or an upload that the App cannot verify      | Evidence is missing, or an input differs from the protected one.        | Do the **Next:** step. A missing verdict is never a pass.                                                   |

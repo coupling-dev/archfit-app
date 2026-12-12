@@ -42,7 +42,7 @@ A passkey binds the owner's answer to the exact change that the page shows. A Gi
 ## Get started
 
 Follow [Install and set up](docs/user-guide.md#install-and-set-up). It starts with a checklist: an admitted beta account, a repository admin who is listed in `owners`, and Archfit CLI 0.10.1 or later.
-To get admitted, [request beta access](docs/user-guide.md#who-the-app-serves), then email [archfit@coupling.dev](mailto:archfit@coupling.dev) with the link to the issue. The operator needs this email to confirm your first passkey.
+To get admitted, [apply for the beta](https://forms.gle/wCQtKz6TjSKTkidBA). We reply to the work email in your application. The operator needs that email to confirm your first passkey.
 
 The path has five steps: install the App, open the setup pull request, merge it, approve the first policy with a passkey, and make the check required.
 Without an account, use the [standalone workflow](https://github.com/coupling-dev/archfit-action/blob/main/docs/workflow.md#standalone-check) of the Action.

@@ -4,7 +4,7 @@
 import { Fig } from './kit.mjs';
 
 const CHECKS = [
-  ['An admitted beta account, and', 'the email to the operator'],
+  ['An admitted beta account:', 'apply with the form'],
   ['You are a repository admin'],
   ['Your GitHub login is in owners'],
   ['Archfit CLI 0.10.1 or later'],
@@ -43,7 +43,7 @@ export default function onboarding() {
   const f = new Fig({
     file: 'onboarding',
     title: 'From install to a required check',
-    desc: 'A checklist and five steps. Before you start: an admitted beta account and the email to the operator, you are a repository admin, your GitHub login is in owners, Archfit CLI 0.10.1 or later, and gh with the workflow scope. Without an account, use the standalone workflow in the Action docs. 1 Admin: install Archfit Review on the repository. 2 Admin or owner: run archfit setup, review the files, then run archfit setup --publish, which opens the setup pull request. 3 Admin: read archfit/gate on the setup pull request, which is advisory, then merge. 4 Owner and admin: register a passkey and approve the first policy. 5 Owner, then admin: select Make the check required, and add the ruleset.',
+    desc: 'A checklist and five steps. Before you start: an admitted beta account (apply with the form), you are a repository admin, your GitHub login is in owners, Archfit CLI 0.10.1 or later, and gh with the workflow scope. Without an account, use the standalone workflow in the Action docs. 1 Admin: install Archfit Review on the repository. 2 Admin or owner: run archfit setup, review the files, then run archfit setup --publish, which opens the setup pull request. 3 Admin: read archfit/gate on the setup pull request, which is advisory, then merge. 4 Owner and admin: register a passkey and approve the first policy. 5 Owner, then admin: select Make the check required, and add the ruleset.',
     h: 340,
   });
   f.stage();
